@@ -1,23 +1,25 @@
 # Status
 
-> **Summary.** Masmorra Viva, entrega em 25/11/2026. Documentação e plano de tasks prontos; código em 0%. Próximo passo: T0.01. Progresso oficial é o campo "Progresso ao concluir" da última task feita em sequência ([tasks/README.md](tasks/README.md)).
+> **Summary.** Masmorra Viva, entrega em 25/11/2026. F0 quase pronta (falta o adaptador de IA, T0.03/T0.04); F1 começa em paralelo. IA começa com adaptador OpenAI-compatible e migra para Firebase no T7.01 (D-15). Progresso oficial é o campo "Progresso ao concluir" da última task feita em sequência ([tasks/README.md](tasks/README.md)).
 
 Atualizado: 18/11/2026.
 
 ## Estado
 
-- Progresso: 0% (nenhuma task feita).
+- Progresso: ~6% em peso (T0.01, T0.02, T0.05, T0.06, T0.07 feitas e mescladas em `main`; T0.03 e T0.04 pendentes).
 - Docs: PRD v1.1 em `prd/`, conhecimento em `knowledge/`, 69 tasks em 8 fases em `tasks/`.
-- Repositório: só docs; projeto Flutter ainda não criado.
+- Código: projeto Flutter, deps fixadas, fontes, enums do Monster Builder e `tool/check.sh` verde.
+- Briefs abertos: [f0-ia-adaptador](handoff/2026-11-18-f0-ia-adaptador.md) (`agy/f0-ia-adaptador`), [f1-kit-visual](handoff/2026-11-18-f1-kit-visual.md) (`agy/f1-kit-visual`), cada um no seu worktree em `.worktrees/`.
 
 ## Próximo passo
 
-1. T0.01 (agente) e T0.03 (humano, console Firebase) em paralelo.
-2. T0.04 resolve as pendências de `knowledge/decisoes.md` (modelo, schema, thinking).
+1. Humano: T0.03 (escolher provedor OpenAI-compatible, `config/ia.local.json`).
+2. Swarm: T0.04 (ClienteLlm + spike) e F1 inteira em paralelo, em worktrees separados.
+3. Claude revisa e mescla cada branch em `main`.
 
 ## Riscos abertos
 
-- Nome do modelo e API do `firebase_ai` ainda não confirmados (T0.04).
+- Provedor e modelo do adaptador ainda não escolhidos (T0.03/T0.04); chave de dev fica no binário até o T7.01.
 - Números de balanceamento são provisórios até o playtest (T7.05).
 - Alinhamento das partes do monstro (plano B: `montagemLivre = false`).
 - Wi-Fi da apresentação (fallback local + vídeo de backup).
