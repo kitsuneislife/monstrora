@@ -1,6 +1,6 @@
 # Arquitetura da IA
 
-> **Summary.** Quatro chamadas ao Gemini (gerarAndar, julgarFeitico, batizarItem, gerarChefe), todas com saída JSON por schema, validadas e ajustadas antes de chegar à UI. Tudo atrás da interface `FonteConteudo`; `FonteGemini` tenta e, em erro, timeout de 8 s ou JSON inválido, delega à `FonteLocal` (banco `assets/fallback.json`). Pré-geração esconde a latência; só o feitiço espera, com o d20 girando. Código em `lib/ia/`.
+> **Summary.** Quatro chamadas a um LLM (gerarAndar, julgarFeitico, batizarItem, gerarChefe), todas com saída JSON por schema, validadas e ajustadas antes de chegar à UI. Tudo atrás da interface `FonteConteudo`; `FonteRemota` chama o modelo por um `ClienteLlm` trocável (hoje um adaptador OpenAI-compatible genérico, depois Firebase AI Logic) e, em erro, timeout de 8 s ou JSON inválido, delega à `FonteLocal` (banco `assets/fallback.json`). Pré-geração esconde a latência; só o feitiço espera, com o d20 girando. Código em `lib/ia/`.
 
 ## Chamadas
 
@@ -22,7 +22,7 @@ abstract class FonteConteudo {
   Future<ItemNome> batizarItem(ItemSorteado i);
   Future<Chefe>    gerarChefe(ResumoPartida r);
 }
-// FonteGemini tenta e, em erro, timeout (8 s) ou JSON inválido, delega à FonteLocal.
+// FonteRemota usa um ClienteLlm; em erro, timeout (8 s) ou JSON inválido, delega à FonteLocal.
 // FonteLocal nunca falha: sorteia do fallback.json com o Rng da partida.
 ```
 
@@ -87,12 +87,28 @@ Cada chamada acrescenta um bloco de contexto curto (andar, tema, monstro atual e
 
 ## Modelo e configuração
 
-- **Provedor:** Gemini Developer API via Firebase AI Logic (`firebase_ai`). Chave fora do app.
-- **Modelo:** o Flash ou Flash-Lite mais recente no console do Firebase no dia 1, numa constante única (`lib/ia/config_ia.dart`). Evitar a família 2.5 (redirecionada a partir de 01/12/2026).
-- **Raciocínio:** `ThinkingConfig.withThinkingLevel(ThinkingLevel.low)`. O nível mínimo dá erro 400 em modelos que não suportam.
-- **Saída:** `responseMimeType: 'application/json'` + schema. Confirmar na versão instalada se o parâmetro é `responseSchema` ou `responseJsonSchema` (T0.04 registra em [decisoes.md](decisoes.md)).
-- **Tempo limite:** 8 s por chamada (RNF-02).
-- **App Check:** tokens de uso limitado, ativado só no D6 (T7.01), com token de debug no emulador.
+Decisão [D-15](decisoes.md): começar com um adaptador genérico OpenAI-compatible e migrar para Firebase AI Logic na F7 (T7.01). O resto do código não muda na migração.
+
+```dart
+abstract class ClienteLlm {
+  /// Devolve o texto cru da resposta (JSON). Lança em erro de rede ou HTTP.
+  Future<String> gerarJson({
+    required String sistema, required String prompt,
+    required String nomeSchema, required Map<String, Object?> schema,
+    required double temperatura,
+  });
+}
+// ClienteOpenAiCompat: hoje. ClienteFirebase: T7.01. ClienteFalso: testes.
+```
+
+- **Adaptador atual (`lib/ia/cliente_openai_compat.dart`):** `package:http`, `POST {baseUrl}/chat/completions` com `messages` (system + user), `temperature` e `response_format: {type: "json_schema", json_schema: {name, strict: true, schema}}`. Se o provedor não aceitar `json_schema` (flag `suportaJsonSchema = false`), cai para `{type: "json_object"}` com o schema descrito no prompt; o validador garante o resto. Lê `choices[0].message.content`.
+- **Provedor:** qualquer endpoint OpenAI-compatible (ex.: o endpoint OpenAI-compatible da Gemini API, OpenRouter, LM Studio/Ollama local). Escolhido no T0.03 e registrado em [decisoes.md](decisoes.md).
+- **Configuração:** `IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`, `IA_JSON_SCHEMA` via `--dart-define-from-file=config/ia.local.json` (no `.gitignore`; `config/ia.example.json` versionado). Sem config, o app usa só a `FonteLocal`. Lidos uma vez em `lib/ia/config_ia.dart`.
+- **Chave:** em dev a chave fica no binário (aceitável só em build de desenvolvimento). Build de release e demo usam o Firebase (chave fora do app, RNF-04) depois do T7.01.
+- **Schemas:** JSON Schema puro em `lib/ia/schemas.dart` (`Map<String, Object?>`), sem tipo de SDK; o cliente Firebase converte na migração.
+- **Raciocínio:** quando o provedor aceitar, `reasoning_effort: "low"` (ou equivalente); senão omitido.
+- **Tempo limite:** 8 s por chamada (RNF-02), aplicado na `FonteRemota`, não no cliente.
+- **Firebase (T7.01):** `ClienteFirebase` com `firebase_ai` (Gemini Developer API) e App Check com tokens de uso limitado.
 
 ## Pré-geração (`lib/ia/prefetch.dart`)
 

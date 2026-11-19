@@ -7,7 +7,7 @@
 - [knowledge/visao-geral.md](knowledge/visao-geral.md): pilares, público, metas e o que fica fora.
 - [knowledge/game-design.md](knowledge/game-design.md): loop, herói, combate, mapa, itens, eventos, Taverna, Codex.
 - [knowledge/feitico-livre.md](knowledge/feitico-livre.md): fluxo, schema, fórmula e proteção do Feitiço Livre.
-- [knowledge/ia.md](knowledge/ia.md): chamadas ao Gemini, interface, schemas, validador, prompts, fallback.
+- [knowledge/ia.md](knowledge/ia.md): chamadas ao LLM, ClienteLlm, schemas, validador, prompts, fallback.
 - [knowledge/telas.md](knowledge/telas.md): fluxo de navegação e cada tela.
 - [knowledge/sistema-visual.md](knowledge/sistema-visual.md): tokens, kit de UI, raridade, tipografia, movimento, acessibilidade.
 - [knowledge/arquitetura.md](knowledge/arquitetura.md): pastas, camadas, modelos, estado, save, pacotes, testes.

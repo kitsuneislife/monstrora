@@ -13,7 +13,9 @@
 | Montar monstro por partes dá trabalho de alinhamento | Média | Encaixes fixos por corpo; plano B de RF-11 (combinação fixa, só a cor varia) |
 | Modelo muda de nome ou é descontinuado | Média | Nome numa constante só; evitar família 2.5 (redirecionamento em 01/12) |
 | Cota grátis esgota no ensaio | Baixa | ~15 chamadas por partida; projeto Firebase separado para a apresentação |
-| IA gera conteúdo impróprio | Baixa | Tom no prompt, filtros padrão do Gemini, campos com limite |
+| Chave de dev vaza (fica no binário com o adaptador genérico) | Média | Config local fora do git, chave com limite de gasto, nunca distribuir APK de dev; release só depois do T7.01 |
+| Migração para Firebase atrasa | Média | `ClienteLlm` isola a troca; se não der, demo roda com o adaptador e a chave de dev, dito à banca |
+| IA gera conteúdo impróprio | Baixa | Tom no prompt, filtros padrão do provedor, campos com limite |
 | App Check bloqueia o desenvolvimento | Média | Ativar só no D6, token de debug no emulador |
 
 ## Roteiro da demo (5 min, celular espelhado no projetor)

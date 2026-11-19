@@ -23,8 +23,12 @@
 - **D-13** · 18/11 · `<` e `>` removidos do texto do feitiço antes de delimitar. · Impedir que o jogador feche a tag `<acao_do_jogador>`. · firme
 - **D-14** · 18/11 · Ouro ganho entra na meta na hora (não só no fim da partida). · "Ouro mantido ao morrer" sem caso de borda. · firme
 
-## Pendentes para o D1 (T0.04)
+## Decisões de implementação
 
-- Nome exato do modelo escolhido no console do Firebase.
-- `responseSchema` vs `responseJsonSchema` na versão instalada do `firebase_ai`.
-- Se `ThinkingLevel.low` é aceito pelo modelo escolhido.
+- **D-15** · 18/11 · IA atrás de `ClienteLlm`; primeiro um adaptador OpenAI-compatible genérico (`package:http`, `--dart-define-from-file`), Firebase AI Logic + App Check só na F7 (T7.01). Pacotes `firebase_*` saem do pubspec até lá. · Começar sem depender do console do Firebase e poder trocar de provedor/modelo à vontade; a interface isola a troca. · firme
+
+## Pendentes para o D1 (T0.03, T0.04)
+
+- Provedor, base URL e modelo do adaptador OpenAI-compatible (sem a chave).
+- Se o provedor aceita `response_format` `json_schema` estrito ou só `json_object`.
+- Se aceita algum controle de raciocínio (`reasoning_effort`) e a latência de 3 chamadas.

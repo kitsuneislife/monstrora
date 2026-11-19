@@ -31,7 +31,7 @@
 | RNF-01 | Nenhuma resposta da IA chega à UI sem validação de schema e ajuste de faixa | T3.03 |
 | RNF-02 | Tempo limite de 8 s por chamada, depois fallback local | T3.07 |
 | RNF-03 | Regras em Dart puro, sem importar Flutter, com testes | T0.07, F2 |
-| RNF-04 | Chave da API fora do app; App Check antes da entrega | T0.03, T7.01 |
+| RNF-04 | Chave da API fora do app no build de entrega; App Check antes da entrega (em dev a chave vem de config local, D-15) | T0.03, T7.01 |
 | RNF-05 | Nenhum dado pessoal enviado à IA; feitiço é a única entrada livre | T3.06 |
 | RNF-06 | 60 fps em aparelho intermediário; APK release < 40 MB | T7.03 |
 | RNF-07 | Nenhuma cor, raio ou fonte fora de tema.dart | T1.01, T0.07 |

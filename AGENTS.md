@@ -1,6 +1,6 @@
 # Regras para agentes
 
-Projeto: Masmorra Viva, roguelite em Flutter com Gemini via Firebase AI Logic. Entrega 25/11/2026.
+Projeto: Masmorra Viva, roguelite em Flutter; IA por adaptador OpenAI-compatible (`ClienteLlm`), Firebase AI Logic só no T7.01. Entrega 25/11/2026.
 
 ## Antes de começar
 - Leia `docs/status.md` e a task recebida em `docs/tasks/`. Abra só os docs listados em "Ler antes".
@@ -12,6 +12,7 @@ Projeto: Masmorra Viva, roguelite em Flutter com Gemini via Firebase AI Logic. E
 - Cores, raios, sombras e fontes só em `lib/app/tema.dart` (gerado por `tool/gerar_tema.mjs`; não edite à mão).
 - Nada que vem da IA chega à UI sem passar por `lib/ia/validador.dart`. Toda chamada tem timeout e fallback para `FonteLocal`.
 - A IA nunca decide números finais: o código calcula e aplica o teto.
+- Nunca commite chave de API: config de IA só em `config/ia.local.json` (ignorado).
 - Não use PNGs do Stud UI (licença). Arte: Kenney (CC0) e SVG próprios.
 - Textos de interface em PT-BR, sentence case, sem emoji.
 

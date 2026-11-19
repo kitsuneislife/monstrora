@@ -1,6 +1,6 @@
 # Visão geral
 
-> **Summary.** Masmorra Viva é um roguelite de bolso em Flutter (Android e iOS). A IA (Gemini via Firebase AI Logic) inventa monstros, eventos, itens e falas de chefe e julga o Feitiço Livre, uma ação em texto livre. Regra central: o código controla os números, a IA controla a criatividade, e um banco local assume quando a IA falha. Entrega em 25/11/2026. Fonte: [PRD v1.1](../prd/masmorra-viva-prd-v1.1.html).
+> **Summary.** Masmorra Viva é um roguelite de bolso em Flutter (Android e iOS). A IA (um LLM por adaptador OpenAI-compatible no desenvolvimento, Gemini via Firebase AI Logic na entrega) inventa monstros, eventos, itens e falas de chefe e julga o Feitiço Livre, uma ação em texto livre. Regra central: o código controla os números, a IA controla a criatividade, e um banco local assume quando a IA falha. Entrega em 25/11/2026. Fonte: [PRD v1.1](../prd/masmorra-viva-prd-v1.1.html).
 
 ## O produto em uma frase
 

@@ -1,6 +1,6 @@
 # Arquitetura técnica
 
-> **Summary.** App Flutter sem Flame, em quatro camadas: `game/` (regras em Dart puro, sem importar Flutter, 100% testável), `ia/` (FonteConteudo, Gemini e local), `ui/` (kit portado do Stud UI, componentes de jogo e telas) e `dados/` (save em shared_preferences). Estado com Riverpod. Pacotes fixados no `pubspec.lock` no dia 1. Comando de verificação único: `tool/check.sh`.
+> **Summary.** App Flutter sem Flame, em quatro camadas: `game/` (regras em Dart puro, sem importar Flutter, 100% testável), `ia/` (FonteConteudo, cliente LLM trocável e banco local), `ui/` (kit portado do Stud UI, componentes de jogo e telas) e `dados/` (save em shared_preferences). Estado com Riverpod. Pacotes fixados no `pubspec.lock` no dia 1. Comando de verificação único: `tool/check.sh`.
 
 ## Estrutura
 
@@ -15,7 +15,8 @@ lib/
     combate.dart  mapa.dart  loot.dart  feitico.dart  evento.dart  taverna.dart
   ia/
     fonte_conteudo.dart       // interface + modelos de contexto
-    fonte_gemini.dart  fonte_local.dart
+    fonte_remota.dart  fonte_local.dart
+    cliente_llm.dart  cliente_openai_compat.dart   // ClienteFirebase entra no T7.01
     schemas.dart  prompts.dart  validador.dart  prefetch.dart  config_ia.dart  log_ia.dart
   estado/     providers Riverpod: partida_controller.dart, meta_controller.dart, config_controller.dart
   ui/
@@ -25,6 +26,7 @@ lib/
   dados/      save.dart
   servicos/   audio.dart, haptics.dart, voz.dart
 assets/       monstros/ (Monster Builder), icones/ (SVG), sfx/, fonts/, fallback.json, sugestoes.json
+config/       ia.example.json (versionado), ia.local.json (no .gitignore)
 tool/         gerar_tema.mjs, gerar_partes.dart, check.sh, bateria_feiticos.dart, stud_tokens/tokens.json
 test/         game/, ia/, ui/ (goldens), dados/feiticos_bateria.json
 ```
@@ -34,7 +36,7 @@ test/         game/, ia/, ui/ (goldens), dados/feiticos_bateria.json
 ```
 ui/telas ──▶ estado (Riverpod) ──▶ game (regras puras)
    │                │
-   └──▶ ui/kit      └──▶ ia (FonteConteudo) ──▶ firebase_ai | assets/fallback.json
+   └──▶ ui/kit      └──▶ ia (FonteConteudo) ──▶ ClienteLlm (http hoje, firebase_ai no T7.01) | assets/fallback.json
                     └──▶ dados (save)
 ```
 
@@ -56,7 +58,7 @@ ui/telas ──▶ estado (Riverpod) ──▶ game (regras puras)
 
 - `metaProvider` (`MetaController`): carrega/salva meta, compra melhoria, adiciona ao Codex.
 - `partidaProvider` (`PartidaController`): nova partida, escolher sala, ações de combate, feitiço, evento, baú, fogueira, fim. Salva ao sair de cada sala.
-- `fonteConteudoProvider`: `FonteGemini` em produção, sobrescrito por `FonteLocal`/`FonteFalsa` em teste e no toggle de debug.
+- `fonteConteudoProvider`: `FonteRemota` quando há config de IA, sobrescrito por `FonteLocal`/`FonteFalsa` em teste e no toggle de debug.
 - `configProvider`: reduzir movimento, som, vibração, voz.
 
 ## Save (`lib/dados/save.dart`)
@@ -67,8 +69,8 @@ ui/telas ──▶ estado (Riverpod) ──▶ game (regras puras)
 
 | Pacote | Para quê |
 |---|---|
-| firebase_core, firebase_ai | Gemini pelo Firebase AI Logic |
-| firebase_app_check | Proteger a cota |
+| http | Adaptador OpenAI-compatible (D-15) |
+| firebase_core, firebase_ai, firebase_app_check | Só a partir do T7.01 (migração para Firebase AI Logic) |
 | flutter_riverpod | Estado |
 | flutter_animate | Tremida, flash, pop, números |
 | flutter_svg | Ícones vetoriais |
