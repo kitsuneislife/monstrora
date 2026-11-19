@@ -281,6 +281,66 @@ Monstro criarMonstro(ConteudoMonstro conteudo, int andar) {
   );
 }
 
+/// Instancia o chefe final no [andar] informado com multiplicadores de chefe.
+Monstro criarChefe(ConteudoChefe conteudo, [int andar = Regras.andarChefe]) {
+  final pv = (Regras.pvMonstro(andar) * Regras.multPvChefe).round();
+  return Monstro(
+    conteudo: conteudo.monstro,
+    pv: pv,
+    pvMax: pv,
+    atq: Regras.atqMonstro(andar) + Regras.bonusAtqChefe,
+    def: Regras.defMonstro(andar),
+    ehChefe: true,
+    fase: Regras.faseInicial,
+    falasChefe: List<String>.unmodifiable(conteudo.falasFases),
+  );
+}
+
+/// Verifica e aplica transições de fase do chefe após redução de vida.
+///
+/// Transições são monotônicas e avaliadas em ordem (fase 2 -> fase 3),
+/// permitindo emitir ambas no mesmo golpe se cruzar os dois limiares.
+({Monstro monstro, List<EventoCombate> eventos}) verificarTrocaFaseChefe(
+  Monstro monstro,
+) {
+  if (!monstro.ehChefe || monstro.pv <= 0 || monstro.pvMax <= 0) {
+    return (monstro: monstro, eventos: const []);
+  }
+
+  var atual = monstro;
+  final eventos = <EventoCombate>[];
+
+  if (atual.fase < Regras.fase2 &&
+      atual.pv <= atual.pvMax * Regras.limiarFase2) {
+    atual = atual.copyWith(
+      fase: Regras.fase2,
+      atq: atual.atq + Regras.bonusAtqFase2,
+    );
+    eventos.add(
+      EventoCombate.trocaFase(
+        Regras.fase2,
+        descricao: _falaFaseChefe(atual, Regras.fase2),
+      ),
+    );
+  }
+
+  if (atual.fase < Regras.fase3 &&
+      atual.pv <= atual.pvMax * Regras.limiarFase3) {
+    atual = atual.copyWith(
+      fase: Regras.fase3,
+      atq: atual.atq + (Regras.bonusAtqFase3 - Regras.bonusAtqFase2),
+    );
+    eventos.add(
+      EventoCombate.trocaFase(
+        Regras.fase3,
+        descricao: _falaFaseChefe(atual, Regras.fase3),
+      ),
+    );
+  }
+
+  return (monstro: atual, eventos: List<EventoCombate>.unmodifiable(eventos));
+}
+
 /// Cria o [EstadoCombate] inicial para um encontro no [andar] informado.
 EstadoCombate iniciarCombate({
   required Heroi heroi,
@@ -378,8 +438,11 @@ ResultadoAcao atacar(EstadoCombate estado, Rng rng) {
     return ResultadoAcao(estado: estadoVitoria, eventos: eventosHeroi);
   }
 
+  final posFase = verificarTrocaFaseChefe(monstroAtualizado);
+  eventosHeroi.addAll(posFase.eventos);
+
   final estadoPosHeroi = estado.copyWith(
-    monstro: monstroAtualizado,
+    monstro: posFase.monstro,
     log: [...estado.log, ...eventosHeroi],
   );
   final resposta = turnoMonstro(estadoPosHeroi, rng);
@@ -517,6 +580,9 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
       );
       return ResultadoAcao(estado: estadoVitoria, eventos: eventos);
     }
+    final posFase = verificarTrocaFaseChefe(monstroAtual);
+    monstroAtual = posFase.monstro;
+    eventos.addAll(posFase.eventos);
   }
 
   // 2. Se atordoado, perde o ataque e consome 1 turno de atordoado e enfraquecido.
@@ -563,7 +629,10 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
 
   final danoBruto = max(
     Regras.danoMinimo,
-    atqEfetivo + rng.d6() - Regras.ajusteDanoMonstro - heroiAtual.defEfetiva,
+    atqEfetivo +
+        _rolarD6Monstro(monstroAtual, rng) -
+        Regras.ajusteDanoMonstro -
+        heroiAtual.defEfetiva,
   );
   final danoAposDefesa = estado.defendendo
       ? danoBruto ~/ Regras.divisorDefender
@@ -620,6 +689,26 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
     log: [...estado.log, ...eventos],
   );
   return ResultadoAcao(estado: proximoEstado, eventos: eventos);
+}
+
+int _rolarD6Monstro(Monstro monstro, Rng rng) {
+  if (monstro.ehChefe && monstro.fase >= Regras.fase3) {
+    var melhor = rng.d6();
+    for (var i = 1; i < Regras.rolagensD6Fase3; i++) {
+      melhor = max(melhor, rng.d6());
+    }
+    return melhor;
+  }
+  return rng.d6();
+}
+
+String _falaFaseChefe(Monstro monstro, int fase) {
+  if (fase >= 1 &&
+      monstro.falasChefe.length >= fase &&
+      monstro.falasChefe[fase - 1].isNotEmpty) {
+    return monstro.falasChefe[fase - 1];
+  }
+  return '${monstro.conteudo.nome} entrou na fase $fase.';
 }
 
 StatusAtivo? _buscarStatus(List<StatusAtivo> lista, TipoStatus tipo) {
