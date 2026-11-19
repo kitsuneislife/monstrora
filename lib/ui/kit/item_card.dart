@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:masmorra_viva/app/tema.dart';
+import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
 
-/// Níveis de raridade suportados por [ItemCard].
-enum Raridade { comum, incomum, raro, epico, lendario }
+export 'package:masmorra_viva/game/modelos/item.dart' show Raridade;
 
 /// Cartão de item estilizado pela [raridade], com modo completo e compacto.
 ///
