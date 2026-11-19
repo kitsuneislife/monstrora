@@ -95,7 +95,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.06 · PilulaMoeda
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 14%
 - Tamanho: P
 - Executor: agente
