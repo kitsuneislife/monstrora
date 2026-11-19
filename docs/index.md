@@ -1,0 +1,19 @@
+# Índice da documentação
+
+> **Summary.** Mapa de todos os documentos do projeto, uma linha cada. Comece por [status.md](status.md); regras para agentes em [../AGENTS.md](../AGENTS.md).
+
+- [status.md](status.md): estado atual, próximo passo e riscos abertos.
+- [prd/masmorra-viva-prd-v1.1.html](prd/masmorra-viva-prd-v1.1.html): PRD original (fonte, não editar).
+- [knowledge/visao-geral.md](knowledge/visao-geral.md): pilares, público, metas e o que fica fora.
+- [knowledge/game-design.md](knowledge/game-design.md): loop, herói, combate, mapa, itens, eventos, Taverna, Codex.
+- [knowledge/feitico-livre.md](knowledge/feitico-livre.md): fluxo, schema, fórmula e proteção do Feitiço Livre.
+- [knowledge/ia.md](knowledge/ia.md): chamadas ao Gemini, interface, schemas, validador, prompts, fallback.
+- [knowledge/telas.md](knowledge/telas.md): fluxo de navegação e cada tela.
+- [knowledge/sistema-visual.md](knowledge/sistema-visual.md): tokens, kit de UI, raridade, tipografia, movimento, acessibilidade.
+- [knowledge/arquitetura.md](knowledge/arquitetura.md): pastas, camadas, modelos, estado, save, pacotes, testes.
+- [knowledge/requisitos.md](knowledge/requisitos.md): RF e RNF com as tasks que os cobrem.
+- [knowledge/riscos-e-demo.md](knowledge/riscos-e-demo.md): riscos e roteiro da demo de 5 min.
+- [knowledge/decisoes.md](knowledge/decisoes.md): decisões D-NN e pendências.
+- [tasks/README.md](tasks/README.md): como o orquestrador usa as tasks, fases e índice com %.
+- [tasks/F0-fundacao.md](tasks/F0-fundacao.md) · [F1](tasks/F1-kit-visual.md) · [F2](tasks/F2-regras.md) · [F3](tasks/F3-ia-conteudo.md) · [F4](tasks/F4-feitico-livre.md) · [F5](tasks/F5-partida-completa.md) · [F6](tasks/F6-suco.md) · [F7](tasks/F7-entrega.md): tasks por fase.
+- [log/](log/): histórico (playtests, baterias, medições), só acrescentar.
