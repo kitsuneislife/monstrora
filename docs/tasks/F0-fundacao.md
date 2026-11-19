@@ -23,7 +23,7 @@
 - Verificar: `flutter analyze && flutter test`
 
 ### T0.02 · Fixar dependências no pubspec
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 2%
 - Tamanho: P
 - Executor: agente
