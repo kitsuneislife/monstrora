@@ -3,7 +3,7 @@
 > **Summary.** Projeto Flutter criado, dependências fixadas, Firebase configurado, primeira chamada ao Gemini devolvendo JSON por schema, fontes e Monster Builder Pack importados, e um script único de verificação. Faixa 0–7%. Dia D1 (qui 19/11).
 
 ### T0.01 · Criar projeto Flutter e estrutura de pastas
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 1%
 - Tamanho: P
 - Executor: agente
