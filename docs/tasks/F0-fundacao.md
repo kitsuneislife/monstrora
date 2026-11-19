@@ -78,7 +78,7 @@
 - Verificar: `flutter analyze`; execução manual no emulador.
 
 ### T0.05 · Fontes Fredoka e Figtree
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 5%
 - Tamanho: P
 - Executor: agente
