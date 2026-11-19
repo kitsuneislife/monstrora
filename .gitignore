@@ -49,3 +49,6 @@ app.*.map.json
 
 # Worktrees dos agentes
 .worktrees/
+
+# Configuração local de IA (nunca commitar)
+config/ia.local.json

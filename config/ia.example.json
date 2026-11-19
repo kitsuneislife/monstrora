@@ -1,0 +1,6 @@
+{
+  "IA_BASE_URL": "https://api.exemplo.com/v1",
+  "IA_API_KEY": "",
+  "IA_MODELO": "modelo-exemplo",
+  "IA_JSON_SCHEMA": true
+}
