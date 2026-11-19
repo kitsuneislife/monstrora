@@ -3,7 +3,7 @@
 > **Summary.** Tokens do Stud UI viram `lib/app/tema.dart` por script; componentes Chunk, TextoContornado, Painel, BarraStatus, PilulaMoeda, Fita, Selo, Toast e ItemCard em `lib/ui/kit/`; vitrine `/kit` com goldens; ícones SVG próprios. Faixa 7–20%. Dias D1–D2. Nenhum PNG do Stud UI entra no app.
 
 ### T1.01 · Gerador de tema a partir dos tokens
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 8%
 - Tamanho: M
 - Executor: agente
