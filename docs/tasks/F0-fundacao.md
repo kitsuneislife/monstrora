@@ -58,7 +58,7 @@
 - Verificar: `git check-ignore -v config/ia.local.json`
 
 ### T0.04 · ClienteLlm OpenAI-compatible e spike de JSON por schema
-- Estado: pendente
+- Estado: em andamento
 - Progresso ao concluir: 4%
 - Tamanho: M
 - Executor: agente+humano (humano roda no emulador com a config local)
