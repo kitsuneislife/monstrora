@@ -1,6 +1,6 @@
 # F0 · Fundação
 
-> **Summary.** Projeto Flutter criado, dependências fixadas, Firebase configurado, primeira chamada ao Gemini devolvendo JSON por schema, fontes e Monster Builder Pack importados, e um script único de verificação. Faixa 0–7%. Dia D1 (qui 19/11).
+> **Summary.** Projeto Flutter criado, dependências fixadas, adaptador OpenAI-compatible configurado e devolvendo JSON por schema (Firebase fica para o T7.01, D-15), fontes e Monster Builder Pack importados, e um script único de verificação. Faixa 0–7%. Dia D1 (qui 19/11).
 
 ### T0.01 · Criar projeto Flutter e estrutura de pastas
 - Estado: feita
@@ -36,11 +36,12 @@
   - Trocar os `^x.y.z` por versões exatas (sem `^`) iguais às resolvidas no lock.
   - Declarar `assets/` (monstros, icones, sfx, fallback.json, sugestoes.json) e `fonts:` (vazio por enquanto, preenchido em T0.05).
   - Commitar `pubspec.lock`.
+  - Nota (D-15): os pacotes `firebase_*` saem no T0.04 e voltam no T7.01.
 - Aceite:
   - `flutter pub get` sem aviso; nenhuma dependência com `^` (só a restrição `sdk:` em `environment` pode ter).
 - Verificar: `flutter pub get && grep -nE '^\s+[a-z_]+: \^' pubspec.yaml` (não deve imprimir nada)
 
-### T0.03 · Projeto Firebase e flutterfire configure
+### T0.03 · Endpoint OpenAI-compatible e config local
 - Estado: pendente
 - Progresso ao concluir: 2%
 - Tamanho: P
@@ -48,34 +49,36 @@
 - Depende de: T0.01
 - Requisitos: RNF-04
 - Ler antes: [ia.md](../knowledge/ia.md#modelo-e-configuração)
-- Arquivos: `lib/firebase_options.dart`, `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`, `firebase.json`
-- Fazer (humano no console):
-  - Criar projeto Firebase "masmorra-viva-dev" (e mais tarde um separado para a apresentação, ver riscos).
-  - Em Firebase AI Logic, habilitar **Gemini Developer API** (sem cartão).
-  - Rodar `dart pub global activate flutterfire_cli` e `flutterfire configure` para Android e iOS.
-  - Anotar em `docs/knowledge/decisoes.md` o ID do projeto (não é segredo) e os modelos disponíveis no console.
-- Aceite:
-  - `lib/firebase_options.dart` existe; `Firebase.initializeApp` roda sem erro no emulador.
-- Verificar: `flutter run` e ver no log que o Firebase inicializou.
+- Arquivos: `config/ia.local.json` (não versionado), `docs/knowledge/decisoes.md`
+- Fazer (humano):
+  - Escolher o provedor OpenAI-compatible (ex.: endpoint OpenAI-compatible da Gemini API, OpenRouter, ou LM Studio/Ollama local), criar uma chave com limite de gasto.
+  - Preencher `config/ia.local.json` com `IA_BASE_URL`, `IA_API_KEY`, `IA_MODELO`, `IA_JSON_SCHEMA` (`true`/`false`), seguindo `config/ia.example.json` (criado no T0.04).
+  - Anotar em `decisoes.md` provedor, base URL e modelo (nunca a chave).
+- Aceite: `git check-ignore config/ia.local.json` confirma que o arquivo é ignorado; `curl` no `{IA_BASE_URL}/chat/completions` responde 200.
+- Verificar: `git check-ignore -v config/ia.local.json`
 
-### T0.04 · Spike: Gemini devolve JSON por schema
+### T0.04 · ClienteLlm OpenAI-compatible e spike de JSON por schema
 - Estado: pendente
 - Progresso ao concluir: 4%
 - Tamanho: M
-- Executor: agente+humano (humano roda no emulador e confirma)
-- Depende de: T0.02, T0.03
+- Executor: agente+humano (humano roda no emulador com a config local)
+- Depende de: T0.02, T0.03 (só a execução real; o código e os testes não esperam)
 - Requisitos: RF-04, RNF-02
-- Ler antes: [ia.md](../knowledge/ia.md)
-- Arquivos: `lib/ia/config_ia.dart`, `lib/ia/spike_gemini.dart` (temporário), `docs/knowledge/decisoes.md`
+- Ler antes: [ia.md](../knowledge/ia.md#modelo-e-configuração), [decisoes.md](../knowledge/decisoes.md)
+- Arquivos: `pubspec.yaml`, `pubspec.lock`, `.gitignore`, `config/ia.example.json`, `lib/ia/config_ia.dart`, `lib/ia/cliente_llm.dart`, `lib/ia/cliente_openai_compat.dart`, `lib/ia/spike_ia.dart` (temporário), `lib/main.dart`, `test/ia/cliente_openai_compat_test.dart`, `docs/knowledge/decisoes.md`
 - Fazer:
-  - `config_ia.dart`: constantes `nomeModelo`, `timeoutIa = Duration(seconds: 8)`, `tempConteudo = 0.9`, `tempFeitico = 0.6`, `montagemLivre = true`.
-  - Chamar o modelo via `FirebaseAI.googleAI().generativeModel(...)` com `responseMimeType: 'application/json'`, schema de um monstro simplificado (nome, descricao, elemento enum) e `ThinkingConfig.withThinkingLevel(ThinkingLevel.low)`.
-  - Mostrar o JSON na tela inicial atrás de um botão de debug.
-  - Descobrir e registrar em `decisoes.md`: nome exato do modelo (Flash/Flash-Lite mais novo, fora da família 2.5), se o parâmetro é `responseSchema` ou `responseJsonSchema`, se `ThinkingLevel.low` é aceito, latência de 3 chamadas.
+  - Pubspec: remover `firebase_core`, `firebase_ai`, `firebase_app_check`; adicionar `http` com versão exata.
+  - `.gitignore`: `config/ia.local.json`. `config/ia.example.json` com as 4 chaves e valores de exemplo sem segredo.
+  - `config_ia.dart`: lê os 4 `String.fromEnvironment`/`bool.fromEnvironment`; `temConfig` falso se faltar URL ou modelo; constantes `timeoutIa = Duration(seconds: 8)`, `tempConteudo = 0.9`, `tempFeitico = 0.6`, `montagemLivre = true`.
+  - `cliente_llm.dart`: interface `ClienteLlm.gerarJson(...)` do doc.
+  - `cliente_openai_compat.dart`: recebe `http.Client` injetável; monta o corpo com `response_format` `json_schema` (ou `json_object` se a flag for falsa, com o schema no prompt); `Authorization: Bearer` só se houver chave; status ≠ 200 ou corpo sem `choices[0].message.content` lança `ErroLlm` com o motivo (sem logar a chave).
+  - Spike: botão de debug na tela inicial pede um monstro simplificado (nome, descricao, elemento enum) e mostra o JSON e a latência.
+  - Rodar `flutter run --dart-define-from-file=config/ia.local.json`; registrar em `decisoes.md` as pendências do D1 como D-NN.
 - Aceite:
-  - Uma chamada real devolve JSON parseável com `elemento` dentro do enum.
-  - As 3 pendências de `decisoes.md` ("Pendentes para o D1") resolvidas como decisões D-NN.
-- Verificar: `flutter analyze`; execução manual no emulador.
+  - Testes com `MockClient` (de `package:http/testing.dart`): corpo da requisição tem modelo, mensagens, temperatura e `response_format` certo nas duas variantes; 200 devolve o conteúdo; 401/500/corpo estranho lançam `ErroLlm`; sem chave não manda `Authorization`.
+  - Uma chamada real devolve JSON parseável com `elemento` dentro do enum (humano confirma).
+  - `grep -rn firebase lib pubspec.yaml` vazio.
+- Verificar: `bash tool/check.sh`
 
 ### T0.05 · Fontes Fredoka e Figtree
 - Estado: feita

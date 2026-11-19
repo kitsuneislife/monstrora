@@ -1,6 +1,6 @@
 # F3 · IA no conteúdo
 
-> **Summary.** Interface `FonteConteudo` com duas implementações: `FonteGemini` (schemas, prompts, timeout de 8 s) e `FonteLocal` (banco `assets/fallback.json`), unidas por um validador que ajusta tudo antes da UI. Pré-geração de andares e chefe, e o monstro montado por partes. Faixa 37–55%. Dia D3 (sáb 21/11). Pronto quando uma partida roda com conteúdo gerado e também em modo avião.
+> **Summary.** Interface `FonteConteudo` com duas implementações: `FonteRemota` sobre o `ClienteLlm` (schemas, prompts, timeout de 8 s) e `FonteLocal` (banco `assets/fallback.json`), unidas por um validador que ajusta tudo antes da UI. Pré-geração de andares e chefe, e o monstro montado por partes. Faixa 37–55%. Dia D3 (sáb 21/11). Pronto quando uma partida roda com conteúdo gerado e também em modo avião.
 
 ### T3.01 · Interface FonteConteudo e modelos de contexto
 - Estado: pendente
@@ -16,7 +16,7 @@
   - Modelos de entrada: `ContextoAndar` (andar, tema, monstrosUsados, tiposDasSalas), `ContextoFeitico` (texto já higienizado, monstro, pvHeroi, pvMonstro, andar), `ItemSorteado` (de `loot.dart`), `ResumoPartida` (itens, feitiçosMarcantes, monstrosDerrotados).
   - Saídas reaproveitam `game/modelos/conteudo.dart` (`Andar` = lista de conteúdos por índice de sala).
   - Uma `FonteFalsa` em `test/ia/fonte_falsa.dart` com respostas fixas.
-- Aceite: compila sem importar `firebase_ai` neste arquivo.
+- Aceite: compila sem importar `http` nem SDK de IA neste arquivo.
 - Verificar: `bash tool/check.sh`
 
 ### T3.02 · Schemas das 4 chamadas
@@ -29,8 +29,8 @@
 - Ler antes: [ia.md](../knowledge/ia.md#schemas-de-conteúdo), [feitico-livre.md](../knowledge/feitico-livre.md#schema-da-resposta), decisões D-NN de T0.04 em [decisoes.md](../knowledge/decisoes.md)
 - Arquivos: `lib/ia/schemas.dart`
 - Fazer:
-  - `Schema` do `firebase_ai` para `Andar` (lista de salas com monstro ou evento), `Veredito`, `ItemNome`, `Chefe`, com `enumString` gerado a partir dos enums Dart (`Elemento.values.map((e) => e.name)`, partes do monstro de `partes_monstro.dart`). Nunca digitar a lista de enum à mão.
-  - Campos obrigatórios marcados; limites de tamanho na descrição do campo (o validador é quem garante).
+  - JSON Schema puro (`Map<String, Object?>`, sem tipo de SDK, ver [ia.md](../knowledge/ia.md#modelo-e-configuração)) para `Andar` (lista de salas com monstro ou evento), `Veredito`, `ItemNome`, `Chefe`, com `enum` gerado a partir dos enums Dart (`Elemento.values.map((e) => e.name)`, partes do monstro de `partes_monstro.dart`). Nunca digitar a lista de enum à mão.
+  - `required` e `additionalProperties: false` em todo objeto (exigência do modo estrito); limites de tamanho na descrição do campo (o validador é quem garante).
 - Aceite: um teste compara os enums de cada schema com `Enum.values` (sem chamar rede).
 - Verificar: `bash tool/check.sh`
 
@@ -103,7 +103,7 @@
 - Aceite (testes): o texto do jogador aparece exatamente uma vez e dentro das tags; nenhum prompt contém dados além do contexto do jogo.
 - Verificar: `bash tool/check.sh`
 
-### T3.07 · FonteGemini com timeout e fallback
+### T3.07 · FonteRemota com timeout e fallback
 - Estado: pendente
 - Progresso ao concluir: 50%
 - Tamanho: G
@@ -111,14 +111,14 @@
 - Depende de: T3.02, T3.05, T3.06
 - Requisitos: RF-04, RF-05, RNF-02
 - Ler antes: [ia.md](../knowledge/ia.md), [decisoes.md](../knowledge/decisoes.md)
-- Arquivos: `lib/ia/fonte_gemini.dart`, `lib/ia/log_ia.dart`, `lib/estado/providers_ia.dart`, `test/ia/fonte_gemini_test.dart`
+- Arquivos: `lib/ia/fonte_remota.dart`, `lib/ia/log_ia.dart`, `lib/estado/providers_ia.dart`, `test/ia/fonte_remota_test.dart`
 - Fazer:
-  - Dois `GenerativeModel` (conteúdo temp 0,9; feitiço temp 0,6), `systemInstruction: promptSistema`, thinking low, JSON + schema.
+  - Recebe um `ClienteLlm`; chama `gerarJson` com `promptSistema`, o prompt da chamada, o schema e a temperatura (conteúdo 0,9; feitiço 0,6).
   - Cada método: chama com `.timeout(Config.timeoutIa)`, passa o texto pelo validador; em exceção, timeout ou `falhou`, delega ao mesmo método da `FonteLocal` e registra o motivo.
-  - Isolar a chamada de rede atrás de uma função injetável (`Future<String> Function(prompt, tipo)`) para testar sem rede.
+  - Testes usam um `ClienteFalso` (respostas e atrasos programáveis), sem rede.
   - `LogIa`: lista em memória de `{chamada, ms, fallback, motivo}` com mediana e p95.
-  - `fonteConteudoProvider` devolve `FonteGemini`, ou `FonteLocal` se o toggle de debug "forçar local" estiver ligado.
-- Aceite (testes com função injetada): resposta válida passa; JSON quebrado cai no local; demora de 9 s cai no local (usar `fakeAsync`); exceção de rede cai no local; log registra cada caso.
+  - `fonteConteudoProvider` devolve `FonteRemota(ClienteOpenAiCompat(...))` quando `ConfigIa.temConfig`, senão `FonteLocal`; também `FonteLocal` se o toggle de debug "forçar local" estiver ligado.
+- Aceite (testes com `ClienteFalso`): resposta válida passa; JSON quebrado cai no local; demora de 9 s cai no local (usar `fakeAsync`); exceção de rede cai no local; log registra cada caso.
 - Verificar: `bash tool/check.sh`
 
 ### T3.08 · Pré-geração

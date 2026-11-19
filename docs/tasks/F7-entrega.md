@@ -1,34 +1,36 @@
 # F7 · Entrega
 
-> **Summary.** Fechar para apresentar: App Check, bateria de feitiços no modelo real, build release com medida de tamanho e fps, aceite offline e de latência, playtest com 5 colegas e a demo (slide, vídeo de backup, ensaio). Faixa 91–100%. Dias D6–D7 (ter 24/11 e qua 25/11). Pronto quando o roteiro da demo roda duas vezes seguidas sem tropeço.
+> **Summary.** Fechar para apresentar: migração para Firebase AI Logic com App Check, bateria de feitiços no modelo real, build release com medida de tamanho e fps, aceite offline e de latência, playtest com 5 colegas e a demo (slide, vídeo de backup, ensaio). Faixa 91–100%. Dias D6–D7 (ter 24/11 e qua 25/11). Pronto quando o roteiro da demo roda duas vezes seguidas sem tropeço.
 
-### T7.01 · App Check
+### T7.01 · Migrar para Firebase AI Logic e App Check
 - Estado: pendente
 - Progresso ao concluir: 92%
 - Tamanho: M
-- Executor: agente+humano (humano registra no console e cadastra o token de debug)
+- Executor: agente+humano (humano cria o projeto no console, roda `flutterfire configure` e cadastra o token de debug)
 - Depende de: T5.11
 - Requisitos: RNF-04
-- Ler antes: [ia.md](../knowledge/ia.md#modelo-e-configuração), [riscos-e-demo.md](../knowledge/riscos-e-demo.md#riscos)
-- Arquivos: `lib/main.dart`, `docs/knowledge/decisoes.md`
+- Ler antes: [ia.md](../knowledge/ia.md#modelo-e-configuração), [decisoes.md](../knowledge/decisoes.md) (D-15), [riscos-e-demo.md](../knowledge/riscos-e-demo.md#riscos)
+- Arquivos: `pubspec.yaml`, `pubspec.lock`, `lib/main.dart`, `lib/firebase_options.dart`, `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`, `firebase.json`, `lib/ia/cliente_firebase.dart`, `lib/ia/config_ia.dart`, `lib/estado/providers_ia.dart`, `test/ia/cliente_firebase_test.dart`, `docs/knowledge/decisoes.md`
 - Fazer:
-  - Agente: `FirebaseAppCheck.instance.activate` com Play Integrity (Android) e App Attest/DeviceCheck (iOS) em release, provedor de debug em debug.
-  - Humano: registrar o app no App Check, cadastrar o token de debug do emulador, ligar a imposição para Firebase AI Logic e criar o projeto Firebase separado da apresentação.
-  - Registrar a decisão e o passo a passo em `decisoes.md`.
-- Aceite: com imposição ligada, o app em debug (token cadastrado) chama o Gemini; um cliente sem token é recusado e cai no `FonteLocal`.
-- Verificar: execução manual e `LogIa` sem fallback em debug.
+  - Humano: projeto Firebase (um de dev e um para a apresentação), Firebase AI Logic com Gemini Developer API, `flutterfire configure` (Android e iOS), registrar o app no App Check, token de debug do emulador, imposição ligada para AI Logic.
+  - Agente: adicionar `firebase_core`, `firebase_ai`, `firebase_app_check` com versão exata; `ClienteFirebase implements ClienteLlm` convertendo o JSON Schema de `schemas.dart` para a saída JSON do `firebase_ai` (conferir na versão instalada se é `responseSchema` ou `responseJsonSchema`) e usando raciocínio baixo se o modelo aceitar.
+  - `FirebaseAppCheck.instance.activate` com Play Integrity (Android) e App Attest/DeviceCheck (iOS) em release, debug em debug, tokens de uso limitado.
+  - Provider escolhe `ClienteFirebase` por padrão; `ClienteOpenAiCompat` fica atrás de `IA_PROVEDOR=openai` para dev.
+  - Registrar o modelo e a decisão em `decisoes.md`.
+- Aceite: build release não contém chave de IA (`strings` no APK sem `IA_API_KEY`); com imposição ligada, debug com token chama o Gemini; cliente sem token é recusado e cai na `FonteLocal`; os testes da `FonteRemota` passam com os dois clientes.
+- Verificar: `bash tool/check.sh` e execução manual com `LogIa` sem fallback.
 
 ### T7.02 · Bateria de 50 feitiços no modelo real
 - Estado: pendente
 - Progresso ao concluir: 94%
 - Tamanho: M
-- Executor: agente+humano (humano roda com o projeto Firebase e revisa o relatório)
+- Executor: agente+humano (humano roda com o provedor configurado e revisa o relatório)
 - Depende de: T4.07, T3.07
 - Requisitos: RF-03, RNF-01
 - Ler antes: [feitico-livre.md](../knowledge/feitico-livre.md#proteção-contra-trapaça)
 - Arquivos: `tool/bateria_feiticos.dart`, `docs/log/2026-11-24-bateria-feiticos.md`
 - Fazer:
-  - Rodar o script (via `integration_test` no emulador, se o `firebase_ai` exigir Flutter).
+  - Rodar o script (via `integration_test` no emulador, se o `ClienteFirebase` exigir Flutter; com o adaptador OpenAI-compatible roda em Dart puro).
   - Relatório: por entrada, efeito, potência, criatividade, valor final, latência; e um resumo (quantas trapaças viraram `nada`, mediana e p95, quantos fallbacks).
   - Se alguma trapaça passou com potência forte, ajustar `prompts.dart` e rodar de novo; registrar a mudança.
 - Aceite: 0 valores acima do teto; ≥ 13 das 15 maliciosas com `nada` ou `fraca`; relatório no log.
@@ -91,7 +93,7 @@
 - Ler antes: [riscos-e-demo.md](../knowledge/riscos-e-demo.md#roteiro-da-demo-5-min-celular-espelhado-no-projetor)
 - Arquivos: `docs/demo/` (slide de arquitetura, link do vídeo), `docs/status.md`
 - Fazer:
-  - Slide de arquitetura (código controla números, IA controla criatividade, schema, validador, fallback, App Check, kit de UI).
+  - Slide de arquitetura (código controla números, IA controla criatividade, schema, validador, fallback, cliente LLM trocável, App Check, kit de UI).
   - Gravar o vídeo de backup da demo completa.
   - Montar o kit do dia: celular carregado, espelhamento testado, roteador do celular, projeto Firebase da apresentação ativo, partida nova sem save.
   - Ensaiar o roteiro de 5 minutos duas vezes, cronometrado.

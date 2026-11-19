@@ -78,7 +78,7 @@
   - `TextoMaquina(texto)`: 25 ms/letra, toque pula para o fim.
   - 5 estrelas acendendo uma a uma (pop) até a criatividade; "+N de criatividade" se houver ouro.
   - Botão **Continuar** fecha a folha e a tela de combate anima o efeito (número de dano etc., versão simples; o suco completo vem em T6.01).
-- Aceite: fluxo completo no emulador com Gemini e com local forçado.
+- Aceite: fluxo completo no emulador com o modelo remoto e com local forçado.
 - Verificar: `bash tool/check.sh` e teste manual.
 
 ### T4.06 · Limite de feitiços e fugir

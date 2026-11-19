@@ -35,14 +35,14 @@ Progresso usa pesos P=1, M=2, G=3 sobre 133 pontos; o número é o acumulado ao 
 
 | Fase | Arquivo | Dia (PRD) | Faixa | Pronto quando |
 |---|---|---|---|---|
-| F0 Fundação | [F0-fundacao.md](F0-fundacao.md) | D1 qui 19/11 | 0–7% | Projeto roda, Gemini devolve JSON, assets e fontes no lugar |
+| F0 Fundação | [F0-fundacao.md](F0-fundacao.md) | D1 qui 19/11 | 0–7% | Projeto roda, adaptador OpenAI-compatible devolve JSON, assets e fontes no lugar |
 | F1 Kit visual | [F1-kit-visual.md](F1-kit-visual.md) | D1–D2 | 7–20% | Vitrine `/kit` mostra todos os componentes com goldens verdes |
 | F2 Regras | [F2-regras.md](F2-regras.md) | D2 sex 20/11 | 20–37% | Testes de regras passam; dá para vencer e perder um combate com monstro fixo |
 | F3 IA no conteúdo | [F3-ia-conteudo.md](F3-ia-conteudo.md) | D3 sáb 21/11 | 37–55% | Partida roda com conteúdo gerado e também em modo avião |
 | F4 Feitiço Livre | [F4-feitico-livre.md](F4-feitico-livre.md) | D4 dom 22/11 | 55–65% | 10 feitiços de teste, 3 maliciosos, dão resultado dentro da regra |
 | F5 Partida completa | [F5-partida-completa.md](F5-partida-completa.md) | D5 seg 23/11 | 65–82% | Morrer, comprar melhoria e recomeçar funciona sem reiniciar o app |
 | F6 Suco e polimento | [F6-suco.md](F6-suco.md) | D6 ter 24/11 | 82–91% | Animações, revelação, Codex, sons, voz e acessibilidade |
-| F7 Entrega | [F7-entrega.md](F7-entrega.md) | D6–D7 qua 25/11 | 91–100% | APK release com App Check no celular real; demo cabe em 5 min duas vezes |
+| F7 Entrega | [F7-entrega.md](F7-entrega.md) | D6–D7 qua 25/11 | 91–100% | APK release com Firebase AI Logic e App Check no celular real; demo cabe em 5 min duas vezes |
 
 Corte em atraso (PRD): primeiro Could (T5.09 parte de recorde), depois Should (T3.09 → plano B, T6.01–T6.05). O banco local (T3.04, T3.05) nunca é cortado.
 
@@ -52,8 +52,8 @@ Corte em atraso (PRD): primeiro Could (T5.09 parte de recorde), depois Should (T
 |---|---|---|---|---|---|
 | T0.01 | Criar projeto Flutter e estrutura de pastas | 1 | P | agente | — |
 | T0.02 | Fixar dependências no pubspec | 2 | P | agente | T0.01 |
-| T0.03 | Projeto Firebase e flutterfire configure | 2 | P | humano | T0.01 |
-| T0.04 | Spike: Gemini devolve JSON por schema | 4 | M | agente+humano | T0.02, T0.03 |
+| T0.03 | Endpoint OpenAI-compatible e config local | 2 | P | humano | T0.01 |
+| T0.04 | ClienteLlm OpenAI-compatible e spike de JSON por schema | 4 | M | agente+humano | T0.02, T0.03 |
 | T0.05 | Fontes Fredoka e Figtree | 5 | P | agente | T0.01 |
 | T0.06 | Monster Builder Pack e enums de partes | 6 | M | agente | T0.01 |
 | T0.07 | Script de verificação tool/check.sh | 7 | P | agente | T0.02 |
@@ -85,7 +85,7 @@ Corte em atraso (PRD): primeiro Could (T5.09 parte de recorde), depois Should (T
 | T3.04 | Banco local fallback.json | 44 | G | agente | T3.03 |
 | T3.05 | FonteLocal | 46 | M | agente | T3.04 |
 | T3.06 | Prompts | 47 | M | agente | T3.01 |
-| T3.07 | FonteGemini com timeout e fallback | 50 | G | agente | T3.02, T3.05, T3.06 |
+| T3.07 | FonteRemota com timeout e fallback | 50 | G | agente | T3.02, T3.05, T3.06 |
 | T3.08 | Pré-geração | 51 | M | agente | T3.07, T2.11 |
 | T3.09 | MonstroMontado | 53 | G | agente | T0.06, T3.01 |
 | T3.10 | Integração: partida com conteúdo gerado e offline | 55 | M | agente+humano | T3.08, T3.09 |
@@ -113,7 +113,7 @@ Corte em atraso (PRD): primeiro Could (T5.09 parte de recorde), depois Should (T
 | T6.04 | Sons e vibração | 89 | M | agente | T6.01 |
 | T6.05 | Voz do chefe | 89 | P | agente | T5.08 |
 | T6.06 | Reduzir movimento e acessibilidade | 91 | M | agente | T6.01–T6.05 |
-| T7.01 | App Check | 92 | M | agente+humano | T5.11 |
+| T7.01 | Migrar para Firebase AI Logic e App Check | 92 | M | agente+humano | T5.11 |
 | T7.02 | Bateria de 50 feitiços no modelo real | 94 | M | agente+humano | T4.07, T3.07 |
 | T7.03 | Build release, tamanho e 60 fps | 95 | M | agente+humano | T7.01, T6.06 |
 | T7.04 | Aceite técnico: offline e latência | 97 | M | agente+humano | T7.03 |
