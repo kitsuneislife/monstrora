@@ -162,7 +162,7 @@
 - Verificar: `flutter test --update-goldens test/ui && bash tool/check.sh`
 
 ### T1.10 · Ícones SVG base
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 20%
 - Tamanho: M
 - Executor: agente

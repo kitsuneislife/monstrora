@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <polygon points="32,8 53,20 53,44 32,56 11,44 11,20" fill="#9b5cff"/>
+  <polygon points="32,8 11,20 32,19" fill="#d0a6ff"/>
+  <polygon points="11,20 18,41 32,19" fill="#b482ff"/>
+  <polygon points="32,8 53,20 32,19" fill="#b482ff"/>
+  <polygon points="53,44 32,56 46,41" fill="#6f35e0"/>
+  <polygon points="18,41 32,56 46,41" fill="#6f35e0"/>
+  <polygon points="32,19 46,41 18,41" fill="#9b5cff" stroke="#0e1b4a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 8 L32 19 M11 20 L32 19 M53 20 L32 19 M11 20 L18 41 M11 44 L18 41 M32 56 L18 41 M32 56 L46 41 M53 44 L46 41 M53 20 L46 41" stroke="#0e1b4a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="32,8 53,20 53,44 32,56 11,44 11,20" fill="none" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M25.5 30.5 C25.5 28.5 29.5 28.5 29.5 30.8 C29.5 32.5 25.5 34.5 25.5 36.8 L30 36.8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="35.5" cy="32.8" rx="2.7" ry="4" fill="none" stroke="#ffffff" stroke-width="2.4"/>
+  <path d="M17 20 L29 13" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.75"/>
+</svg>
