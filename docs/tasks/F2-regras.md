@@ -5,7 +5,7 @@
 Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; toda aleatoriedade recebe o `Rng` como parâmetro.
 
 ### T2.01 · Rng com semente
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 20%
 - Tamanho: P
 - Executor: agente
