@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/heroi.dart';
+import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/monstro.dart';
 import 'package:masmorra_viva/game/modelos/status.dart';
 import 'package:masmorra_viva/game/regras.dart';
@@ -410,9 +411,13 @@ ResultadoAcao atacar(EstadoCombate estado, Rng rng) {
     return ResultadoAcao(estado: estado);
   }
 
+  var heroiAtual = estado.heroi;
+  final bonusSorte = heroiAtual.temEfeito(EfeitoItem.sorte)
+      ? Regras.bonusD6Sorte
+      : 0;
   final dano = max(
     Regras.danoMinimo,
-    estado.heroi.atqEfetivo + rng.d6() - estado.monstro.def,
+    heroiAtual.atqEfetivo + rng.d6() + bonusSorte - estado.monstro.def,
   );
   final novoPvMonstro = max(0, estado.monstro.pv - dano);
   final monstroAtualizado = estado.monstro.copyWith(pv: novoPvMonstro);
@@ -424,6 +429,24 @@ ResultadoAcao atacar(EstadoCombate estado, Rng rng) {
     ),
   ];
 
+  if (heroiAtual.temEfeito(EfeitoItem.rouboVida)) {
+    final curaRoubo = max(
+      Regras.minRouboVida,
+      (dano * Regras.fracaoRouboVida).round(),
+    );
+    final novoPvHeroi = min(heroiAtual.pvMax, heroiAtual.pv + curaRoubo);
+    final curado = novoPvHeroi - heroiAtual.pv;
+    if (curado > 0) {
+      heroiAtual = heroiAtual.copyWith(pv: novoPvHeroi);
+      eventosHeroi.add(
+        EventoCombate.cura(
+          curado,
+          descricao: 'Roubo de vida recuperou $curado de vida.',
+        ),
+      );
+    }
+  }
+
   if (novoPvMonstro <= 0) {
     eventosHeroi.add(
       EventoCombate.morteMonstro(
@@ -431,6 +454,7 @@ ResultadoAcao atacar(EstadoCombate estado, Rng rng) {
       ),
     );
     final estadoVitoria = estado.copyWith(
+      heroi: heroiAtual,
       monstro: monstroAtualizado,
       resultado: ResultadoCombate.vitoria,
       log: [...estado.log, ...eventosHeroi],
@@ -439,10 +463,49 @@ ResultadoAcao atacar(EstadoCombate estado, Rng rng) {
   }
 
   final posFase = verificarTrocaFaseChefe(monstroAtualizado);
+  var monstroPosHeroi = posFase.monstro;
   eventosHeroi.addAll(posFase.eventos);
 
+  if (heroiAtual.temEfeito(EfeitoItem.queimar) &&
+      rng.chance(Regras.chanceItemQueimar)) {
+    const statusQueimar = StatusAtivo(
+      tipo: TipoStatus.queimando,
+      valor: Regras.danoItemQueimar,
+      turnosRestantes: Regras.turnosItemQueimar,
+    );
+    monstroPosHeroi = monstroPosHeroi.copyWith(
+      status: mesclarStatus(monstroPosHeroi.status, statusQueimar),
+    );
+    eventosHeroi.add(
+      EventoCombate.statusAplicado(
+        TipoStatus.queimando,
+        valor: Regras.danoItemQueimar,
+        descricao: _descricaoStatusAplicado(statusQueimar, noMonstro: true),
+      ),
+    );
+  }
+
+  if (heroiAtual.temEfeito(EfeitoItem.congelar) &&
+      rng.chance(Regras.chanceItemCongelar)) {
+    const statusCongelar = StatusAtivo(
+      tipo: TipoStatus.atordoado,
+      turnosRestantes: Regras.turnosItemCongelar,
+    );
+    monstroPosHeroi = monstroPosHeroi.copyWith(
+      status: mesclarStatus(monstroPosHeroi.status, statusCongelar),
+    );
+    eventosHeroi.add(
+      EventoCombate.statusAplicado(
+        TipoStatus.atordoado,
+        valor: Regras.turnosItemCongelar,
+        descricao: _descricaoStatusAplicado(statusCongelar, noMonstro: true),
+      ),
+    );
+  }
+
   final estadoPosHeroi = estado.copyWith(
-    monstro: posFase.monstro,
+    heroi: heroiAtual,
+    monstro: monstroPosHeroi,
     log: [...estado.log, ...eventosHeroi],
   );
   final resposta = turnoMonstro(estadoPosHeroi, rng);
@@ -667,7 +730,26 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
   }
   monstroAtual = monstroAtual.copyWith(status: posEnfraquecido.status);
 
-  if (novoPvHeroi <= 0) {
+  if (novoPvHeroi <= 0 &&
+      heroiAtual.temEfeito(EfeitoItem.segundaChance) &&
+      !heroiAtual.segundaChanceUsada) {
+    final pvRecuperado = max(
+      Regras.danoMinimo,
+      (heroiAtual.pvMax * Regras.fracaoSegundaChance).round(),
+    );
+    heroiAtual = heroiAtual.copyWith(
+      pv: pvRecuperado,
+      segundaChanceUsada: true,
+    );
+    eventos.add(
+      EventoCombate.segundaChance(
+        pvRecuperado,
+        descricao: 'Segunda chance salvou você com $pvRecuperado de vida.',
+      ),
+    );
+  }
+
+  if (heroiAtual.pv <= 0) {
     eventos.add(
       const EventoCombate.morteHeroi(descricao: 'Você foi derrotado.'),
     );
@@ -679,6 +761,36 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
       log: [...estado.log, ...eventos],
     );
     return ResultadoAcao(estado: estadoDerrota, eventos: eventos);
+  }
+
+  if (heroiAtual.temEfeito(EfeitoItem.espinhos)) {
+    final novoPvMonstro = max(0, monstroAtual.pv - Regras.danoEspinhos);
+    monstroAtual = monstroAtual.copyWith(pv: novoPvMonstro);
+    eventos.add(
+      EventoCombate.danoNoMonstro(
+        Regras.danoEspinhos,
+        descricao:
+            'Espinhos devolveram ${Regras.danoEspinhos} de dano a ${monstroAtual.conteudo.nome}.',
+      ),
+    );
+    if (novoPvMonstro <= 0) {
+      eventos.add(
+        EventoCombate.morteMonstro(
+          descricao: '${monstroAtual.conteudo.nome} foi derrotado.',
+        ),
+      );
+      final estadoVitoria = estado.copyWith(
+        heroi: heroiAtual,
+        monstro: monstroAtual,
+        defendendo: false,
+        resultado: ResultadoCombate.vitoria,
+        log: [...estado.log, ...eventos],
+      );
+      return ResultadoAcao(estado: estadoVitoria, eventos: eventos);
+    }
+    final posFase = verificarTrocaFaseChefe(monstroAtual);
+    monstroAtual = posFase.monstro;
+    eventos.addAll(posFase.eventos);
   }
 
   final proximoEstado = estado.copyWith(

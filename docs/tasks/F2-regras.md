@@ -132,7 +132,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.08 · Efeitos especiais de item no combate
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 32%
 - Tamanho: M
 - Executor: agente
