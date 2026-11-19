@@ -22,7 +22,7 @@
 - Verificar: `node tool/gerar_tema.mjs && git diff --exit-code lib/app/tema.dart && flutter analyze`
 
 ### T1.02 · Widget Chunk
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 10%
 - Tamanho: M
 - Executor: agente
