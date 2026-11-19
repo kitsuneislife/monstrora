@@ -112,7 +112,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.07 · Fita, Selo e Toast
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 16%
 - Tamanho: M
 - Executor: agente
