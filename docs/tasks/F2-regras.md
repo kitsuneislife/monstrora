@@ -56,7 +56,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.04 · Combate: ações, status, turno do monstro
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 25%
 - Tamanho: G
 - Executor: agente
