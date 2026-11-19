@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +12,7 @@ import 'ia/config_ia.dart';
 import 'ia/spike_ia.dart';
 
 void main() {
-  runApp(const MasmorraVivaApp());
+  runApp(const ProviderScope(child: MasmorraVivaApp()));
 }
 
 class MasmorraVivaApp extends StatelessWidget {

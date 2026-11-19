@@ -1,0 +1,212 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:masmorra_viva/estado/config_controller.dart';
+import 'package:masmorra_viva/estado/meta_controller.dart';
+import 'package:masmorra_viva/estado/partida_controller.dart';
+import 'package:masmorra_viva/game/combate.dart';
+import 'package:masmorra_viva/game/mapa.dart';
+import 'package:masmorra_viva/game/modelos/item.dart';
+import 'package:masmorra_viva/game/modelos/meta.dart';
+import 'package:masmorra_viva/game/modelos/sala.dart';
+import 'package:masmorra_viva/game/regras.dart';
+
+void main() {
+  group('PartidaController', () {
+    test('joga combate com semente fixa só com atacar até vitória, credita ouro na hora e resolve sala', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      var notificacoes = 0;
+      container.listen(partidaProvider, (anterior, proximo) {
+        notificacoes++;
+      });
+
+      final controller = container.read(partidaProvider.notifier);
+      final partidaInicial = controller.novaPartida(42);
+      expect(partidaInicial.semente, 42);
+      expect(partidaInicial.heroi.pv, Regras.pvInicial);
+      expect(controller.combateAtual, isNull);
+
+      final salaAndar1 = salasAlcancaveis(partidaInicial.mapa, null).first;
+      expect(salaAndar1.andar, 1);
+      expect(salaAndar1.tipo, TipoSala.combate);
+
+      controller.entrarSala(salaAndar1);
+      expect(controller.combateAtual, isNotNull);
+      expect(controller.combateAtual!.resultado, ResultadoCombate.emAndamento);
+
+      var turnos = 0;
+      while (controller.combateAtual!.resultado ==
+              ResultadoCombate.emAndamento &&
+          turnos < 30) {
+        final eventos = controller.atacar();
+        expect(eventos, isNotEmpty);
+        expect(controller.ultimosEventos, eventos);
+        turnos++;
+      }
+
+      expect(controller.combateAtual!.resultado, ResultadoCombate.vitoria);
+      expect(controller.ultimosEventos, isNotEmpty);
+      expect(notificacoes, greaterThanOrEqualTo(3));
+
+      final ouroEsperado = Regras.ouroMonstro(salaAndar1.andar);
+      final partidaPosCombate = container.read(partidaProvider)!;
+      final meta = container.read(metaProvider);
+      expect(partidaPosCombate.ouroGanho, ouroEsperado);
+      expect(meta.ouro, ouroEsperado);
+      expect(
+        partidaPosCombate.monstrosDerrotados,
+        contains(monstroFixoConteudo.nome),
+      );
+
+      controller.resolverSala();
+      final partidaResolvida = container.read(partidaProvider)!;
+      expect(partidaResolvida.salaAtual!.resolvida, isTrue);
+      expect(controller.combateAtual, isNull);
+    });
+
+    test('combate perdido encerra partida automaticamente e registra derrota na meta', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final controller = container.read(partidaProvider.notifier);
+      controller.iniciarCombateFixo(semente: 42, andar: 12, pocoes: 0);
+
+      var turnos = 0;
+      while (controller.combateAtual!.resultado ==
+              ResultadoCombate.emAndamento &&
+          turnos < 40) {
+        controller.atacar();
+        turnos++;
+      }
+
+      expect(controller.combateAtual!.resultado, ResultadoCombate.derrota);
+      expect(container.read(partidaProvider)!.terminada, isTrue);
+
+      final meta = container.read(metaProvider);
+      expect(meta.recorde.partidasJogadas, 1);
+      expect(meta.recorde.vitorias, 0);
+      expect(meta.recorde.maiorAndar, 12);
+
+      // Chamar terminar novamente não duplica o registro na meta.
+      controller.terminar(vitoria: false);
+      expect(container.read(metaProvider).recorde.partidasJogadas, 1);
+    });
+
+    test(
+      'executa defender e usarPocao após comprar Mochila Velha na Taverna',
+      () {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+
+        final metaController = container.read(metaProvider.notifier);
+        metaController.adicionarOuro(Regras.custosMochilaVelha.first);
+        metaController.comprarMelhoria(Melhoria.mochilaVelha);
+
+        final controller = container.read(partidaProvider.notifier);
+        final partida = controller.novaPartida(7);
+        expect(partida.heroi.pocoes, 1);
+
+        final salaAndar1 = salasAlcancaveis(partida.mapa, null).first;
+        controller.entrarSala(salaAndar1);
+
+        final eventosDefesa = controller.defender();
+        expect(
+          eventosDefesa.any((e) => e.tipo == TipoEventoCombate.defesa),
+          isTrue,
+        );
+        expect(controller.ultimosEventos, eventosDefesa);
+
+        final eventosPocao = controller.usarPocao();
+        expect(
+          eventosPocao.any((e) => e.tipo == TipoEventoCombate.cura),
+          isTrue,
+        );
+        expect(container.read(partidaProvider)!.heroi.pocoes, 0);
+      },
+    );
+
+    test('entrarSala valida partida ativa e alcançabilidade', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final controller = container.read(partidaProvider.notifier);
+      const salaAvulsa = Sala(andar: 1, coluna: 0, tipo: TipoSala.combate);
+      expect(() => controller.entrarSala(salaAvulsa), throwsStateError);
+
+      final partida = controller.novaPartida(99);
+      final salaAndar2 = partida.mapa.salasDoAndar(2).first;
+      expect(() => controller.entrarSala(salaAndar2), throwsStateError);
+    });
+  });
+
+  group('ConfigController', () {
+    test('alterna preferências de acessibilidade e substitui configuração', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final controller = container.read(configProvider.notifier);
+      expect(container.read(configProvider), const ConfigJogo());
+
+      controller.definirReduzirMovimento(true);
+      controller.definirSom(false);
+      controller.definirVibracao(false);
+      controller.definirVoz(false);
+
+      expect(
+        container.read(configProvider),
+        const ConfigJogo(
+          reduzirMovimento: true,
+          som: false,
+          vibracao: false,
+          voz: false,
+        ),
+      );
+
+      controller.definirConfig(const ConfigJogo());
+      expect(container.read(configProvider), const ConfigJogo());
+    });
+  });
+
+  group('MetaController', () {
+    test('compra melhorias, valida ouro insuficiente e cataloga lendário', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final controller = container.read(metaProvider.notifier);
+      expect(
+        () => controller.comprarMelhoria(Melhoria.coracaoDePedra),
+        throwsStateError,
+      );
+
+      controller.adicionarOuro(100);
+      controller.comprarMelhoria(Melhoria.coracaoDePedra);
+      controller.comprarMelhoria(Melhoria.bracoForte);
+
+      final meta = container.read(metaProvider);
+      expect(meta.nivelDe(Melhoria.coracaoDePedra), 1);
+      expect(meta.nivelDe(Melhoria.bracoForte), 1);
+      expect(
+        meta.ouro,
+        100 - Regras.custosCoracaoDePedra.first - Regras.custosBracoForte.first,
+      );
+
+      const lendario = Item(
+        id: 'espada-solar',
+        slot: Slot.arma,
+        raridade: Raridade.lendario,
+        bonus: 8,
+        efeitoEspecial: EfeitoItem.queimar,
+        nome: 'Espada solar',
+        descricao: 'Lâmina incandescente forjada no coração da masmorra.',
+        icone: 'espada',
+      );
+      controller.registrarItemLendario(lendario, dataIso: '2026-11-19');
+      expect(container.read(metaProvider).codex, hasLength(1));
+      expect(container.read(metaProvider).codex.first.id, 'espada-solar');
+
+      controller.definirMeta(const Meta.inicial());
+      expect(container.read(metaProvider), const Meta.inicial());
+    });
+  });
+}

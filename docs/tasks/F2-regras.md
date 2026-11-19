@@ -178,7 +178,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.11 · Controllers Riverpod
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 35%
 - Tamanho: M
 - Executor: agente
