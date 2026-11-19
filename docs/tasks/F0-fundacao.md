@@ -113,7 +113,7 @@
 - Verificar: `dart run tool/gerar_partes.dart && flutter analyze && du -sh assets/monstros`
 
 ### T0.07 · Script de verificação tool/check.sh
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 7%
 - Tamanho: P
 - Executor: agente
