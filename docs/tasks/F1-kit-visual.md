@@ -3,7 +3,7 @@
 > **Summary.** Tokens do Stud UI viram `lib/app/tema.dart` por script; componentes Chunk, TextoContornado, Painel, BarraStatus, PilulaMoeda, Fita, Selo, Toast e ItemCard em `lib/ui/kit/`; vitrine `/kit` com goldens; ícones SVG próprios. Faixa 7–20%. Dias D1–D2. Nenhum PNG do Stud UI entra no app.
 
 ### T1.01 · Gerador de tema a partir dos tokens
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 8%
 - Tamanho: M
 - Executor: agente
@@ -22,7 +22,7 @@
 - Verificar: `node tool/gerar_tema.mjs && git diff --exit-code lib/app/tema.dart && flutter analyze`
 
 ### T1.02 · Widget Chunk
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 10%
 - Tamanho: M
 - Executor: agente
@@ -42,7 +42,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.03 · Widget TextoContornado
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 11%
 - Tamanho: P
 - Executor: agente
@@ -59,7 +59,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.04 · Painel e FundoMasmorra
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 12%
 - Tamanho: M
 - Executor: agente
@@ -76,7 +76,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.05 · BarraStatus com rastro
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 14%
 - Tamanho: M
 - Executor: agente
@@ -95,7 +95,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.06 · PilulaMoeda
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 14%
 - Tamanho: P
 - Executor: agente
@@ -112,7 +112,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.07 · Fita, Selo e Toast
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 16%
 - Tamanho: M
 - Executor: agente
@@ -129,7 +129,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.08 · ItemCard por raridade
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 17%
 - Tamanho: M
 - Executor: agente
@@ -146,7 +146,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.09 · Vitrine /kit e goldens
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 18%
 - Tamanho: P
 - Executor: agente
@@ -162,7 +162,7 @@
 - Verificar: `flutter test --update-goldens test/ui && bash tool/check.sh`
 
 ### T1.10 · Ícones SVG base
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 20%
 - Tamanho: M
 - Executor: agente

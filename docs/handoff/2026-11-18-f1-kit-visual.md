@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, orquestrador/swarm) | Date: 2026-11-18
 - Branch: agy/f1-kit-visual (base: main, depois do commit que traz este brief)
 - Worktree: `.worktrees/agy-f1-kit-visual`
-- Status: open
+- Status: done
 
 ## Goal
 Kit de UI pronto para as telas da F5: toda cor vem de `lib/app/tema.dart` (gerado), toda duração de `lib/app/tempos.dart`, cada componente aparece na vitrine e tem golden. `bash tool/check.sh` verde.
@@ -45,3 +45,32 @@ Os arquivos listados em "Arquivos" de cada task da F1, mais o campo `Estado` de 
 - Goldens gerados com `flutter test --update-goldens test/ui` nesta máquina e commitados.
 
 ## Result (Gemini fills this in)
+
+Fase F1 (tasks T1.01–T1.10) concluída na branch `agy/f1-kit-visual` (`.worktrees/agy-f1-kit-visual`), com 1 commit atômico por task e todos os critérios de aceite passando.
+
+### O que mudou (por task / arquivo)
+- **T1.01 (`ab5bbc2`)**: copiado `tokens/tokens.json` do Stud UI para `tool/stud_tokens/tokens.json`; criado `tool/gerar_tema.mjs` (Node puro, idempotente) gerando `lib/app/tema.dart` (`Matiz`, `Matizes`, `Papel`, `CoresJogo`, `CorRaridade`, `Raridades`, `Raios`, `Contornos`, `Lip`, `Espaco`, `Fontes`, `criarTemaMasmorra()`); criado `lib/app/tempos.dart` (`Tempos`).
+- **T1.03 (`e69fa82`)**: criado `lib/ui/kit/texto_contornado.dart` (`TextoContornado` em Fredoka 700, contorno em `Paint` cacheado, `textScaler` limitado a `1.3x`) e `test/ui/texto_contornado_test.dart`.
+- **T1.10 (`2bb146c`)**: desenhados 28 ícones SVG próprios (`viewBox="0 0 64 64"`) em `assets/icones/`; criado `lib/ui/kit/icone.dart` (`NomeIcone`, `Icone` com `flutter_svg`) e `test/ui/icone_test.dart`.
+- **T1.04 (`926a631`)**: criados `lib/ui/kit/painel.dart` (`Painel`), `lib/ui/kit/fundo_masmorra.dart` (`FundoMasmorra` com `RepaintBoundary` e `CustomPaint` de pontinhos 5%) e `test/ui/painel_fundo_test.dart`.
+- **T1.02 (`cf03348`)**: criados `lib/ui/kit/chunk.dart` (`Chunk` com alvo mínimo `48 dp`, `Semantics`, lip rígido em `Tempos.toque`, brilho/sombra interna e gancho estático `Chunk.onPressFeedback`) e `test/ui/chunk_test.dart`.
+- **T1.07 (`9fe6e7a`)**: criados `lib/ui/kit/fita.dart` (`Fita`), `lib/ui/kit/selo.dart` (`Selo`), `lib/ui/kit/toast.dart` (`mostrarToast` via overlay com `Tempos.pop` e `Tempos.toastVisivel`) e `test/ui/fita_selo_toast_test.dart`.
+- **T1.06 (`1cab267`)**: criados `lib/ui/kit/pilula_moeda.dart` (`PilulaMoeda` com separador de milhar `.`, pulo em `Tempos.puloMoeda`, `GlobalKey` para voo de moedas) e `test/ui/pilula_moeda_test.dart`.
+- **T1.05 (`cd85e48`)**: criados `lib/ui/kit/barra_status.dart` (`BarraStatus` com rastro de dano em `Tempos.barraValor`/`Tempos.barraRastro`, marcas verticais e `Semantics`) e `test/ui/barra_status_test.dart`.
+- **T1.08 (`a8be13c`)**: criados `lib/ui/kit/item_card.dart` (`enum Raridade`, `ItemCard` completo e compacto com os 5 níveis de raridade escritos em `Selo`) e `test/ui/item_card_test.dart`.
+- **T1.09 (`fe71f9e`)**: criados `lib/ui/telas/debug/vitrine_kit.dart` (`VitrineKit`), `test/ui/kit_golden_test.dart` (com `FontLoader` das fontes reais Fredoka/Figtree) e os 3 goldens em `test/ui/goldens/{barra_status,chunk_estados,painel_fundo}.png`.
+- **Tasks**: `Estado:` alterado para `feita` em T1.01–T1.10 dentro de `docs/tasks/F1-kit-visual.md`.
+
+### Comandos rodados e saídas reais
+- `PATH="$HOME/.local/node/bin:$PATH" node tool/gerar_tema.mjs && git diff --exit-code lib/app/tema.dart` -> saída 0 (idempotente).
+- `bash tool/check.sh` -> saída 0 (`Formatted 28 files (0 changed)`, `Analyzing agy-f1-kit-visual... No issues found!`, `00:03 +54: All tests passed!`).
+- `flutter test test/ui` -> saída 0 (`00:04 +49: All tests passed!`, sem modificar `test/ui/goldens/*.png`).
+- `grep -rn "Duration(milliseconds" lib/ui` -> vazio (saída 1).
+- `grep -rnE --exclude=tema.dart "Color\(0x" lib/ui lib/app` -> vazio (saída 1).
+- `git diff --name-only main..agy/f1-kit-visual` -> apenas os 57 arquivos previstos em Scope (+ este brief).
+
+### Desvios e notas para revisão
+- **Raridade local (`T1.08`)**: como `lib/game/` está fora de escopo neste brief, `enum Raridade { comum, incomum, raro, epico, lendario }` foi definido localmente em `lib/ui/kit/item_card.dart`; na F2 (`T2.03`) o item do jogo pode reusar ou substituir esse enum.
+- **Gancho de som (`T1.02`)**: como `lib/servicos/` está fora de escopo, `Chunk` expõe `static VoidCallback? onPressFeedback` em `lib/ui/kit/chunk.dart` para ligação em T6.04.
+- **Rota da vitrine (`T1.09`)**: `lib/main.dart` não foi editado conforme instrução explícita em Out of scope.
+- **Alvos de toque (`Espaco.toqueMin`)**: adicionado `Espaco.toqueMin = 48.0` em `lib/app/tema.dart` além de `Espaco.tapMin` (44.0 do `tokens.json`) para garantir ≥ 48 dp.
