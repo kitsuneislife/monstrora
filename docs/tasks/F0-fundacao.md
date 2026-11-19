@@ -95,7 +95,7 @@
 - Verificar: `flutter analyze`
 
 ### T0.06 · Monster Builder Pack e enums de partes
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 6%
 - Tamanho: M
 - Executor: agente
