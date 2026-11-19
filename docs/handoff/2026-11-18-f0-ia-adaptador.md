@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, orquestrador/swarm) | Date: 2026-11-18
 - Branch: agy/f0-ia-adaptador (base: main, depois do commit que traz este brief)
 - Worktree: `.worktrees/agy-f0-ia-adaptador`
-- Status: done
+- Status: merged em `main` (5fe4f5b). Falta só a chamada real, depois da T0.03.
 
 ## Goal
 O app fala com qualquer endpoint OpenAI-compatible por trás de `ClienteLlm`, com testes sem rede cobrindo o corpo da requisição e os erros. `bash tool/check.sh` verde e nenhuma menção a `firebase` em `lib/` ou `pubspec.yaml`.

@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, orquestrador/swarm) | Date: 2026-11-18
 - Branch: agy/f1-kit-visual (base: main, depois do commit que traz este brief)
 - Worktree: `.worktrees/agy-f1-kit-visual`
-- Status: done
+- Status: merged em `main` (23921cc). Gate: tema idempotente, sem cor ou duração solta; `Raridade` local vai para `lib/game` na T2.03.
 
 ## Goal
 Kit de UI pronto para as telas da F5: toda cor vem de `lib/app/tema.dart` (gerado), toda duração de `lib/app/tempos.dart`, cada componente aparece na vitrine e tem golden. `bash tool/check.sh` verde.
