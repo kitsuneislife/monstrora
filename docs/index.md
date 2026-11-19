@@ -17,3 +17,4 @@
 - [tasks/README.md](tasks/README.md): como o orquestrador usa as tasks, fases e índice com %.
 - [tasks/F0-fundacao.md](tasks/F0-fundacao.md) · [F1](tasks/F1-kit-visual.md) · [F2](tasks/F2-regras.md) · [F3](tasks/F3-ia-conteudo.md) · [F4](tasks/F4-feitico-livre.md) · [F5](tasks/F5-partida-completa.md) · [F6](tasks/F6-suco.md) · [F7](tasks/F7-entrega.md): tasks por fase.
 - [log/](log/): histórico (playtests, baterias, medições), só acrescentar.
+- [handoff/](handoff/): briefs de trabalho delegado ao Antigravity (Claude → Gemini), só acrescentar.
