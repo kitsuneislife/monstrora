@@ -76,7 +76,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.05 · BarraStatus com rastro
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 14%
 - Tamanho: M
 - Executor: agente
