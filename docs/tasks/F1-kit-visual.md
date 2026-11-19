@@ -129,7 +129,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.08 · ItemCard por raridade
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 17%
 - Tamanho: M
 - Executor: agente
