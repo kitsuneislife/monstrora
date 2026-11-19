@@ -2,7 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:masmorra_viva/estado/partida_controller.dart';
+import 'package:masmorra_viva/ui/telas/combate/tela_combate.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ia/cliente_llm.dart';
@@ -11,7 +14,7 @@ import 'ia/config_ia.dart';
 import 'ia/spike_ia.dart';
 
 void main() {
-  runApp(const MasmorraVivaApp());
+  runApp(const ProviderScope(child: MasmorraVivaApp()));
 }
 
 class MasmorraVivaApp extends StatelessWidget {
@@ -91,6 +94,15 @@ class _TelaInicialState extends State<_TelaInicial> {
     }
   }
 
+  void _abrirCombateDebug(BuildContext context) {
+    ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(partidaProvider.notifier).iniciarCombateFixo();
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const TelaCombate()));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -108,6 +120,11 @@ class _TelaInicialState extends State<_TelaInicial> {
                       ? _executarSpike
                       : null,
                   child: Text(_carregando ? 'Consultando IA…' : 'Testar IA'),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: () => _abrirCombateDebug(context),
+                  child: const Text('Combate v0 (debug)'),
                 ),
                 if (!ConfigIa.atual.temConfig) ...<Widget>[
                   const SizedBox(height: 8),

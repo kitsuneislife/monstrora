@@ -1,0 +1,210 @@
+import 'dart:math';
+
+import 'package:masmorra_viva/game/modelos/heroi.dart';
+import 'package:masmorra_viva/game/modelos/item.dart';
+import 'package:masmorra_viva/game/modelos/meta.dart';
+import 'package:masmorra_viva/game/regras.dart';
+
+export 'package:masmorra_viva/game/modelos/meta.dart' show Melhoria;
+
+/// Metadados e custos das melhorias permanentes da Taverna.
+extension MelhoriaInfo on Melhoria {
+  /// Nome de exibição da melhoria na Taverna.
+  String get nome => switch (this) {
+    Melhoria.coracaoDePedra => 'Coração de Pedra',
+    Melhoria.bracoForte => 'Braço Forte',
+    Melhoria.peleGrossa => 'Pele Grossa',
+    Melhoria.segundaFaisca => 'Segunda Faísca',
+    Melhoria.mochilaVelha => 'Mochila Velha',
+  };
+
+  /// Descrição resumida do bônus concedido por nível.
+  String get descricao => switch (this) {
+    Melhoria.coracaoDePedra =>
+      '+${Regras.bonusPvCoracaoDePedra} de vida máxima por nível',
+    Melhoria.bracoForte => '+${Regras.bonusAtqBracoForte} de ataque por nível',
+    Melhoria.peleGrossa => '+${Regras.bonusDefPeleGrossa} de defesa por nível',
+    Melhoria.segundaFaisca =>
+      '+${Regras.bonusFeiticoSegundaFaisca} Feitiço Livre por combate',
+    Melhoria.mochilaVelha =>
+      '+${Regras.bonusPocaoMochilaVelha} poção no início da partida',
+  };
+
+  /// Lista de custos em ouro para cada nível da melhoria.
+  List<int> get custos => switch (this) {
+    Melhoria.coracaoDePedra => Regras.custosCoracaoDePedra,
+    Melhoria.bracoForte => Regras.custosBracoForte,
+    Melhoria.peleGrossa => Regras.custosPeleGrossa,
+    Melhoria.segundaFaisca => Regras.custosSegundaFaisca,
+    Melhoria.mochilaVelha => Regras.custosMochilaVelha,
+  };
+
+  /// Nível máximo que pode ser comprado para esta melhoria.
+  int get nivelMaximo => custos.length;
+}
+
+/// Resumo dos resultados de uma partida encerrada para registro na meta.
+class ResumoFim {
+  /// Cria um resumo imutável de encerramento de partida.
+  const ResumoFim({
+    required this.andarAlcancado,
+    required this.vitoria,
+    this.melhorFeiticoNome,
+    this.melhorFeiticoEstrelas = 0,
+  });
+
+  /// Maior andar alcançado durante a partida.
+  final int andarAlcancado;
+
+  /// Indica se o jogador derrotou o chefe final.
+  final bool vitoria;
+
+  /// Texto/nome do feitiço com maior nota de criatividade na partida.
+  final String? melhorFeiticoNome;
+
+  /// Quantidade de estrelas recebida pelo melhor feitiço da partida.
+  final int melhorFeiticoEstrelas;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ResumoFim &&
+          runtimeType == other.runtimeType &&
+          andarAlcancado == other.andarAlcancado &&
+          vitoria == other.vitoria &&
+          melhorFeiticoNome == other.melhorFeiticoNome &&
+          melhorFeiticoEstrelas == other.melhorFeiticoEstrelas;
+
+  @override
+  int get hashCode => Object.hash(
+    andarAlcancado,
+    vitoria,
+    melhorFeiticoNome,
+    melhorFeiticoEstrelas,
+  );
+}
+
+/// Retorna o custo em ouro do próximo nível de [melhoria], ou `null` no máximo.
+int? custoProximo(Meta meta, Melhoria melhoria) {
+  final nivelAtual = meta.nivelDe(melhoria);
+  if (nivelAtual >= melhoria.nivelMaximo) {
+    return null;
+  }
+  return melhoria.custos[max(0, nivelAtual)];
+}
+
+/// Retorna quanto ouro falta para comprar o próximo nível de [melhoria].
+///
+/// Devolve `0` se a melhoria já estiver no nível máximo ou puder ser comprada.
+int faltam(Meta meta, Melhoria melhoria) {
+  final custo = custoProximo(meta, melhoria);
+  if (custo == null || meta.ouro >= custo) {
+    return 0;
+  }
+  return custo - meta.ouro;
+}
+
+/// Compra o próximo nível de [melhoria] descontando o ouro de [meta].
+///
+/// Lança [StateError] se a melhoria já estiver no nível máximo ou se o ouro
+/// disponível for insuficiente.
+Meta comprar(Meta meta, Melhoria melhoria) {
+  final custo = custoProximo(meta, melhoria);
+  if (custo == null) {
+    throw StateError('Melhoria ${melhoria.nome} já está no nível máximo.');
+  }
+  if (meta.ouro < custo) {
+    throw StateError(
+      'Ouro insuficiente para ${melhoria.nome}: '
+      'custo $custo, disponível ${meta.ouro}.',
+    );
+  }
+  final nivelAtual = max(0, meta.nivelDe(melhoria));
+  final novosNiveis = Map<Melhoria, int>.from(meta.niveisMelhorias);
+  novosNiveis[melhoria] = nivelAtual + 1;
+  return meta.copyWith(
+    ouro: meta.ouro - custo,
+    niveisMelhorias: Map<Melhoria, int>.unmodifiable(novosNiveis),
+  );
+}
+
+/// Constrói o [Heroi] inicial de uma partida aplicando as melhorias de [meta].
+Heroi heroiInicial(Meta meta) {
+  final pvMax =
+      Regras.pvInicial +
+      meta.nivelDe(Melhoria.coracaoDePedra) * Regras.bonusPvCoracaoDePedra;
+  final atq =
+      Regras.atqInicial +
+      meta.nivelDe(Melhoria.bracoForte) * Regras.bonusAtqBracoForte;
+  final def =
+      Regras.defInicial +
+      meta.nivelDe(Melhoria.peleGrossa) * Regras.bonusDefPeleGrossa;
+  final pocoes =
+      Regras.pocoesIniciais +
+      meta.nivelDe(Melhoria.mochilaVelha) * Regras.bonusPocaoMochilaVelha;
+  return Heroi(
+    pvBase: pvMax,
+    atqBase: atq,
+    defBase: def,
+    pv: pvMax,
+    pocoes: pocoes,
+  );
+}
+
+/// Retorna o total de Feitiços Livres disponíveis por combate segundo [meta].
+int feiticosPorCombate(Meta meta) {
+  return Regras.feiticosBase +
+      meta.nivelDe(Melhoria.segundaFaisca) * Regras.bonusFeiticoSegundaFaisca;
+}
+
+/// Soma [quantidade] positiva ao ouro persistente de [meta].
+Meta registrarOuro(Meta meta, int quantidade) {
+  if (quantidade <= 0) {
+    return meta;
+  }
+  return meta.copyWith(ouro: meta.ouro + quantidade);
+}
+
+/// Registra [item] no Codex de [meta] se for lendário e ainda não catalogado.
+Meta registrarLendario(Meta meta, Item item, {String dataIso = ''}) {
+  if (item.raridade != Raridade.lendario) {
+    return meta;
+  }
+  if (meta.codex.any((entrada) => entrada.id == item.id)) {
+    return meta;
+  }
+  return meta.copyWith(
+    codex: List<EntradaCodex>.unmodifiable([
+      ...meta.codex,
+      EntradaCodex(
+        id: item.id,
+        nome: item.nome,
+        descricao: item.descricao,
+        efeito: item.efeitoEspecial,
+        icone: item.icone,
+        dataIso: dataIso,
+      ),
+    ]),
+  );
+}
+
+/// Atualiza estatísticas e recordes de [meta] com o [resumo] da partida.
+Meta registrarFim(Meta meta, ResumoFim resumo) {
+  final atual = meta.recorde;
+  final nomeFeitico = resumo.melhorFeiticoNome;
+  final superouFeitico =
+      nomeFeitico != null &&
+      nomeFeitico.isNotEmpty &&
+      resumo.melhorFeiticoEstrelas > atual.melhorFeiticoEstrelas;
+
+  final novoRecorde = RecordeMeta(
+    maiorAndar: max(atual.maiorAndar, resumo.andarAlcancado),
+    partidasJogadas: atual.partidasJogadas + 1,
+    vitorias: atual.vitorias + (resumo.vitoria ? 1 : 0),
+    melhorFeiticoNome: superouFeitico ? nomeFeitico : atual.melhorFeiticoNome,
+    melhorFeiticoEstrelas: superouFeitico
+        ? resumo.melhorFeiticoEstrelas
+        : atual.melhorFeiticoEstrelas,
+  );
+  return meta.copyWith(recorde: novoRecorde);
+}

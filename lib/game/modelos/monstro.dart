@@ -1,0 +1,146 @@
+import 'package:masmorra_viva/game/modelos/conteudo.dart';
+import 'package:masmorra_viva/game/modelos/status.dart';
+import 'package:masmorra_viva/game/regras.dart';
+
+/// Estado imutável de um monstro ou chefe em combate.
+class Monstro {
+  /// Cria uma instância de monstro em combate.
+  const Monstro({
+    required this.conteudo,
+    required this.pv,
+    required this.pvMax,
+    required this.atq,
+    required this.def,
+    this.status = const [],
+    this.ehChefe = false,
+    this.fase = Regras.faseInicial,
+    this.falasChefe = const [],
+  });
+
+  /// Reconstrói [Monstro] a partir de JSON.
+  factory Monstro.fromJson(Map<String, dynamic> json) {
+    return Monstro(
+      conteudo: ConteudoMonstro.fromJson(
+        Map<String, dynamic>.from(json['conteudo'] as Map),
+      ),
+      pv: (json['pv'] as num).toInt(),
+      pvMax: (json['pvMax'] as num).toInt(),
+      atq: (json['atq'] as num).toInt(),
+      def: (json['def'] as num).toInt(),
+      status: List<StatusAtivo>.unmodifiable(
+        (json['status'] as List<dynamic>).map(
+          (e) => StatusAtivo.fromJson(Map<String, dynamic>.from(e as Map)),
+        ),
+      ),
+      ehChefe: json['ehChefe'] as bool? ?? false,
+      fase: (json['fase'] as num?)?.toInt() ?? Regras.faseInicial,
+      falasChefe: List<String>.unmodifiable(
+        (json['falasChefe'] as List<dynamic>? ?? const []).map(
+          (e) => e as String,
+        ),
+      ),
+    );
+  }
+
+  /// Dados narrativos, visuais e elementais do monstro.
+  final ConteudoMonstro conteudo;
+
+  /// Pontos de vida atuais.
+  final int pv;
+
+  /// Pontos de vida máximos no combate.
+  final int pvMax;
+
+  /// Ataque atual (pode crescer com fases de chefe).
+  final int atq;
+
+  /// Defesa atual.
+  final int def;
+
+  /// Status temporários ativos no monstro.
+  final List<StatusAtivo> status;
+
+  /// Indica se este inimigo é o chefe final da masmorra.
+  final bool ehChefe;
+
+  /// Fase atual do combate (relevante para o chefe: 1, 2 ou 3).
+  final int fase;
+
+  /// Falas associadas às fases do chefe.
+  final List<String> falasChefe;
+
+  /// Retorna uma cópia com os campos informados alterados.
+  Monstro copyWith({
+    ConteudoMonstro? conteudo,
+    int? pv,
+    int? pvMax,
+    int? atq,
+    int? def,
+    List<StatusAtivo>? status,
+    bool? ehChefe,
+    int? fase,
+    List<String>? falasChefe,
+  }) {
+    return Monstro(
+      conteudo: conteudo ?? this.conteudo,
+      pv: pv ?? this.pv,
+      pvMax: pvMax ?? this.pvMax,
+      atq: atq ?? this.atq,
+      def: def ?? this.def,
+      status: status ?? this.status,
+      ehChefe: ehChefe ?? this.ehChefe,
+      fase: fase ?? this.fase,
+      falasChefe: falasChefe ?? this.falasChefe,
+    );
+  }
+
+  /// Converte este monstro para um mapa JSON.
+  Map<String, dynamic> toJson() => {
+    'conteudo': conteudo.toJson(),
+    'pv': pv,
+    'pvMax': pvMax,
+    'atq': atq,
+    'def': def,
+    'status': [for (final s in status) s.toJson()],
+    'ehChefe': ehChefe,
+    'fase': fase,
+    'falasChefe': falasChefe,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Monstro &&
+          runtimeType == other.runtimeType &&
+          conteudo == other.conteudo &&
+          pv == other.pv &&
+          pvMax == other.pvMax &&
+          atq == other.atq &&
+          def == other.def &&
+          _listasIguais(status, other.status) &&
+          ehChefe == other.ehChefe &&
+          fase == other.fase &&
+          _listasIguais(falasChefe, other.falasChefe);
+
+  @override
+  int get hashCode => Object.hash(
+    conteudo,
+    pv,
+    pvMax,
+    atq,
+    def,
+    Object.hashAll(status),
+    ehChefe,
+    fase,
+    Object.hashAll(falasChefe),
+  );
+}
+
+bool _listasIguais<T>(List<T> a, List<T> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}

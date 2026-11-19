@@ -5,7 +5,7 @@
 Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; toda aleatoriedade recebe o `Rng` como parâmetro.
 
 ### T2.01 · Rng com semente
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 20%
 - Tamanho: P
 - Executor: agente
@@ -22,7 +22,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.02 · regras.dart com constantes
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 21%
 - Tamanho: P
 - Executor: agente
@@ -38,7 +38,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.03 · Modelos do jogo
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 23%
 - Tamanho: M
 - Executor: agente
@@ -56,7 +56,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.04 · Combate: ações, status, turno do monstro
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 25%
 - Tamanho: G
 - Executor: agente
@@ -79,7 +79,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.05 · Chefe com 3 fases
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 26%
 - Tamanho: M
 - Executor: agente
@@ -97,7 +97,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.06 · Gerador de mapa
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 29%
 - Tamanho: G
 - Executor: agente
@@ -117,7 +117,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.07 · Loot: raridade, slot, bônus
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 30%
 - Tamanho: M
 - Executor: agente
@@ -132,7 +132,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.08 · Efeitos especiais de item no combate
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 32%
 - Tamanho: M
 - Executor: agente
@@ -147,7 +147,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.09 · Efeitos de evento
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 32%
 - Tamanho: P
 - Executor: agente
@@ -161,7 +161,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.10 · Taverna e meta
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 34%
 - Tamanho: M
 - Executor: agente
@@ -178,7 +178,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.11 · Controllers Riverpod
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 35%
 - Tamanho: M
 - Executor: agente
@@ -195,7 +195,7 @@ Regra para toda a fase: nenhum número mágico fora de `lib/game/regras.dart`; t
 - Verificar: `bash tool/check.sh`
 
 ### T2.12 · Combate jogável v0 com monstro fixo
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 37%
 - Tamanho: M
 - Executor: agente
