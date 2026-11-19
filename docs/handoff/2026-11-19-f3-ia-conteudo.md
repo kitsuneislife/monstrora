@@ -2,7 +2,7 @@
 > **Summary.** Executar as tasks T3.01–T3.10 de `docs/tasks/F3-ia-conteudo.md`: `FonteConteudo`, schemas JSON, validador, banco local, `FonteLocal`, prompts, `FonteRemota` sobre o `ClienteLlm`, pré-geração, monstro montado por partes e a integração online/offline. Depende da F2 mesclada em `main`. Ao final, o progresso oficial chega a 55%.
 
 - From: Claude (Opus) | To: Gemini (Antigravity, orquestrador/swarm) | Date: 2026-11-19
-- Branch: agy/f3-ia-conteudo (criada de main @ 23921cc; atualizar com `main` no passo 0)
+- Branch: agy/f3-ia-conteudo (base: main @ 9e9638d, já com a F2)
 - Worktree: `.worktrees/agy-f3-ia-conteudo`
 - Status: open
 
@@ -17,7 +17,7 @@ Uma partida roda com conteúdo gerado pelo modelo remoto e também sem rede, sem
 - Código pronto para reusar: `lib/ia/cliente_llm.dart`, `lib/ia/cliente_openai_compat.dart`, `lib/ia/config_ia.dart`, `lib/game/modelos/`
 
 ## Passo 0 (obrigatório)
-No worktree: `git merge --ff-only main` (ou `git merge main` se não der fast-forward) e confirme que `lib/game/modelos/item.dart` e `lib/estado/partida_controller.dart` existem. Se não existirem, a F2 ainda não foi mesclada: pare, escreva isso no Result e marque Status `blocked`. Não reimplemente nada da F2.
+A F2 já está em `main`. Crie o worktree a partir do checkout principal: `git -C . worktree add -b agy/f3-ia-conteudo .worktrees/agy-f3-ia-conteudo main`. Confirme que `lib/game/modelos/item.dart` e `lib/estado/partida_controller.dart` existem. Não reimplemente nada da F2.
 
 ## Ordem e paralelismo
 1. **T3.01** sozinha (interface e contextos).

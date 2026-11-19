@@ -1,21 +1,20 @@
 # Status
 
-> **Summary.** Masmorra Viva, entrega em 25/11/2026. F0 (menos a chamada real da T0.04, que espera a T0.03) e F1 mescladas em `main`. F2 rodando no swarm; F3 com brief pronto, começa quando a F2 for mesclada. IA por adaptador OpenAI-compatible, Firebase no T7.01 (D-15).
+> **Summary.** Masmorra Viva, entrega em 25/11/2026. F0 (menos a chamada real da T0.04, que espera a T0.03), F1 e F2 mescladas em `main`. Próximo: F3 no swarm. IA por adaptador OpenAI-compatible, Firebase no T7.01 (D-15).
 
 Atualizado: 19/11/2026.
 
 ## Estado
 
-- Progresso: ~19% em peso (F0 sem T0.03, F1 inteira; T0.04 com código pronto, falta a chamada real).
-- Código em `main`: projeto Flutter, deps fixadas, enums do Monster Builder, `ClienteLlm` + `ClienteOpenAiCompat` com testes, tema gerado dos tokens, kit de UI com goldens, 62 testes verdes.
-- Briefs abertos: [f2-regras](handoff/2026-11-19-f2-regras.md) (`agy/f2-regras`), [f3-ia-conteudo](handoff/2026-11-19-f3-ia-conteudo.md) (`agy/f3-ia-conteudo`, espera a F2).
-- Nota do gate F1: `enum Raridade` local em `item_card.dart` sai na T2.03.
+- Progresso: ~37% em peso (F0 sem T0.03, F1 e F2 inteiras; T0.04 com código pronto, falta a chamada real).
+- Código em `main`: projeto Flutter, deps fixadas, enums do Monster Builder, `ClienteLlm` + `ClienteOpenAiCompat`, tema gerado, kit de UI com goldens, motor do jogo em `lib/game`, controllers Riverpod, combate v0; 171 testes verdes.
+- Brief aberto: [f3-ia-conteudo](handoff/2026-11-19-f3-ia-conteudo.md) (o agente cria `.worktrees/agy-f3-ia-conteudo` no passo 0). Sem worktrees nem branches de agente no momento.
+- Sem emulador Android/iOS instalado no host: aceites manuais no emulador precisam de um AVD ou do celular.
 
 ## Próximo passo
 
 1. Humano: T0.03 (provedor OpenAI-compatible, `config/ia.local.json`) e rodar o spike para fechar a T0.04.
-2. Swarm: F2; Claude faz o gate e mescla.
-3. Swarm: F3 depois do merge da F2.
+2. Swarm: F3; Claude faz o gate e mescla.
 
 ## Riscos abertos
 
