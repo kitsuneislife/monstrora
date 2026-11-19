@@ -3,7 +3,7 @@
 > **Summary.** Projeto Flutter criado, dependências fixadas, Firebase configurado, primeira chamada ao Gemini devolvendo JSON por schema, fontes e Monster Builder Pack importados, e um script único de verificação. Faixa 0–7%. Dia D1 (qui 19/11).
 
 ### T0.01 · Criar projeto Flutter e estrutura de pastas
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 1%
 - Tamanho: P
 - Executor: agente
@@ -23,7 +23,7 @@
 - Verificar: `flutter analyze && flutter test`
 
 ### T0.02 · Fixar dependências no pubspec
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 2%
 - Tamanho: P
 - Executor: agente
@@ -78,7 +78,7 @@
 - Verificar: `flutter analyze`; execução manual no emulador.
 
 ### T0.05 · Fontes Fredoka e Figtree
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 5%
 - Tamanho: P
 - Executor: agente
@@ -95,7 +95,7 @@
 - Verificar: `flutter analyze`
 
 ### T0.06 · Monster Builder Pack e enums de partes
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 6%
 - Tamanho: M
 - Executor: agente
@@ -113,7 +113,7 @@
 - Verificar: `dart run tool/gerar_partes.dart && flutter analyze && du -sh assets/monstros`
 
 ### T0.07 · Script de verificação tool/check.sh
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 7%
 - Tamanho: P
 - Executor: agente
