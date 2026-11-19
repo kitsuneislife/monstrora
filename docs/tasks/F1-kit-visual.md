@@ -42,7 +42,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.03 · Widget TextoContornado
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 11%
 - Tamanho: P
 - Executor: agente
