@@ -59,7 +59,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.04 · Painel e FundoMasmorra
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 12%
 - Tamanho: M
 - Executor: agente
