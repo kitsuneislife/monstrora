@@ -146,7 +146,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T1.09 · Vitrine /kit e goldens
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 18%
 - Tamanho: P
 - Executor: agente
