@@ -3,7 +3,7 @@
 > **Summary.** Interface `FonteConteudo` com duas implementações: `FonteRemota` sobre o `ClienteLlm` (schemas, prompts, timeout de 8 s) e `FonteLocal` (banco `assets/fallback.json`), unidas por um validador que ajusta tudo antes da UI. Pré-geração de andares e chefe, e o monstro montado por partes. Faixa 37–55%. Dia D3 (sáb 21/11). Pronto quando uma partida roda com conteúdo gerado e também em modo avião.
 
 ### T3.01 · Interface FonteConteudo e modelos de contexto
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 38%
 - Tamanho: M
 - Executor: agente
