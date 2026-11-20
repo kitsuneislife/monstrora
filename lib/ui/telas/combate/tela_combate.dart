@@ -5,6 +5,7 @@ import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/game/combate.dart';
 import 'package:masmorra_viva/game/regras.dart';
+import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
 import 'package:masmorra_viva/ui/kit/barra_status.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
@@ -13,7 +14,7 @@ import 'package:masmorra_viva/ui/kit/selo.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tela de combate jogável v0 com monstro fixo.
+/// Tela de combate jogável com monstro montado a partir do conteúdo gerado.
 class TelaCombate extends ConsumerStatefulWidget {
   /// Cria a tela de combate conectada ao [partidaProvider].
   const TelaCombate({super.key});
@@ -23,9 +24,28 @@ class TelaCombate extends ConsumerStatefulWidget {
 }
 
 class _TelaCombateState extends ConsumerState<TelaCombate> {
-  static const double _tamanhoMonstro = 112;
+  static const double _tamanhoMonstro = 160;
 
+  final ControladorMonstro _controladorMonstro = ControladorMonstro();
   bool _dialogoAberto = false;
+
+  @override
+  void dispose() {
+    _controladorMonstro.dispose();
+    super.dispose();
+  }
+
+  void _atacar(PartidaController controlador) {
+    final eventos = controlador.atacar();
+    final atingiuMonstro = eventos.any(
+      (evento) =>
+          evento.tipo == TipoEventoCombate.danoNoMonstro ||
+          evento.tipo == TipoEventoCombate.critico,
+    );
+    if (atingiuMonstro) {
+      _controladorMonstro.golpe();
+    }
+  }
 
   String _textoNarracao(
     EstadoCombate combate,
@@ -122,6 +142,32 @@ class _TelaCombateState extends ConsumerState<TelaCombate> {
     final combate = controlador.combateAtual;
 
     if (combate == null) {
+      if (controlador.carregandoSala) {
+        return Scaffold(
+          body: FundoMasmorra(
+            child: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(Espaco.s4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(color: CoresJogo.branco),
+                      const SizedBox(height: Espaco.s4),
+                      TextoContornado(
+                        'A masmorra está se formando…',
+                        contorno: Matizes.navy.edge,
+                        tamanho: 20,
+                        alinhamento: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
       return const Scaffold(body: FundoMasmorra());
     }
 
@@ -196,25 +242,11 @@ class _TelaCombateState extends ConsumerState<TelaCombate> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Center(
-                            child: Container(
-                              width: _tamanhoMonstro,
-                              height: _tamanhoMonstro,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Matizes.red.top,
-                                    Matizes.red.base,
-                                    Matizes.red.bottom,
-                                  ],
-                                ),
-                                border: Border.all(
-                                  color: Matizes.red.edge,
-                                  width: Contornos.lg,
-                                ),
-                              ),
+                            child: MonstroMontado(
+                              aparencia: monstro.conteudo.aparencia,
+                              controlador: _controladorMonstro,
+                              tamanho: _tamanhoMonstro,
+                              semantica: monstro.conteudo.nome,
                             ),
                           ),
                           const SizedBox(height: Espaco.s3),
@@ -255,7 +287,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate> {
                                 rotulo: 'Atacar',
                                 matiz: Matizes.sky,
                                 habilitado: emAndamento,
-                                onTap: controlador.atacar,
+                                onTap: () => _atacar(controlador),
                               ),
                               const SizedBox(width: Espaco.s2),
                               _botaoAcao(

@@ -157,7 +157,7 @@
 - Verificar: `bash tool/check.sh` e conferência na vitrine.
 
 ### T3.10 · Integração: partida com conteúdo gerado e offline
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 55%
 - Tamanho: M
 - Executor: agente+humano (humano testa modo avião no aparelho)
