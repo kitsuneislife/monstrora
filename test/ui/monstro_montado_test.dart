@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
@@ -5,7 +9,31 @@ import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/partes_monstro.dart';
 import 'package:masmorra_viva/ui/jogo/encaixes_monstro.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
+import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:material_ui/material_ui.dart';
+
+Future<void> _carregarFontesReais() async {
+  final fredoka = FontLoader(Fontes.display);
+  for (final caminho in const [
+    'assets/fonts/Fredoka-Medium.ttf',
+    'assets/fonts/Fredoka-SemiBold.ttf',
+    'assets/fonts/Fredoka-Bold.ttf',
+  ]) {
+    final bytes = File(caminho).readAsBytesSync();
+    fredoka.addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+  }
+  await fredoka.load();
+
+  final figtree = FontLoader(Fontes.texto);
+  for (final caminho in const [
+    'assets/fonts/Figtree-Medium.ttf',
+    'assets/fonts/Figtree-Bold.ttf',
+  ]) {
+    final bytes = File(caminho).readAsBytesSync();
+    figtree.addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+  }
+  await figtree.load();
+}
 
 Widget _envelopar(Widget child, {bool disableAnimations = false}) {
   return MaterialApp(
@@ -31,6 +59,11 @@ List<String> _caminhosDasImagens(WidgetTester tester, Finder raiz) {
 }
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await _carregarFontesReais();
+  });
+
   group('encaixesPorCorpo e Plano B', () {
     test('cobre todos os 6 CorpoMonstro com coordenadas normalizadas', () {
       expect(encaixesPorCorpo.keys, containsAll(CorpoMonstro.values));
@@ -365,5 +398,164 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );
+  });
+
+  group('Conferência visual (fallback.json)', () {
+    testWidgets('renderiza os 20 monstros do fallback.json em grade 5x4', (
+      tester,
+    ) async {
+      const tamanho = Size(1100, 980);
+      tester.view.physicalSize = tamanho;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final mapa = jsonDecode(
+        File('assets/fallback.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final monstrosRaw = mapa['monstros'] as List<dynamic>;
+      expect(monstrosRaw, hasLength(20));
+
+      final monstros = [
+        for (final item in monstrosRaw)
+          (
+            nome: (item as Map<String, dynamic>)['nome'] as String,
+            aparencia: AparenciaMonstro.fromJson(
+              Map<String, dynamic>.from(item['aparencia'] as Map),
+            ),
+          ),
+      ];
+
+      final chaveGolden = GlobalKey();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: criarTemaMasmorra(),
+          debugShowCheckedModeBanner: false,
+          home: MediaQuery(
+            data: const MediaQueryData(size: tamanho, disableAnimations: true),
+            child: RepaintBoundary(
+              key: chaveGolden,
+              child: ColoredBox(
+                color: CoresJogo.noiteBase,
+                child: Padding(
+                  padding: const EdgeInsets.all(Espaco.s5),
+                  child: Column(
+                    children: [
+                      TextoContornado(
+                        'Vitrine de conferência — 20 monstros (fallback.json)',
+                        contorno: Matizes.navy.edge,
+                        tamanho: 22,
+                      ),
+                      const SizedBox(height: Espaco.s4),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            for (var linha = 0; linha < 4; linha++)
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    for (var col = 0; col < 5; col++)
+                                      Expanded(
+                                        child: Builder(
+                                          builder: (context) {
+                                            final m = monstros[linha * 5 + col];
+                                            return Padding(
+                                              padding: const EdgeInsets.all(
+                                                Espaco.s2,
+                                              ),
+                                              child: Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  MonstroMontado(
+                                                    aparencia: m.aparencia,
+                                                    tamanho: 146,
+                                                    montagemLivreOverride: true,
+                                                    semantica: m.nome,
+                                                  ),
+                                                  const SizedBox(
+                                                    height: Espaco.s1,
+                                                  ),
+                                                  Text(
+                                                    m.nome,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    textAlign: TextAlign.center,
+                                                    style: const TextStyle(
+                                                      fontFamily:
+                                                          Fontes.display,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      fontSize: 13,
+                                                      color: CoresJogo.branco,
+                                                      decoration:
+                                                          TextDecoration.none,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    'Corpo ${m.aparencia.corpo.name.toUpperCase()} · ${m.aparencia.cor.name}',
+                                                    maxLines: 1,
+                                                    textAlign: TextAlign.center,
+                                                    style: const TextStyle(
+                                                      fontFamily: Fontes.texto,
+                                                      fontSize: 11,
+                                                      color: Papel.paper3,
+                                                      decoration:
+                                                          TextDecoration.none,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final caminhosUnicos = <String>{};
+      for (final m in monstros) {
+        final a = m.aparencia;
+        caminhosUnicos.add(a.corpo.caminho(a.cor));
+        caminhosUnicos.add(a.bracos.caminho(a.cor));
+        caminhosUnicos.add(a.pernas.caminho(a.cor));
+        caminhosUnicos.add(a.olhos.caminho);
+        caminhosUnicos.add(a.boca.caminho);
+        final chifre = a.chifres.caminho(a.cor);
+        if (chifre != null) {
+          caminhosUnicos.add(chifre);
+        }
+      }
+
+      await tester.runAsync(() async {
+        final contexto = chaveGolden.currentContext!;
+        for (final caminho in caminhosUnicos) {
+          await precacheImage(AssetImage(caminho), contexto);
+        }
+      });
+      await tester.pump();
+
+      await expectLater(
+        find.byKey(chaveGolden),
+        matchesGoldenFile('../../docs/log/2026-11-21-vitrine-monstros.png'),
+      );
+    });
   });
 }
