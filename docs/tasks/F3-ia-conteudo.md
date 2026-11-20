@@ -68,7 +68,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.05 · FonteLocal
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 46%
 - Tamanho: M
 - Executor: agente
