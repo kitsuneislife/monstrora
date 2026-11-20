@@ -87,7 +87,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.06 · Prompts
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 47%
 - Tamanho: M
 - Executor: agente
