@@ -140,7 +140,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.09 · MonstroMontado
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 53%
 - Tamanho: G
 - Executor: agente
