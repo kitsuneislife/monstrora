@@ -70,7 +70,8 @@ flutter:
     - assets/monstros/
     - assets/icones/
     - assets/sfx/
-    # Declarar assets/fallback.json e assets/sugestoes.json quando forem criados na F3.
+    - assets/fallback.json
+    - assets/sugestoes.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

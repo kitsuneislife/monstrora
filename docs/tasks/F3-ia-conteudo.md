@@ -52,7 +52,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.04 · Banco local fallback.json
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 44%
 - Tamanho: G
 - Executor: agente

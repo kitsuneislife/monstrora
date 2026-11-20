@@ -1,0 +1,1227 @@
+{
+  "monstros": [
+    {
+      "nome": "Goblin da Planilha",
+      "descricao": "Um goblin obcecado por contar moedas e cobrar juros de aventureiros distraídos.",
+      "personalidade": "mesquinho e burocrático",
+      "aparencia": {
+        "corpo": "a",
+        "cor": "verde",
+        "olhos": "yellow",
+        "boca": "closedTeeth",
+        "bracos": "a",
+        "pernas": "a",
+        "chifres": "ear"
+      },
+      "elemento": "terra",
+      "fraqueza": "fogo",
+      "fala_entrada": "Seu boleto de entrada na masmorra venceu ontem!",
+      "fala_derrota": "Ai! Meu fechamento de caixa foi por água abaixo..."
+    },
+    {
+      "nome": "Golem de Pudim",
+      "descricao": "Uma massa gelatinosa com calda de caramelo que treme a cada passo dado.",
+      "personalidade": "doce, lento e dramático",
+      "aparencia": {
+        "corpo": "b",
+        "cor": "amarelo",
+        "olhos": "cuteDark",
+        "boca": "closedHappy",
+        "bracos": "b",
+        "pernas": "b",
+        "chifres": "nenhum"
+      },
+      "elemento": "nenhum",
+      "fraqueza": "gelo",
+      "fala_entrada": "Cuidado para não escorregar na minha calda!",
+      "fala_derrota": "Desmanchei antes mesmo da sobremesa..."
+    },
+    {
+      "nome": "Morcego de Óculos",
+      "descricao": "Enxerga mal no escuro, mas insiste em ler todos os pergaminhos da caverna.",
+      "personalidade": "míope e pedante",
+      "aparencia": {
+        "corpo": "c",
+        "cor": "roxo",
+        "olhos": "humanBlue",
+        "boca": "closedFangs",
+        "bracos": "c",
+        "pernas": "c",
+        "chifres": "earRound"
+      },
+      "elemento": "sombra",
+      "fraqueza": "luz",
+      "fala_entrada": "Com licença, você tem a bibliografia dessa espada?",
+      "fala_derrota": "Minhas lentes! Agora não enxergo nem a saída..."
+    },
+    {
+      "nome": "Brasinha Teimosa",
+      "descricao": "Uma criatura feita de carvão quente que se recusa a apagar na chuva.",
+      "personalidade": "esquentado e impaciente",
+      "aparencia": {
+        "corpo": "d",
+        "cor": "vermelho",
+        "olhos": "angryRed",
+        "boca": "a",
+        "bracos": "d",
+        "pernas": "d",
+        "chifres": "hornSmall"
+      },
+      "elemento": "fogo",
+      "fraqueza": "gelo",
+      "fala_entrada": "Vou transformar sua capa em churrasco!",
+      "fala_derrota": "Cof, cof... virei só cinza de fogueira..."
+    },
+    {
+      "nome": "Boneco de Neve Ranzinza",
+      "descricao": "Detesta o verão, odeia fogueiras e vive reclamando do aquecimento global.",
+      "personalidade": "rabugento e gelado",
+      "aparencia": {
+        "corpo": "e",
+        "cor": "branco",
+        "olhos": "blue",
+        "boca": "closedSad",
+        "bracos": "e",
+        "pernas": "e",
+        "chifres": "nenhum"
+      },
+      "elemento": "gelo",
+      "fraqueza": "fogo",
+      "fala_entrada": "Feche a porta, está entrando vento quente!",
+      "fala_derrota": "Estou derretendo... e nem trouxe toalha..."
+    },
+    {
+      "nome": "Enguia de Tomada",
+      "descricao": "Solta faíscas pelo corredor sempre que fica animada com uma visita.",
+      "personalidade": "elétrico e tagarela",
+      "aparencia": {
+        "corpo": "f",
+        "cor": "azul",
+        "olhos": "psychoLight",
+        "boca": "b",
+        "bracos": "a",
+        "pernas": "b",
+        "chifres": "antennaLarge"
+      },
+      "elemento": "raio",
+      "fraqueza": "terra",
+      "fala_entrada": "Bzzzt! Hora de carregar suas baterias na marra!",
+      "fala_derrota": "Curto-circuito... alguém trocou o disjuntor..."
+    },
+    {
+      "nome": "Vagalume Vaidoso",
+      "descricao": "Brilha tanto que precisa usar um espelho só para admirar o próprio reflexo.",
+      "personalidade": "exibido e dramático",
+      "aparencia": {
+        "corpo": "a",
+        "cor": "amarelo",
+        "olhos": "closedFeminine",
+        "boca": "c",
+        "bracos": "b",
+        "pernas": "c",
+        "chifres": "antennaSmall"
+      },
+      "elemento": "luz",
+      "fraqueza": "sombra",
+      "fala_entrada": "Olhe bem, sou a estrela mais brilhante desta sala!",
+      "fala_derrota": "Apagaram meus holofotes... que falta de respeito!"
+    },
+    {
+      "nome": "Sapo de Pantufa",
+      "descricao": "Acordou da soneca há cinco minutos e ainda está de mau humor.",
+      "personalidade": "sonolento e preguiçoso",
+      "aparencia": {
+        "corpo": "b",
+        "cor": "verde",
+        "olhos": "humanGreen",
+        "boca": "d",
+        "bracos": "c",
+        "pernas": "d",
+        "chifres": "nenhum"
+      },
+      "elemento": "terra",
+      "fraqueza": "raio",
+      "fala_entrada": "Coax... só mais cinco minutinhos antes da luta.",
+      "fala_derrota": "Ótimo, agora posso voltar a dormir..."
+    },
+    {
+      "nome": "Sombra Fofoqueira",
+      "descricao": "Sabe os segredos de todos os monstros do andar e adora contar em voz alta.",
+      "personalidade": "curioso e intrometido",
+      "aparencia": {
+        "corpo": "c",
+        "cor": "roxo",
+        "olhos": "psychoDark",
+        "boca": "e",
+        "bracos": "d",
+        "pernas": "e",
+        "chifres": "hornLarge"
+      },
+      "elemento": "sombra",
+      "fraqueza": "luz",
+      "fala_entrada": "Ouvi dizer que você tropeçou na sala anterior!",
+      "fala_derrota": "Prometo não contar para ninguém que apanhei..."
+    },
+    {
+      "nome": "Caranguejo Blindado",
+      "descricao": "Usa uma panela velha como casco e anda sempre de lado para confundir.",
+      "personalidade": "teimoso e desconfiado",
+      "aparencia": {
+        "corpo": "d",
+        "cor": "vermelho",
+        "olhos": "angryBlue",
+        "boca": "f",
+        "bracos": "e",
+        "pernas": "a",
+        "chifres": "nenhum"
+      },
+      "elemento": "terra",
+      "fraqueza": "raio",
+      "fala_entrada": "Ninguém passa sem provar minhas pinças!",
+      "fala_derrota": "Minha panela amassou... vou precisar de outra."
+    },
+    {
+      "nome": "Fantasma do Wi-Fi",
+      "descricao": "Aparece forte perto da porta, mas some completamente no meio da sala.",
+      "personalidade": "instável e misterioso",
+      "aparencia": {
+        "corpo": "e",
+        "cor": "branco",
+        "olhos": "dead",
+        "boca": "g",
+        "bracos": "a",
+        "pernas": "c",
+        "chifres": "antennaSmall"
+      },
+      "elemento": "raio",
+      "fraqueza": "terra",
+      "fala_entrada": "Sinal fraco detectado! Prepare-se para travar!",
+      "fala_derrota": "Conexão encerrada... tentando reconectar..."
+    },
+    {
+      "nome": "Gelatina de Menta",
+      "descricao": "Refrescante no cheiro, mas perigosa quando decide pular em cima de alguém.",
+      "personalidade": "saltitante e alegre",
+      "aparencia": {
+        "corpo": "f",
+        "cor": "azul",
+        "olhos": "cuteLight",
+        "boca": "closedHappy",
+        "bracos": "b",
+        "pernas": "d",
+        "chifres": "nenhum"
+      },
+      "elemento": "gelo",
+      "fraqueza": "fogo",
+      "fala_entrada": "Boing! Quer um abraço bem geladinho?",
+      "fala_derrota": "Derreti num poço de hortelã..."
+    },
+    {
+      "nome": "Diabrete de Pimenta",
+      "descricao": "Pequeno, barulhento e com hálito capaz de assar uma torta em segundos.",
+      "personalidade": "agitado e brincalhão",
+      "aparencia": {
+        "corpo": "a",
+        "cor": "vermelho",
+        "olhos": "red",
+        "boca": "h",
+        "bracos": "c",
+        "pernas": "e",
+        "chifres": "hornSmall"
+      },
+      "elemento": "fogo",
+      "fraqueza": "gelo",
+      "fala_entrada": "Vai encarar uma pitada de pimenta extra forte?",
+      "fala_derrota": "Preciso de um copo de leite urgente!"
+    },
+    {
+      "nome": "Coruja da Madrugada",
+      "descricao": "Passa a noite inteira vigiando o corredor tomando litros de café mágico.",
+      "personalidade": "atento e ansioso",
+      "aparencia": {
+        "corpo": "b",
+        "cor": "roxo",
+        "olhos": "yellow",
+        "boca": "i",
+        "bracos": "d",
+        "pernas": "a",
+        "chifres": "ear"
+      },
+      "elemento": "sombra",
+      "fraqueza": "luz",
+      "fala_entrada": "Hoo-hoo! Quem ousa andar por aqui sem crachá?",
+      "fala_derrota": "Acho que o efeito do café acabou agora..."
+    },
+    {
+      "nome": "Cavaleiro de Papelão",
+      "descricao": "Montou sua própria armadura com caixas recicladas e muita fita adesiva.",
+      "personalidade": "orgulhoso e improvisado",
+      "aparencia": {
+        "corpo": "c",
+        "cor": "amarelo",
+        "olhos": "human",
+        "boca": "closedTeeth",
+        "bracos": "e",
+        "pernas": "b",
+        "chifres": "hornLarge"
+      },
+      "elemento": "nenhum",
+      "fraqueza": "fogo",
+      "fala_entrada": "Minha armadura dupla ondulada é invencível!",
+      "fala_derrota": "Rasgou bem na dobra... fita adesiva não segurou."
+    },
+    {
+      "nome": "Nuvem de Chuva Ácida",
+      "descricao": "Flutua mal-humorada soltando pequenos relâmpagos em quem passa por baixo.",
+      "personalidade": "melancólico e tempestuoso",
+      "aparencia": {
+        "corpo": "d",
+        "cor": "azul",
+        "olhos": "angryGreen",
+        "boca": "j",
+        "bracos": "a",
+        "pernas": "c",
+        "chifres": "antennaLarge"
+      },
+      "elemento": "raio",
+      "fraqueza": "terra",
+      "fala_entrada": "Trouxe guarda-chuva? Porque vai cair um temporal!",
+      "fala_derrota": "Abriu o sol... meu pior pesadelo!"
+    },
+    {
+      "nome": "Esqueleto Dançarino",
+      "descricao": "Faz os ossos estalarem no ritmo enquanto tenta acertar o passo de dança.",
+      "personalidade": "festeiro e desastrado",
+      "aparencia": {
+        "corpo": "e",
+        "cor": "branco",
+        "olhos": "closedHappy",
+        "boca": "closedFangs",
+        "bracos": "b",
+        "pernas": "d",
+        "chifres": "nenhum"
+      },
+      "elemento": "nenhum",
+      "fraqueza": "luz",
+      "fala_entrada": "Um, dois, três e... desvia da minha pirueta!",
+      "fala_derrota": "Perdi o compasso e desmontei no salão..."
+    },
+    {
+      "nome": "Lanterna Ambulante",
+      "descricao": "Um espírito luminoso que odeia cantos escuros e limpa a poeira com raios.",
+      "personalidade": "perfeccionista e radiante",
+      "aparencia": {
+        "corpo": "f",
+        "cor": "amarelo",
+        "olhos": "humanRed",
+        "boca": "a",
+        "bracos": "c",
+        "pernas": "e",
+        "chifres": "earRound"
+      },
+      "elemento": "luz",
+      "fraqueza": "sombra",
+      "fala_entrada": "Quanta bagunça! Vou iluminar essa sua derrota!",
+      "fala_derrota": "Minha lâmpada queimou... tudo ficou escuro."
+    },
+    {
+      "nome": "Tatu de Pedregulho",
+      "descricao": "Enrola-se como uma bola de boliche sempre que sente cheiro de perigo.",
+      "personalidade": "tímido e resistente",
+      "aparencia": {
+        "corpo": "a",
+        "cor": "verde",
+        "olhos": "cuteDark",
+        "boca": "closedSad",
+        "bracos": "d",
+        "pernas": "a",
+        "chifres": "hornSmall"
+      },
+      "elemento": "terra",
+      "fraqueza": "gelo",
+      "fala_entrada": "Saia da frente! Lá vem o strike!",
+      "fala_derrota": "Bati na parede e fiquei tonto..."
+    },
+    {
+      "nome": "Pinguim de Cachecol",
+      "descricao": "Mesmo congelado da cabeça aos pés, não abre mão de manter o estilo.",
+      "personalidade": "elegante e friorento",
+      "aparencia": {
+        "corpo": "b",
+        "cor": "azul",
+        "olhos": "blue",
+        "boca": "b",
+        "bracos": "e",
+        "pernas": "b",
+        "chifres": "nenhum"
+      },
+      "elemento": "gelo",
+      "fraqueza": "fogo",
+      "fala_entrada": "Com licença, não amasse meu cachecol de tricô!",
+      "fala_derrota": "Escorreguei no próprio gelo... que vexame!"
+    }
+  ],
+  "eventos": [
+    {
+      "titulo": "A Fonte de Suco Suspeito",
+      "texto": "No centro da sala há uma fonte jorrando um líquido roxo com cheiro de uva e ozônio. Uma placa diz: 'Beba por sua conta e risco'.",
+      "opcoes": [
+        {
+          "rotulo": "Beber um gole generoso",
+          "resultado": "Tem gosto de refrigerante quente, mas renova suas energias!",
+          "efeito": "cura",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Jogar uma moeda",
+          "resultado": "A fonte cospe três moedas de volta como troco educado.",
+          "efeito": "ganhaOuro",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Apenas lavar as mãos",
+          "resultado": "Suas mãos ficam limpas e cheirosas. Você segue em frente.",
+          "efeito": "nada",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Baú com Cadeado Falante",
+      "texto": "Um baú velho boceja quando você se aproxima e pede uma senha que você definitivamente não sabe.",
+      "opcoes": [
+        {
+          "rotulo": "Chutar 'abracadabra'",
+          "resultado": "O baú ri da sua cara e abre só para entregar um equipamento!",
+          "efeito": "ganhaItem",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Forçar o cadeado",
+          "resultado": "O baú morde seu dedo antes de trancar de vez.",
+          "efeito": "perdeVida",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Pedir com educação",
+          "resultado": "Comovido pela gentileza, ele joga algumas moedas no chão.",
+          "efeito": "ganhaOuro",
+          "intensidade": "media"
+        }
+      ]
+    },
+    {
+      "titulo": "Barraquinha do Goblin",
+      "texto": "Um goblin vendedor cochila atrás de uma mesa cheia de bugigangas reluzentes e uma plaquinha de 'Volto já'.",
+      "opcoes": [
+        {
+          "rotulo": "Deixar uma gorjeta",
+          "resultado": "Ele acorda feliz e presenteia você com um item guardado.",
+          "efeito": "ganhaItem",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Mexer no estoque",
+          "resultado": "Uma ratoeira escondida estala no seu pulso!",
+          "efeito": "perdeVida",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Deixá-lo dormir",
+          "resultado": "Você passa na ponta dos pés sem acordar o comerciante.",
+          "efeito": "nada",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Espelho das Caretas",
+      "texto": "Um espelho dourado reflete você usando um chapéu ridículo que você não está vestindo.",
+      "opcoes": [
+        {
+          "rotulo": "Fazer uma careta pior",
+          "resultado": "O espelho cai na gargalhada e deixa cair moedas da moldura!",
+          "efeito": "ganhaOuro",
+          "intensidade": "forte"
+        },
+        {
+          "rotulo": "Tocar o vidro",
+          "resultado": "Um arrepio estranho percorre seu corpo e drena sua sorte.",
+          "efeito": "maldicao",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Ajeitar o cabelo",
+          "resultado": "Você se sente mais confiante e segue pela porta.",
+          "efeito": "cura",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Mesa de Banquete Frio",
+      "texto": "Alguém deixou uma mesa cheia de tortas, pães e uma gelatina verde que parece piscar para você.",
+      "opcoes": [
+        {
+          "rotulo": "Comer uma torta inteira",
+          "resultado": "Estava deliciosa! Sua vitalidade sobe rapidamente.",
+          "efeito": "cura",
+          "intensidade": "forte"
+        },
+        {
+          "rotulo": "Provar a gelatina",
+          "resultado": "Era azeda demais! Seu estômago reclama na hora.",
+          "efeito": "perdeVida",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Levar os talheres",
+          "resultado": "Eram de prata! Já valem um bom punhado de ouro.",
+          "efeito": "ganhaOuro",
+          "intensidade": "media"
+        }
+      ]
+    },
+    {
+      "titulo": "Estátua do Herói Esquecido",
+      "texto": "Uma estátua empoeirada segura uma placa: 'Aqui jaz alguém que esqueceu de olhar para trás'.",
+      "opcoes": [
+        {
+          "rotulo": "Limpar a poeira",
+          "resultado": "Debaixo da sujeira havia um equipamento esquecido!",
+          "efeito": "ganhaItem",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Rir da inscrição",
+          "resultado": "Uma pedrinha mágica cai do teto bem na sua cabeça.",
+          "efeito": "maldicao",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Fazer reverência",
+          "resultado": "Nada acontece, mas o gesto respeitoso acalma sua mente.",
+          "efeito": "nada",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Pilha de Caixas Misteriosas",
+      "texto": "Dez caixas de madeira empilhadas até o teto balançam suavemente, como se algo lá dentro estivesse roncando.",
+      "opcoes": [
+        {
+          "rotulo": "Abrir a caixa do topo",
+          "resultado": "Você encontra um item embrulhado em papel de presente!",
+          "efeito": "ganhaItem",
+          "intensidade": "forte"
+        },
+        {
+          "rotulo": "Puxar a caixa de baixo",
+          "resultado": "A pilha inteira desaba em cima dos seus ombros!",
+          "efeito": "perdeVida",
+          "intensidade": "forte"
+        },
+        {
+          "rotulo": "Passar bem longe",
+          "resultado": "Melhor não acordar o que quer que esteja ali dentro.",
+          "efeito": "nada",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Sapo Filósofo",
+      "texto": "Um sapo enorme com um monóculo pergunta se você sabe o verdadeiro sentido da masmorra.",
+      "opcoes": [
+        {
+          "rotulo": "Responder 'tesouro!'",
+          "resultado": "O sapo suspira, mas concorda e cospe várias moedas.",
+          "efeito": "ganhaOuro",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Responder 'amizade!'",
+          "resultado": "Emocionado, o sapo entoa um coaxar curativo para você.",
+          "efeito": "cura",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Ignorar o sapo",
+          "resultado": "Ofendido, ele lança um mau-olhado antes de pular fora.",
+          "efeito": "maldicao",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Alavanca Pintada de Roxo",
+      "texto": "Uma alavanca brilhante na parede tem um aviso enorme: 'NÃO PUXE EM HIPÓTESE ALGUMA'.",
+      "opcoes": [
+        {
+          "rotulo": "Puxar com força",
+          "resultado": "Um alçapão se abre no teto e chove ouro na sua cabeça!",
+          "efeito": "ganhaOuro",
+          "intensidade": "forte"
+        },
+        {
+          "rotulo": "Cutucar com o pé",
+          "resultado": "Um jato de fumaça roxa deixa você tonto e cansado.",
+          "efeito": "perdeVida",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Obedecer ao aviso",
+          "resultado": "Você resiste à tentação e segue pelo corredor.",
+          "efeito": "nada",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Fogueira Ainda Quente",
+      "texto": "Restos de um acampamento recente crepitam no canto da sala, com uma chaleira apitando suavemente.",
+      "opcoes": [
+        {
+          "rotulo": "Tomar o chá da chaleira",
+          "resultado": "Chá de ervas mágicas! Suas feridas fecham na hora.",
+          "efeito": "cura",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Vasculhar a mochila",
+          "resultado": "Você encontra um equipamento útil deixado para trás.",
+          "efeito": "ganhaItem",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Apagar o fogo",
+          "resultado": "Segurança em primeiro lugar na masmorra.",
+          "efeito": "nada",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Corredor dos Ecos",
+      "texto": "Tudo o que você sussurra volta três vezes mais alto, só que com piadas no meio.",
+      "opcoes": [
+        {
+          "rotulo": "Contar uma piada",
+          "resultado": "A parede ri tanto que solta um tijolo cheio de moedas.",
+          "efeito": "ganhaOuro",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Gritar bem alto",
+          "resultado": "O eco volta forte demais e faz seus ouvidos doerem!",
+          "efeito": "perdeVida",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Caminhar em silêncio",
+          "resultado": "Você atravessa o corredor sem chamar atenção.",
+          "efeito": "nada",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Máquina de Bolinhas Mágicas",
+      "texto": "Uma máquina empoeirada aceita qualquer moeda e promete prêmios fantásticos dentro de cápsulas.",
+      "opcoes": [
+        {
+          "rotulo": "Girar a manivela",
+          "resultado": "Sai uma cápsula brilhante com um item novinho!",
+          "efeito": "ganhaItem",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Chacoalhar a máquina",
+          "resultado": "Ela solta uma faísca de aviso no seu braço.",
+          "efeito": "maldicao",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Procurar moedas caídas",
+          "resultado": "Você acha algumas moedas perdidas embaixo do aparelho.",
+          "efeito": "ganhaOuro",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Tapete Voador Aposentado",
+      "texto": "Um tapete colorido descansa encostado na parede, reclamando de dor nas franjas.",
+      "opcoes": [
+        {
+          "rotulo": "Sacudir a poeira dele",
+          "resultado": "Agradecido, ele cospe um equipamento que guardava nas dobras.",
+          "efeito": "ganhaItem",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Tirar uma soneca nele",
+          "resultado": "O tapete é macio como nuvem e recupera seu fôlego!",
+          "efeito": "cura",
+          "intensidade": "forte"
+        },
+        {
+          "rotulo": "Tentar pilotar",
+          "resultado": "Ele dá um tranco e joga você direto contra a parede.",
+          "efeito": "perdeVida",
+          "intensidade": "media"
+        }
+      ]
+    },
+    {
+      "titulo": "Livro de Receitas Proibidas",
+      "texto": "Um tomo aberto sobre um pedestal ensina a fazer 'Sopa de Pedra com Tempero de Dragão'.",
+      "opcoes": [
+        {
+          "rotulo": "Ler a receita inteira",
+          "resultado": "As letras pulam da página e deixam um zumbido estranho!",
+          "efeito": "maldicao",
+          "intensidade": "forte"
+        },
+        {
+          "rotulo": "Usar como marcador",
+          "resultado": "Entre as páginas havia um punhado de moedas antigas.",
+          "efeito": "ganhaOuro",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Fechar o livro",
+          "resultado": "Melhor não mexer em culinária arcana hoje.",
+          "efeito": "nada",
+          "intensidade": "leve"
+        }
+      ]
+    },
+    {
+      "titulo": "Jardim de Cogumelos Musicais",
+      "texto": "Cada cogumelo que você encosta toca uma nota diferente, formando uma melodia animada.",
+      "opcoes": [
+        {
+          "rotulo": "Tocar uma música alegre",
+          "resultado": "A harmonia mágica envolve você e cura suas feridas!",
+          "efeito": "cura",
+          "intensidade": "media"
+        },
+        {
+          "rotulo": "Colher um cogumelo",
+          "resultado": "Ele solta esporos azedos no seu rosto!",
+          "efeito": "perdeVida",
+          "intensidade": "leve"
+        },
+        {
+          "rotulo": "Procurar na raiz",
+          "resultado": "Você encontra um equipamento brilhante entre o musgo.",
+          "efeito": "ganhaItem",
+          "intensidade": "media"
+        }
+      ]
+    }
+  ],
+  "itens": {
+    "arma": [
+      {
+        "nome": "Espada de Manteiga Quente",
+        "descricao": "Corta pão e monstros desatentos com a mesma facilidade.",
+        "efeito": "nenhum",
+        "icone": "espada"
+      },
+      {
+        "nome": "Machado do Lenhador Preguiçoso",
+        "descricao": "Pesado o bastante para resolver problemas no primeiro golpe.",
+        "efeito": "nenhum",
+        "icone": "machado"
+      },
+      {
+        "nome": "Cajado de Cabo de Vassoura",
+        "descricao": "Ainda tem um pouco de poeira mágica presa na ponta.",
+        "efeito": "nenhum",
+        "icone": "cajado"
+      },
+      {
+        "nome": "Adaga Abridora de Cartas",
+        "descricao": "Pequena, rápida e ótima para furar envelopes e armaduras.",
+        "efeito": "nenhum",
+        "icone": "adaga"
+      },
+      {
+        "nome": "Lâmina da Cozinha Real",
+        "descricao": "Roubada do chef do castelo, ainda cheira a alho e glória.",
+        "efeito": "nenhum",
+        "icone": "espada"
+      },
+      {
+        "nome": "Machadinha de Bolso",
+        "descricao": "Cabe na mochila, mas faz um estrago respeitável.",
+        "efeito": "nenhum",
+        "icone": "machado"
+      },
+      {
+        "nome": "Varinha de Condão Torta",
+        "descricao": "Solta faíscas para o lado errado às vezes, mas funciona.",
+        "efeito": "nenhum",
+        "icone": "cajado"
+      },
+      {
+        "nome": "Punhal de Vidro Doce",
+        "descricao": "Brilha como caramelo e espeta muito mais do que parece.",
+        "efeito": "nenhum",
+        "icone": "adaga"
+      },
+      {
+        "nome": "Sabre do Trovão Mudo",
+        "descricao": "Vibra baixinho como um gato ronronando antes do ataque.",
+        "efeito": "nenhum",
+        "icone": "espada"
+      },
+      {
+        "nome": "Bastão das Estrelas",
+        "descricao": "Ilumina corredores escuros e acerta monstros no nariz.",
+        "efeito": "nenhum",
+        "icone": "cajado"
+      }
+    ],
+    "armadura": [
+      {
+        "nome": "Peitoral de Panela Velha",
+        "descricao": "Amassado por batalhas antigas, mas ainda segura bons golpes.",
+        "efeito": "nenhum",
+        "icone": "armadura"
+      },
+      {
+        "nome": "Escudo Tampa de Lixeira",
+        "descricao": "Feio de olhar, porém surpreendentemente resistente.",
+        "efeito": "nenhum",
+        "icone": "escudo"
+      },
+      {
+        "nome": "Capa do Vento Encanado",
+        "descricao": "Esvoaça de forma heroica mesmo sem vento nenhum na sala.",
+        "efeito": "nenhum",
+        "icone": "capa"
+      },
+      {
+        "nome": "Cota de Malha Tricotada",
+        "descricao": "Feita com lã de aço pela avó de um paladino.",
+        "efeito": "nenhum",
+        "icone": "armadura"
+      },
+      {
+        "nome": "Broquel de Madeira Dura",
+        "descricao": "Leve no braço e firme contra garras e mordidas.",
+        "efeito": "nenhum",
+        "icone": "escudo"
+      },
+      {
+        "nome": "Manto Anti-Respingo",
+        "descricao": "Repele água, lama e baforadas suspeitas de monstros.",
+        "efeito": "nenhum",
+        "icone": "capa"
+      },
+      {
+        "nome": "Couraça de Tartaruga",
+        "descricao": "Dá um aspecto sólido e um pouco lento ao usuário.",
+        "efeito": "nenhum",
+        "icone": "armadura"
+      },
+      {
+        "nome": "Escudo Espelhado",
+        "descricao": "Permite bloquear ataques e conferir o penteado ao mesmo tempo.",
+        "efeito": "nenhum",
+        "icone": "escudo"
+      },
+      {
+        "nome": "Capa de Chuva Encantada",
+        "descricao": "Mantém o herói seco e elegante nos piores andares.",
+        "efeito": "nenhum",
+        "icone": "capa"
+      },
+      {
+        "nome": "Colete de Pedra Polida",
+        "descricao": "Pesado na subida, mas excelente para segurar pancadas.",
+        "efeito": "nenhum",
+        "icone": "armadura"
+      }
+    ],
+    "amuleto": [
+      {
+        "nome": "Anel de Cebola Dourado",
+        "descricao": "Não é comestível, mas traz um brilho curioso aos dedos.",
+        "efeito": "nenhum",
+        "icone": "anel"
+      },
+      {
+        "nome": "Colar de Tampinhas Raras",
+        "descricao": "Coleção completa de um antigo aventureiro econômico.",
+        "efeito": "nenhum",
+        "icone": "colar"
+      },
+      {
+        "nome": "Amuleto do Trevo Teimoso",
+        "descricao": "Tem quatro folhas e se recusa a murchar no escuro.",
+        "efeito": "nenhum",
+        "icone": "amuleto"
+      },
+      {
+        "nome": "Meia da Sorte Sem Par",
+        "descricao": "Ninguém sabe onde foi parar a outra, mas esta dá sorte.",
+        "efeito": "nenhum",
+        "icone": "meia"
+      },
+      {
+        "nome": "Chapéu de Mago Dobrável",
+        "descricao": "Cabe no bolso e volta ao formato pontudo num piscar.",
+        "efeito": "nenhum",
+        "icone": "chapeu"
+      },
+      {
+        "nome": "Aliança do Bardo",
+        "descricao": "Vibra levemente sempre que alguém conta uma boa história.",
+        "efeito": "nenhum",
+        "icone": "anel"
+      },
+      {
+        "nome": "Medalhão do Sol Bolso",
+        "descricao": "Fica morninho contra o peito nos andares mais frios.",
+        "efeito": "nenhum",
+        "icone": "amuleto"
+      },
+      {
+        "nome": "Gargantilha de Dente de Leite",
+        "descricao": "Pertenceu a um dragão bebê que trocou de dentição.",
+        "efeito": "nenhum",
+        "icone": "colar"
+      },
+      {
+        "nome": "Meia Listrada de Lã",
+        "descricao": "Mantém os pés quentes e a coragem lá em cima.",
+        "efeito": "nenhum",
+        "icone": "meia"
+      },
+      {
+        "nome": "Boina do Estrategista",
+        "descricao": "Faz qualquer plano improvisado parecer genial.",
+        "efeito": "nenhum",
+        "icone": "chapeu"
+      }
+    ]
+  },
+  "narracoes_feitico": {
+    "dano": [
+      "Um clarão mágico acerta o monstro em cheio e o faz recuar.",
+      "Sua energia explode no alvo com um estalo digno de fogos de artifício.",
+      "O feitiço atravessa a sala como um cometa e derruba a guarda inimiga.",
+      "Uma onda de impacto empurra o monstro contra a parede de pedra.",
+      "Faíscas arcanas dançam pelo ar e acertam o oponente sem piedade.",
+      "O golpe mágico ressoa pela sala como um tambor gigante.",
+      "Você concentra mana na ponta dos dedos e dispara um raio certeiro.",
+      "A criatura pisca surpresa antes de levar um tranco luminoso.",
+      "Um redemoinho de força mágica gira e atinge o alvo em cheio.",
+      "O ar vibra com o som da conjuração e o monstro sente o peso do golpe.",
+      "Uma flecha de energia pura rasga o corredor e encontra o inimigo.",
+      "Seu feitiço acerta como um soco invisível bem no meio do peito.",
+      "Estilhaços de luz batem no monstro e o fazem perder o equilíbrio.",
+      "A magia irrompe do chão sob os pés da criatura com força total.",
+      "Um estouro colorido sacode a poeira do teto e castiga o alvo.",
+      "Você aponta com firmeza e uma rajada arcana faz o serviço.",
+      "O monstro tenta desviar, mas a magia faz curva e acerta mesmo assim.",
+      "Um projétil brilhante ricocheteia e acerta o ponto exato do inimigo.",
+      "A força do feitiço ecoa pelas pedras e arranca um grunhido do alvo.",
+      "Uma chuva de centelhas pesadas cai sobre a cabeça da criatura.",
+      "Sua conjuração cria um martelo de luz que desce com estrondo.",
+      "O impacto mágico levanta uma nuvem de poeira ao redor do monstro.",
+      "Uma lâmina de pura energia corta o ar e acerta o oponente.",
+      "O feitiço dispara tão rápido que o inimigo só vê o brilho tarde demais.",
+      "Com um gesto preciso, você libera um golpe mágico limpo e direto."
+    ],
+    "cura": [
+      "Uma brisa morna envolve seus ombros e fecha os arranhões.",
+      "Luz dourada desce devagar, devolvendo o fôlego perdido no combate.",
+      "Você sente um alívio imediato, como tomar um copo de água fresca.",
+      "Folhas mágicas giram ao seu redor e renovam suas forças.",
+      "O calor suave da magia acalma as dores e firma seus passos.",
+      "Uma melodia silenciosa parece costurar seus ferimentos num instante.",
+      "Gotas de orvalho luminoso caem sobre você e trazem vigor novo.",
+      "Seu corpo responde ao feitiço com uma onda de energia tranquila.",
+      "O cansaço recua enquanto uma aura verde brilha no seu peito.",
+      "Você respira fundo e a magia transforma tensão em vitalidade.",
+      "Um feixe de luz acolhedora ilumina a sala e restaura sua saúde.",
+      "As marcas da batalha somem como giz apagado por magia.",
+      "Uma sensação de descanso profundo toma conta em poucos segundos.",
+      "Chá invisível de camomila arcana parece aquecer seu coração.",
+      "Pequenas estrelas cintilam na sua armadura e recuperam seu vigor.",
+      "O fluxo mágico limpa o cansaço e devolve o brilho aos seus olhos.",
+      "Você gira o pulso e uma fonte gentil de energia banha suas feridas.",
+      "Sua postura fica mais firme quando a cura mágica completa o ciclo.",
+      "Um abraço de luz amarela afasta a dor e renova sua coragem.",
+      "O som de um sino distante acompanha a recuperação da sua vida.",
+      "Raízes etéreas parecem emprestar força antiga da própria masmorra.",
+      "A energia curativa corre pelos braços e devolve a agilidade.",
+      "Você sente como se tivesse dormido oito horas em três segundos.",
+      "Um brilho sereno sela os cortes e deixa você pronto para o próximo turno.",
+      "A magia floresce ao seu redor e traz alívio imediato."
+    ],
+    "escudo": [
+      "Uma cúpula translúcida surge na sua frente, pronta para aparar golpes.",
+      "Placas de luz azul se encaixam no ar formando uma barreira firme.",
+      "Um escudo mágico gira ao seu redor com o brilho de vidro temperado.",
+      "Você traça um círculo no ar e ele endurece como pedra invisível.",
+      "Uma película cintilante envolve sua armadura contra o próximo ataque.",
+      "Paredes de energia brotam do chão para proteger seu flanco.",
+      "O ar à sua frente fica denso e elástico como uma rede protetora.",
+      "Runas brilhantes flutuam em órbita, formando uma guarda sólida.",
+      "Um domo de força zumbindo suavemente se fecha à sua volta.",
+      "Você ergue a mão e cria um anteparo mágico resistente a impactos.",
+      "Camadas de gelo etéreo e luz se sobrepõem numa defesa exemplar.",
+      "Uma cortina de faíscas prateadas bloqueia o caminho até você.",
+      "O feitiço tece uma malha luminosa sobre seu peito e ombros.",
+      "Um pequeno muro arcano aparece exatamente onde o golpe viria.",
+      "Sua sombra se ergue por um instante para servir de proteção.",
+      "Cristais flutuantes se alinham diante de você como uma muralha.",
+      "Uma bolha mágica resistente envolve você sem atrapalhar os movimentos.",
+      "O brilho defensivo estala no ar, avisando que nada passa fácil.",
+      "Você conjura um broquel de luz pura que parece pesar nada.",
+      "Um anel de energia sólida gira devagar mantendo o perigo afastado.",
+      "A defesa mágica se firma com um som metálico e confiante.",
+      "Fios dourados se entrelaçam no ar criando um escudo robusto.",
+      "Uma aura protetora acende ao seu redor como um farol seguro.",
+      "O feitiço transforma o espaço à sua frente em pura resistência.",
+      "Com calma, você levanta uma barreira mágica pronta para o impacto."
+    ],
+    "atordoar": [
+      "Um clarão súbito faz o monstro piscar vendo estrelinhas coloridas.",
+      "O feitiço solta um sino agudo que deixa a criatura completamente tonta.",
+      "Uma espiral brilhante gira diante do alvo e embaralha seus sentidos.",
+      "O monstro tropeça nos próprios pés e esquece o que ia fazer.",
+      "Um estalo mágico bem na frente do nariz congela a reação inimiga.",
+      "Pequenos pássaros ilusórios voam em volta da cabeça do oponente.",
+      "A criatura balança para os lados tentando entender de onde veio o som.",
+      "Uma onda de choque suave deixa o monstro parado e confuso.",
+      "O feitiço cria um eco engraçado que prende toda a atenção do alvo.",
+      "Luzes piscantes dançam no ar e deixam o inimigo sem rumo.",
+      "Um bocejo mágico contagioso faz o monstro perder o ritmo do ataque.",
+      "A magia amarra os pensamentos da criatura num nó bem apertado.",
+      "Com cara de dúvida, o monstro olha para os lados e perde o turno.",
+      "Um redemoinho de poeira cintilante faz o oponente espirrar sem parar.",
+      "O chão treme só o suficiente para tirar o equilíbrio do alvo.",
+      "Uma bolha de sabão gigante estoura na cara do monstro e o desconcerta.",
+      "O inimigo fica hipnotizado pelo brilho da sua conjuração.",
+      "Um trovão seco sacode a sala e paralisa a criatura por um instante.",
+      "A magia inverte a noção de esquerda e direita do monstro.",
+      "Confuso, o alvo tenta contar os próprios dedos antes de atacar.",
+      "Um brilho roxo faz a criatura congelar no meio do passo.",
+      "O feitiço prega uma peça sonora e deixa o monstro desorientado.",
+      "A criatura balança a cabeça tentando espantar a tontura súbita.",
+      "Uma rede de luz rápida prende a atenção do alvo no lugar.",
+      "O monstro fica tão perplexo com o truque que nem consegue reagir."
+    ],
+    "enfraquecer": [
+      "Uma névoa cinzenta envolve o monstro e tira o peso de seus golpes.",
+      "A força do inimigo parece escorrer como areia entre os dedos.",
+      "O feitiço deixa os braços da criatura pesados feito chumbo.",
+      "Um suspiro mágico drena o ímpeto do monstro diante de você.",
+      "As garras do oponente perdem o brilho e parecem bem menos perigosas.",
+      "Você diminui a confiança da criatura com uma aura de cansaço.",
+      "O monstro tenta rugir, mas só sai um som abafado e sem vigor.",
+      "Fios de sombra suave prendem os ombros do alvo, reduzindo sua força.",
+      "A magia faz a arma ou as garras do inimigo parecerem de borracha.",
+      "Uma chuva fina de cinzas arcanas deixa o monstro mais lento e fraco.",
+      "O oponente sente as pernas bambas depois do seu encantamento.",
+      "Sua magia rouba metade da empolgação agressiva da criatura.",
+      "Um peso invisível se apoia nas costas do monstro, cansando-o rápido.",
+      "A postura feroz do inimigo murcha como um balão furado.",
+      "Ondas pálidas de energia reduzem o impacto de tudo que o alvo faz.",
+      "O monstro olha para os próprios braços, surpreso com a fraqueza.",
+      "Um vento gelado apaga parte da fúria que movia a criatura.",
+      "A conjuração enfraquece a guarda e o fôlego do seu adversário.",
+      "O brilho feroz nos olhos do monstro diminui bastante de repente.",
+      "Você aplica um selo de lentidão que tira a potência do inimigo.",
+      "A criatura suspira fundo como se tivesse corrido uma maratona.",
+      "O feitiço transforma a ferocidade do alvo em pura preguiça.",
+      "Um zumbido baixo retira a firmeza dos movimentos do oponente.",
+      "As investidas do monstro perdem velocidade antes mesmo de começar.",
+      "Enfraquecido pela magia, o inimigo mal sustenta sua posição."
+    ],
+    "queimar": [
+      "Línguas de fogo dançam no alvo e deixam brasas acesas na pele.",
+      "Uma faísca teimosa pega firme no monstro e continua chamuscando.",
+      "O ar esquenta de repente quando chamas laranjas envolvem o inimigo.",
+      "Brasas vivas grudam no oponente, soltando fumaça a cada movimento.",
+      "Seu feitiço acende uma fogueira portátil bem debaixo da criatura.",
+      "Um sopro ardente chamusca as bordas do monstro com brilho intenso.",
+      "Centelhas vermelhas giram sem apagar, mantendo o calor constante.",
+      "O cheiro de torrada mágica toma a sala enquanto o fogo persiste.",
+      "Chamas alegres crepitam ao redor do alvo, causando ardor contínuo.",
+      "Uma labareda rápida acende brasas duradouras no corpo do inimigo.",
+      "O monstro tenta abanar o fogo, mas as faíscas insistem em ficar.",
+      "Calor concentrado marca a criatura com um brilho alaranjado.",
+      "Fagulhas saltitantes continuam queimando mesmo após o impacto.",
+      "Uma corrente de ar quente transforma o alvo em lanterna viva.",
+      "O feitiço deixa um rastro incandescente que não apaga tão cedo.",
+      "Brasas mágicas brilham como carvão em brasa sobre o oponente.",
+      "Um turbilhão de fogo envolve o monstro e mantém a temperatura alta.",
+      "A criatura pula de um pé para o outro tentando fugir do calor.",
+      "Chamas azuis e laranjas se agarram à armadura natural do alvo.",
+      "O calor intenso faz o monstro recuar enquanto continua chamuscado.",
+      "Uma chuva de brasas finas cobre o inimigo sem dar trégua.",
+      "Você estala os dedos e o fogo continua trabalhando por você.",
+      "Fumaça clara sobe do alvo enquanto as chamas permanecem acesas.",
+      "Um anel de fogo pequeno gira em torno do oponente aquecendo tudo.",
+      "As labaredas deixam o monstro literalmente de cabeça quente."
+    ],
+    "congelar": [
+      "Cristais de gelo brotam nos pés do monstro, deixando tudo escorregadio.",
+      "Uma rajada polar cobre a criatura de geada branca em segundos.",
+      "O ar fica gelado e forma pequenos pingentes nas orelhas do alvo.",
+      "Um vento cortante transforma o suor do combate em gelo sólido.",
+      "Flocos brilhantes grudam no monstro e desaceleram seus passos.",
+      "O chão ao redor do inimigo vira uma pista de patinação improvisada.",
+      "Uma camada azulada de frio intenso envolve os braços da criatura.",
+      "O monstro bate os dentes quando o frio mágico toma conta da sala.",
+      "Agulhas de gelo suave pintam o alvo de branco do topo à base.",
+      "Sua magia sopra o inverno inteiro em cima do adversário.",
+      "A geada endurece as juntas do monstro, tornando cada gesto difícil.",
+      "Um sopro ártico congela a poeira no ar ao redor do inimigo.",
+      "Cristais transparentes prendem parte dos movimentos da criatura.",
+      "O frio repentino faz o monstro tremer mais do que gelatina.",
+      "Uma nevasca em miniatura gira sobre a cabeça do oponente.",
+      "O gelo se espalha rápido pela superfície do alvo com estalos secos.",
+      "Você fecha a mão e a temperatura despenca só onde o monstro está.",
+      "Estalactites minúsculas aparecem nos ombros da criatura atônita.",
+      "Um nevoeiro gélido envolve o inimigo e rouba sua agilidade.",
+      "O feitiço deixa o monstro frio feito sorvete esquecido no freezer.",
+      "Placas finas de gelo travam o avanço do adversário.",
+      "O vento polar sopra forte e cobre o alvo com uma crosta gelada.",
+      "Cada passo da criatura agora range como neve pisada.",
+      "Um brilho azul-claro sela o inimigo num abraço congelante.",
+      "Com os dedos dormentes de frio, o monstro mal consegue se mexer."
+    ],
+    "fugir": [
+      "Uma cortina espessa de fumaça cobre a sala e você escapa pela porta.",
+      "Você conjura um som de passos atrás do monstro e sai correndo!",
+      "Um clarão breve distrai a criatura tempo suficiente para sua fuga.",
+      "Sapatos mágicos dão um impulso extra e você dispara pelo corredor.",
+      "Você joga uma ilusão brilhante para a esquerda e foge pela direita.",
+      "Uma rajada de vento empurra você direto para fora do perigo.",
+      "O feitiço abre uma passagem rápida antes que o monstro perceba.",
+      "Você desaparece numa nuvem com cheiro de baunilha e ganha distância.",
+      "Uma casca de banana arcana segura o monstro enquanto você escapa.",
+      "Com um salto leve, você cruza a saída antes da próxima investida.",
+      "Pequenas luzes enganam os olhos da criatura e garantem sua retirada.",
+      "Você acena educadamente e recua com estilo estratégico.",
+      "Um portal curtinho leva você exatamente para o outro lado da porta.",
+      "A poeira mágica levanta um nevoeiro perfeito para uma saída discreta.",
+      "Você cria um espelho falso e aproveita a confusão para escapar.",
+      "O monstro olha para onde você apontou e você já sumiu de vista.",
+      "Um impulso de vento nas costas transforma sua retirada em voo curto.",
+      "Você desliza por um rastro de gelo direto para a segurança do corredor.",
+      "A magia apaga as tochas por um segundo e você sai sem ser visto.",
+      "Com um assobio mágico, você recua antes que a luta fique pior.",
+      "Uma parede de espuma fofa separa você do monstro na hora certa.",
+      "Você troca de lugar com sua própria sombra e corre para longe.",
+      "O feitiço faz a porta abrir sozinha bem atrás de você.",
+      "Distraído por borboletas ilusórias, o inimigo perde você de vista.",
+      "Recuar também é sabedoria: você sai ileso pelo corredor."
+    ],
+    "nada": [
+      "A masmorra lê seu pedido com uma sobrancelha erguida e não faz nada.",
+      "Sua tentativa de burlar as regras vira um puf de purpurina inofensivo.",
+      "O juiz da masmorra tosse educadamente e rasga esse atalho mágico.",
+      "Sai apenas uma bolha de sabão que estoura sem causar efeito algum.",
+      "As leis antigas bloqueiam a trapaça e devolvem um silêncio constrangedor.",
+      "Sua magia faz um barulho de pato de borracha e some no ar.",
+      "O pergaminho das regras brilha em vermelho: hoje não tem moleza!",
+      "Uma faísca tímida cai no chão e dorme antes de chegar ao monstro.",
+      "O monstro olha para você, olha para o teto e continua intacto.",
+      "Seu feitiço se perde no caminho e vira apenas vento morno.",
+      "Tentar mandar na masmorra não cola: a conjuração falha na hora.",
+      "Um pequeno cartaz ilusório aparece escrito 'Boa tentativa' e some.",
+      "A mana gira em círculos, boceja e volta para dentro do bolso.",
+      "O truque quebra as regras da casa e acaba em pura fumaça cinza.",
+      "Você aponta com convicção, mas só sai um espirro brilhante.",
+      "A masmorra ignora comandos secretos e mantém o duelo justo.",
+      "Sua ideia faz o teto ranger de rir, mas não afeta ninguém.",
+      "Um som de mola quebrada ecoa pela sala e nada acontece.",
+      "A magia escorrega na própria ambição e desaparece sem rastro.",
+      "Nem o monstro entendeu o que você tentou fazer agora.",
+      "O feitiço bate numa placa invisível de 'proibido trapacear'.",
+      "Sai uma fumacinha com cheiro de pipoca queimada e zero efeito.",
+      "A conjuração tropeça nas palavras e desiste no meio do caminho.",
+      "O universo mágico balança a cabeça em negação bem devagar.",
+      "Nada acontece; talvez seja melhor tentar um feitiço de verdade."
+    ]
+  },
+  "chefes": [
+    {
+      "nome": "Arquimago do Caos",
+      "descricao": "O diretor excêntrico da masmorra, que mistura feitiços antigos com piadas ruins.",
+      "personalidade": "teatral e imprevisível",
+      "aparencia": {
+        "corpo": "e",
+        "cor": "roxo",
+        "olhos": "psychoLight",
+        "boca": "closedFangs",
+        "bracos": "d",
+        "pernas": "c",
+        "chifres": "hornLarge"
+      },
+      "elemento": "sombra",
+      "fraqueza": "luz",
+      "falas": [
+        "Bem-vindo ao meu escritório! Espero que tenha gostado das armadilhas.",
+        "Nada mal! Hora de tirar a poeira do meu grimório de verdade!",
+        "Último capítulo! Vamos ver quem escreve o final desta descida!"
+      ],
+      "fala_derrota": "Incrível... acho que vou precisar contratar monstros mais atentos."
+    },
+    {
+      "nome": "Forja Viva de Brasa",
+      "descricao": "Uma fornalha colossal que ganhou pernas e decide temperar heróis no calor.",
+      "personalidade": "barulhento e ardente",
+      "aparencia": {
+        "corpo": "d",
+        "cor": "vermelho",
+        "olhos": "angryRed",
+        "boca": "closedTeeth",
+        "bracos": "e",
+        "pernas": "e",
+        "chifres": "hornSmall"
+      },
+      "elemento": "fogo",
+      "fraqueza": "gelo",
+      "falas": [
+        "Acenderam minha caldeira! Prepare-se para o calor do andar final!",
+        "Você aguentou o primeiro golpe, agora vou aumentar o fogo!",
+        "Pressão máxima! Tudo vai derreter antes que eu apague!"
+      ],
+      "fala_derrota": "Minha chama apagou... hora da manutenção anual."
+    },
+    {
+      "nome": "Geleira Real de Cristal",
+      "descricao": "Uma coroa de gelo antigo que mantém o fundo da masmorra abaixo de zero.",
+      "personalidade": "frio e solene",
+      "aparencia": {
+        "corpo": "f",
+        "cor": "azul",
+        "olhos": "blue",
+        "boca": "closedSad",
+        "bracos": "c",
+        "pernas": "d",
+        "chifres": "antennaLarge"
+      },
+      "elemento": "gelo",
+      "fraqueza": "fogo",
+      "falas": [
+        "Abaixo de zero, ninguém corre rápido. Vamos começar o teste.",
+        "Rachou meu escudo? Então conheça o inverno sem fim!",
+        "Última tempestade! Mostre se seu fogo aguenta o trono gelado!"
+      ],
+      "fala_derrota": "O degelo chegou até aqui... você conquistou a saída."
+    }
+  ]
+}
