@@ -35,7 +35,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.03 · Validador
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 42%
 - Tamanho: G
 - Executor: agente
