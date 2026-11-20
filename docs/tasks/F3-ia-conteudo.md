@@ -122,7 +122,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.08 · Pré-geração
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 51%
 - Tamanho: M
 - Executor: agente

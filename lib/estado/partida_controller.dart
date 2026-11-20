@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masmorra_viva/estado/meta_controller.dart';
+import 'package:masmorra_viva/estado/providers_ia.dart';
 import 'package:masmorra_viva/game/combate.dart' as combate;
 import 'package:masmorra_viva/game/mapa.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
@@ -11,6 +12,8 @@ import 'package:masmorra_viva/game/modelos/sala.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/game/taverna.dart';
+import 'package:masmorra_viva/ia/fonte_conteudo.dart';
+import 'package:masmorra_viva/ia/prefetch.dart';
 
 /// Conteúdo fixo provisório usado antes da integração com `FonteConteudo` (T3.08).
 const ConteudoMonstro monstroFixoConteudo = ConteudoMonstro(
@@ -37,9 +40,16 @@ class PartidaController extends Notifier<Partida?> {
   combate.EstadoCombate? _combateAtual;
   List<combate.EventoCombate> _ultimosEventos = const [];
   bool _forcarNotificacao = false;
+  Prefetch? _prefetch;
+  bool _carregandoSala = false;
+  bool _descartado = false;
 
   @override
-  Partida? build() => null;
+  Partida? build() {
+    _descartado = false;
+    ref.onDispose(() => _descartado = true);
+    return null;
+  }
 
   @override
   bool updateShouldNotify(Partida? previous, Partida? next) {
@@ -56,6 +66,9 @@ class PartidaController extends Notifier<Partida?> {
   /// Eventos produzidos pela última ação de combate, para animação na UI.
   List<combate.EventoCombate> get ultimosEventos => _ultimosEventos;
 
+  /// Indica se a entrada na sala atual está aguardando conteúdo pré-gerado.
+  bool get carregandoSala => _carregandoSala;
+
   /// Inicia uma nova partida determinística a partir de [semente] e da meta atual.
   Partida novaPartida(int semente) {
     final meta = ref.read(metaProvider);
@@ -66,6 +79,11 @@ class PartidaController extends Notifier<Partida?> {
 
     _combateAtual = null;
     _ultimosEventos = const [];
+    _carregandoSala = false;
+    _prefetch = Prefetch(
+      fonte: ref.read(fonteConteudoProvider),
+      local: ref.read(fonteLocalProvider),
+    )..iniciar(mapa);
 
     final partida = Partida(
       semente: semente,
@@ -78,6 +96,35 @@ class PartidaController extends Notifier<Partida?> {
     return partida;
   }
 
+  /// Aguarda até [limite] pelo conteúdo do andar inicial e o materializa no mapa.
+  Future<Partida> prepararAndarInicial({
+    Duration limite = Prefetch.limiteAndarInicial,
+  }) async {
+    final partida = state;
+    if (partida == null) {
+      throw StateError('Não há partida ativa para preparar o andar inicial.');
+    }
+
+    final prefetch = _garantirPrefetch();
+    final conteudoAndar = await prefetch.obterAndar(
+      Regras.andarInicial,
+      partida.mapa,
+      limite: limite,
+    );
+
+    final base = _descartado ? partida : (state ?? partida);
+    final mapaAtualizado = _materializarAndar(
+      base.mapa,
+      Regras.andarInicial,
+      conteudoAndar,
+    );
+    final atualizada = base.copyWith(mapa: mapaAtualizado);
+    if (!_descartado) {
+      _atualizarEstado(atualizada, forcarNotificacao: true);
+    }
+    return atualizada;
+  }
+
   /// Entra em [sala] após validar que está alcançável a partir da posição atual.
   void entrarSala(Sala sala) {
     final partida = state;
@@ -85,68 +132,73 @@ class PartidaController extends Notifier<Partida?> {
       throw StateError('Não há partida ativa para entrar em uma sala.');
     }
 
-    final alcancaveis = salasAlcancaveis(partida.mapa, partida.salaAtual);
-    Sala? destino;
-    for (final candidata in alcancaveis) {
-      if (candidata.andar == sala.andar && candidata.coluna == sala.coluna) {
-        destino = candidata;
-        break;
+    final destino = _validarDestino(partida, sala);
+    _aplicarEntradaSala(partida, destino);
+  }
+
+  /// Entra em [sala] materializando o conteúdo pré-gerado e agendando o próximo andar.
+  Future<void> entrarSalaComConteudo(Sala sala) async {
+    final partidaInicial = state;
+    if (partidaInicial == null || partidaInicial.terminada) {
+      throw StateError('Não há partida ativa para entrar em uma sala.');
+    }
+
+    var destino = _validarDestino(partidaInicial, sala);
+    final prefetch = _garantirPrefetch();
+
+    if (destino.andar + 1 <= Regras.andarPreChefe) {
+      prefetch.agendarAndar(destino.andar + 1, partidaInicial.mapa);
+    }
+    if (destino.andar == 6 ||
+        (destino.tipo == TipoSala.chefe && partidaInicial.chefe == null)) {
+      prefetch.agendarChefe(_montarResumo(partidaInicial));
+    }
+
+    final precisaAndar =
+        (destino.tipo == TipoSala.combate && destino.monstro == null) ||
+        (destino.tipo == TipoSala.evento && destino.evento == null);
+    final precisaChefe =
+        destino.tipo == TipoSala.chefe && partidaInicial.chefe == null;
+
+    var partidaAtual = partidaInicial;
+    if (precisaAndar || precisaChefe) {
+      _carregandoSala = true;
+      _atualizarEstado(partidaAtual, forcarNotificacao: true);
+      try {
+        if (precisaAndar) {
+          final conteudoAndar = await prefetch.obterAndar(
+            destino.andar,
+            partidaAtual.mapa,
+          );
+          if (_descartado) {
+            return;
+          }
+          final mapaAtualizado = _materializarAndar(
+            partidaAtual.mapa,
+            destino.andar,
+            conteudoAndar,
+          );
+          partidaAtual = partidaAtual.copyWith(mapa: mapaAtualizado);
+          destino =
+              mapaAtualizado.salaEm(destino.andar, destino.coluna) ?? destino;
+        } else if (precisaChefe) {
+          final conteudoChefe = await prefetch.obterChefe(
+            _montarResumo(partidaAtual),
+          );
+          if (_descartado) {
+            return;
+          }
+          partidaAtual = partidaAtual.copyWith(chefe: conteudoChefe);
+        }
+      } finally {
+        _carregandoSala = false;
       }
     }
-    if (destino == null) {
-      throw StateError(
-        'Sala (${sala.andar}, ${sala.coluna}) não é alcançável a partir da posição atual.',
-      );
+
+    if (_descartado) {
+      return;
     }
-
-    final meta = ref.read(metaProvider);
-    final feiticos = feiticosPorCombate(meta);
-    var heroiAtualizado = partida.heroi;
-
-    _combateAtual = null;
-    _ultimosEventos = const [];
-
-    switch (destino.tipo) {
-      case TipoSala.combate:
-        final conteudo = destino.monstro ?? monstroFixoConteudo;
-        final monstro = combate.criarMonstro(conteudo, destino.andar);
-        _combateAtual = combate.iniciarCombate(
-          heroi: heroiAtualizado,
-          monstro: monstro,
-          andar: destino.andar,
-          feiticosRestantes: feiticos,
-        );
-      case TipoSala.chefe:
-        final conteudoChefe =
-            partida.chefe ??
-            ConteudoChefe(
-              monstro: destino.monstro ?? monstroFixoConteudo,
-              falasFases: const [],
-            );
-        final chefe = combate.criarChefe(conteudoChefe, destino.andar);
-        _combateAtual = combate.iniciarCombate(
-          heroi: heroiAtualizado,
-          monstro: chefe,
-          andar: destino.andar,
-          feiticosRestantes: feiticos,
-        );
-      case TipoSala.fogueira:
-        final cura = (heroiAtualizado.pvMax * Regras.curaFogueiraFracao)
-            .round();
-        final novoPv = min(heroiAtualizado.pvMax, heroiAtualizado.pv + cura);
-        heroiAtualizado = heroiAtualizado.copyWith(pv: novoPv);
-      case TipoSala.evento:
-      case TipoSala.bau:
-        break;
-    }
-
-    final atualizada = partida.copyWith(
-      salaAtualAndar: destino.andar,
-      salaAtualColuna: destino.coluna,
-      heroi: heroiAtualizado,
-      feiticosRestantes: feiticos,
-    );
-    _atualizarEstado(atualizada, forcarNotificacao: true);
+    _aplicarEntradaSala(partidaAtual, destino);
   }
 
   /// Atalho para iniciar um combate isolado com monstro fixo (tela de debug v0).
@@ -166,6 +218,8 @@ class PartidaController extends Notifier<Partida?> {
       feiticosRestantes: feiticos,
     );
     _ultimosEventos = const [];
+    _prefetch = null;
+    _carregandoSala = false;
 
     final partida = Partida(
       semente: semente,
@@ -296,7 +350,119 @@ class PartidaController extends Notifier<Partida?> {
     return _ultimosEventos;
   }
 
+  Prefetch _garantirPrefetch() {
+    return _prefetch ??= Prefetch(
+      fonte: ref.read(fonteConteudoProvider),
+      local: ref.read(fonteLocalProvider),
+    );
+  }
+
+  Sala _validarDestino(Partida partida, Sala sala) {
+    final alcancaveis = salasAlcancaveis(partida.mapa, partida.salaAtual);
+    for (final candidata in alcancaveis) {
+      if (candidata.andar == sala.andar && candidata.coluna == sala.coluna) {
+        return candidata;
+      }
+    }
+    throw StateError(
+      'Sala (${sala.andar}, ${sala.coluna}) não é alcançável a partir da posição atual.',
+    );
+  }
+
+  void _aplicarEntradaSala(Partida partida, Sala destino) {
+    final meta = ref.read(metaProvider);
+    final feiticos = feiticosPorCombate(meta);
+    var heroiAtualizado = partida.heroi;
+
+    _combateAtual = null;
+    _ultimosEventos = const [];
+
+    switch (destino.tipo) {
+      case TipoSala.combate:
+        final conteudo = destino.monstro ?? monstroFixoConteudo;
+        final monstro = combate.criarMonstro(conteudo, destino.andar);
+        _combateAtual = combate.iniciarCombate(
+          heroi: heroiAtualizado,
+          monstro: monstro,
+          andar: destino.andar,
+          feiticosRestantes: feiticos,
+        );
+      case TipoSala.chefe:
+        final conteudoChefe =
+            partida.chefe ??
+            ConteudoChefe(
+              monstro: destino.monstro ?? monstroFixoConteudo,
+              falasFases: const [],
+            );
+        final chefe = combate.criarChefe(conteudoChefe, destino.andar);
+        _combateAtual = combate.iniciarCombate(
+          heroi: heroiAtualizado,
+          monstro: chefe,
+          andar: destino.andar,
+          feiticosRestantes: feiticos,
+        );
+      case TipoSala.fogueira:
+        final cura = (heroiAtualizado.pvMax * Regras.curaFogueiraFracao)
+            .round();
+        final novoPv = min(heroiAtualizado.pvMax, heroiAtualizado.pv + cura);
+        heroiAtualizado = heroiAtualizado.copyWith(pv: novoPv);
+      case TipoSala.evento:
+      case TipoSala.bau:
+        break;
+    }
+
+    final atualizada = partida.copyWith(
+      salaAtualAndar: destino.andar,
+      salaAtualColuna: destino.coluna,
+      heroi: heroiAtualizado,
+      feiticosRestantes: feiticos,
+    );
+    _atualizarEstado(atualizada, forcarNotificacao: true);
+  }
+
+  Mapa _materializarAndar(Mapa mapa, int andar, Andar conteudo) {
+    final salasAtualizadas = List<Sala>.unmodifiable([
+      for (final sala in mapa.salas)
+        if (sala.andar == andar)
+          _aplicarConteudoSala(sala, conteudo.salaNoIndice(sala.coluna))
+        else
+          sala,
+    ]);
+    return mapa.copyWith(salas: salasAtualizadas);
+  }
+
+  Sala _aplicarConteudoSala(Sala sala, ConteudoSala? conteudo) {
+    if (conteudo == null) {
+      return sala;
+    }
+    if (sala.tipo == TipoSala.combate && conteudo.monstro != null) {
+      return sala.copyWith(monstro: conteudo.monstro);
+    }
+    if (sala.tipo == TipoSala.evento && conteudo.evento != null) {
+      return sala.copyWith(evento: conteudo.evento);
+    }
+    return sala;
+  }
+
+  ResumoPartida _montarResumo(Partida partida) {
+    final equipamento = partida.heroi.equipamento;
+    final itens = <String>[
+      if (equipamento.arma != null) equipamento.arma!.nome,
+      if (equipamento.armadura != null) equipamento.armadura!.nome,
+      if (equipamento.amuleto != null) equipamento.amuleto!.nome,
+      for (final item in partida.heroi.mochila) item.nome,
+    ];
+    return ResumoPartida(
+      itens: List<String>.unmodifiable(itens),
+      feiticosMarcantes: List<String>.unmodifiable(partida.feiticosMarcantes),
+      monstrosDerrotados: List<String>.unmodifiable(partida.monstrosDerrotados),
+    );
+  }
+
   void _atualizarEstado(Partida? novoEstado, {bool forcarNotificacao = false}) {
+    if (_descartado) {
+      return;
+    }
     _forcarNotificacao = forcarNotificacao;
     try {
       state = novoEstado;
