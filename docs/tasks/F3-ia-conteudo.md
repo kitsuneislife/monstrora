@@ -104,7 +104,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.07 · FonteRemota com timeout e fallback
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 50%
 - Tamanho: G
 - Executor: agente
