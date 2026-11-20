@@ -20,7 +20,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.02 · Schemas das 4 chamadas
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 40%
 - Tamanho: M
 - Executor: agente
