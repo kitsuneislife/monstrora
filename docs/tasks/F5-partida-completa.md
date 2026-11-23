@@ -20,7 +20,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.02 · Tela Mapa
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 68%
 - Tamanho: G
 - Executor: agente
