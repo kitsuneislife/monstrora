@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-argon-medium`) | Date: 2026-11-23
 - Branch: agy/f4-feitico-livre (base: main @ 20175fa, já com F3)
 - Worktree: `.worktrees/agy-f4-feitico-livre`
-- Status: open
+- Status: done
 
 ## Goal
 No combate, o jogador escreve qualquer ação, o modelo (ou a `FonteLocal`) julga, o código calcula o número com teto e a tela mostra o resultado. Nenhuma entrada, nem maliciosa, gera valor fora da regra ou exceção. `bash tool/check.sh` verde.
@@ -43,3 +43,31 @@ Os "Arquivos" de cada task da F4, mais seus testes em `test/` (`test/game/feitic
 - `tool/bateria_feiticos.dart` só compila nesta fase; não rode contra rede.
 
 ## Result (Gemini fills this in)
+F4 (T4.01–T4.07) concluída no worktree isolado `.worktrees/agy-f4-feitico-livre`, na branch `agy/f4-feitico-livre` (base `main @ cd574d5`), sem alterações fora de escopo e sem push.
+
+### Commits atômicos
+- `05a6dfe` — `feat(feitico): calcula veredito e efeitos do feitico livre (T4.01)`
+- `37bbff8` — `feat(feitico): higieniza entrada e limita envio de feitico (T4.02)`
+- `ecba215` — `feat(ui): cria folha roxa do feitico livre com chips de sugestao (T4.03)`
+- `bc07d73` — `test(ia): adiciona bateria offline de 50 feiticos e script de relatorio (T4.07)`
+- `e02d621` — `feat(feitico): adiciona dado d20 e lancarFeitico com espera minima (T4.04)`
+- `7700033` — `feat(ui): exibe resultado do feitico com maquina de escrever e estrelas (T4.05)`
+- `7dfbcd5` — `feat(combate): integra botao feitico livre, limite por combate e fuga (T4.06)`
+
+### Arquivos criados e alterados
+- Código de domínio e estado: `lib/game/feitico.dart`, `lib/game/entrada_feitico.dart`, `lib/estado/partida_controller.dart` (somente campos/getters e `lancarFeitico`/`limparResultadoFeitico` após `usarPocao()`, sem editar após `terminar()`).
+- Interface: `lib/ui/telas/combate/folha_feitico.dart`, `lib/ui/telas/combate/resultado_feitico.dart`, `lib/ui/telas/combate/tela_combate.dart`, `lib/ui/jogo/dado_d20.dart`, `lib/ui/jogo/texto_maquina.dart`, `lib/ui/jogo/estrelas.dart`.
+- Testes, dados e ferramenta: `test/game/feitico_test.dart`, `test/game/entrada_feitico_test.dart`, `test/dados/feiticos_bateria.json` (50 entradas), `test/ia/feiticos_maliciosos_test.dart`, `test/estado/feitico_controller_test.dart`, `test/ui/folha_feitico_test.dart`, `test/ui/dado_d20_test.dart`, `test/ui/resultado_feitico_test.dart`, `test/ui/tela_combate_feitico_test.dart`, `tool/bateria_feiticos.dart`.
+- Documentação: `docs/tasks/F4-feitico-livre.md` (T4.01–T4.07 marcadas com `Estado: feita`) e `docs/handoff/2026-11-23-f4-feitico-livre.md`.
+- Arquivos fora de escopo (`lib/ia/`, `lib/game/combate.dart`, `lib/game/regras.dart`, `lib/app/`, `lib/ui/kit/`, `pubspec.yaml`, `config/`, `docs/knowledge/`, `docs/status.md`, `AGENTS.md`, `CLAUDE.md`) permaneceram intactos.
+
+### Verificações observadas
+- `bash tool/check.sh`: código de saída `0` (`Formatted 99 files (0 changed)`, `Analyzing agy-f4-feitico-livre... No issues found!`, `All tests passed!` com 294 verificações reportadas).
+- `dart analyze tool/`: `No issues found!`.
+- `grep -rn "package:flutter" lib/game`: vazio.
+- `grep -rn "Duration(milliseconds" lib/ui`: vazio.
+- `grep -rnE --exclude=tema.dart "Color\(0x" lib/ui lib/app`: vazio.
+
+### Não verificado / fora de execução aqui
+- Verificação manual em emulador com modelo remoto e fallback local (descrita em T4.05) não executada neste ambiente sem emulador ativo; fluxo completo coberto por testes de widget e controller com `FonteFalsa` e `FonteLocal`.
+- Execução contra rede de `tool/bateria_feiticos.dart` não realizada conforme restrição do handoff (reservada para T7.02).
