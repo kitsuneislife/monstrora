@@ -9,6 +9,7 @@ import 'package:masmorra_viva/game/entrada_feitico.dart';
 import 'package:masmorra_viva/game/feitico.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
+import 'package:masmorra_viva/ui/jogo/dado_d20.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
@@ -425,17 +426,7 @@ class _FolhaFeiticoState extends State<FolhaFeitico>
     if (widget.construtorJulgando != null) {
       return widget.construtorJulgando!(context);
     }
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Espaco.s6),
-      child: Center(
-        child: TextoContornado(
-          'O destino decide…',
-          contorno: Matizes.purple.edge,
-          tamanho: 18,
-          alinhamento: TextAlign.center,
-        ),
-      ),
-    );
+    return const Center(child: DadoD20());
   }
 
   Widget _construirCorpoResultado(ResultadoFeitico resultado) {

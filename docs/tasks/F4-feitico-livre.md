@@ -49,7 +49,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T4.04 · Dado d20 e espera mínima
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 60%
 - Tamanho: M
 - Executor: agente

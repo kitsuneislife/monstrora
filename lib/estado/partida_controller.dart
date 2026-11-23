@@ -1,9 +1,12 @@
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/tempos.dart';
 import 'package:masmorra_viva/estado/meta_controller.dart';
 import 'package:masmorra_viva/estado/providers_ia.dart';
 import 'package:masmorra_viva/game/combate.dart' as combate;
+import 'package:masmorra_viva/game/entrada_feitico.dart';
+import 'package:masmorra_viva/game/feitico.dart';
 import 'package:masmorra_viva/game/mapa.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/partes_monstro.dart';
@@ -43,6 +46,8 @@ class PartidaController extends Notifier<Partida?> {
   Prefetch? _prefetch;
   bool _carregandoSala = false;
   bool _descartado = false;
+  bool _julgando = false;
+  ResultadoFeitico? _ultimoResultadoFeitico;
 
   @override
   Partida? build() {
@@ -68,6 +73,15 @@ class PartidaController extends Notifier<Partida?> {
 
   /// Indica se a entrada na sala atual está aguardando conteúdo pré-gerado.
   bool get carregandoSala => _carregandoSala;
+
+  /// Indica se há um Feitiço Livre aguardando julgamento da fonte de conteúdo.
+  bool get julgando => _julgando;
+
+  /// Resultado do último Feitiço Livre conjurado, quando disponível.
+  ResultadoFeitico? get ultimoResultadoFeitico => _ultimoResultadoFeitico;
+
+  /// Total de Feitiços Livres permitidos por combate segundo a meta atual.
+  int get totalFeiticosCombate => feiticosPorCombate(ref.read(metaProvider));
 
   /// Inicia uma nova partida determinística a partir de [semente] e da meta atual.
   Partida novaPartida(int semente) {
@@ -242,6 +256,127 @@ class PartidaController extends Notifier<Partida?> {
   List<combate.EventoCombate> usarPocao() =>
       _executarAcaoCombate(combate.executarUsarPocao);
 
+  /// Conjura um Feitiço Livre com [textoBruto], respeitando a espera mínima de 1,2 s.
+  Future<ResultadoFeitico?> lancarFeitico(String textoBruto) async {
+    final partida = state;
+    final atual = _combateAtual;
+    if (partida == null ||
+        partida.terminada ||
+        atual == null ||
+        atual.resultado != combate.ResultadoCombate.emAndamento ||
+        atual.feiticosRestantes <= 0 ||
+        _julgando) {
+      return null;
+    }
+
+    final textoLimpo = higienizar(textoBruto);
+    if (textoLimpo == null) {
+      return null;
+    }
+
+    _julgando = true;
+    _ultimoResultadoFeitico = null;
+    _atualizarEstado(partida, forcarNotificacao: true);
+
+    final contexto = ContextoFeitico(
+      texto: textoLimpo,
+      monstro: atual.monstro.conteudo,
+      pvHeroi: atual.heroi.pv,
+      pvMonstro: atual.monstro.pv,
+      andar: atual.andar,
+    );
+
+    final fonte = ref.read(fonteConteudoProvider);
+    final local = ref.read(fonteLocalProvider);
+    final Veredito veredito;
+    try {
+      final resultados = await Future.wait<Object?>([
+        Future<Veredito>.sync(() => fonte.julgarFeitico(contexto))
+            .catchError((_) => local.julgarFeitico(contexto)),
+        Future<void>.delayed(Tempos.dadoMinimo),
+      ]);
+      veredito = resultados.first! as Veredito;
+    } finally {
+      _julgando = false;
+    }
+
+    if (_descartado) {
+      return null;
+    }
+    final partidaAtual = state;
+    final combateEmCurso = _combateAtual;
+    if (partidaAtual == null ||
+        partidaAtual.terminada ||
+        !identical(combateEmCurso, atual) ||
+        combateEmCurso!.resultado != combate.ResultadoCombate.emAndamento) {
+      if (partidaAtual != null) {
+        _atualizarEstado(partidaAtual, forcarNotificacao: true);
+      }
+      return null;
+    }
+
+    final rng = Rng(partidaAtual.semente, avancos: partidaAtual.contadorRng);
+    final resultado = aplicarFeitico(
+      combateEmCurso,
+      veredito,
+      combateEmCurso.andar,
+      rng: rng,
+    );
+
+    _combateAtual = resultado.estado;
+    _ultimoResultadoFeitico = resultado;
+    _ultimosEventos = List<combate.EventoCombate>.unmodifiable(
+      resultado.eventos,
+    );
+
+    if (resultado.ouroBonus > 0) {
+      ref.read(metaProvider.notifier).adicionarOuro(resultado.ouroBonus);
+    }
+
+    final marcantesAtualizados =
+        veredito.criatividade >= Regras.criatividadeMinOuro
+        ? List<String>.unmodifiable([
+            ...partidaAtual.feiticosMarcantes,
+            textoLimpo,
+          ])
+        : partidaAtual.feiticosMarcantes;
+
+    var atualizada = partidaAtual.copyWith(
+      contadorRng: rng.avancos,
+      heroi: resultado.estado.heroi,
+      feiticosRestantes: resultado.estado.feiticosRestantes,
+      ouroGanho: partidaAtual.ouroGanho + resultado.ouroBonus,
+      feiticosMarcantes: marcantesAtualizados,
+    );
+
+    if (resultado.estado.resultado == combate.ResultadoCombate.vitoria) {
+      final ouroCombate = resultado.estado.monstro.ehChefe
+          ? Regras.ouroChefe
+          : Regras.ouroMonstro(resultado.estado.andar);
+      ref.read(metaProvider.notifier).adicionarOuro(ouroCombate);
+      atualizada = atualizada.copyWith(
+        ouroGanho: atualizada.ouroGanho + ouroCombate,
+        monstrosDerrotados: List<String>.unmodifiable([
+          ...atualizada.monstrosDerrotados,
+          resultado.estado.monstro.conteudo.nome,
+        ]),
+      );
+      _atualizarEstado(atualizada, forcarNotificacao: true);
+    } else if (resultado.estado.resultado == combate.ResultadoCombate.derrota) {
+      _atualizarEstado(atualizada, forcarNotificacao: true);
+      terminar(vitoria: false);
+    } else {
+      _atualizarEstado(atualizada, forcarNotificacao: true);
+    }
+
+    return resultado;
+  }
+
+  /// Limpa o resultado em cache do último Feitiço Livre após fechar a folha.
+  void limparResultadoFeitico() {
+    _ultimoResultadoFeitico = null;
+  }
+
   /// Marca a sala atual como resolvida e limpa o combate encerrado, se houver.
   void resolverSala() {
     final partida = state;
@@ -309,7 +444,8 @@ class PartidaController extends Notifier<Partida?> {
     if (partida == null ||
         partida.terminada ||
         atual == null ||
-        atual.resultado != combate.ResultadoCombate.emAndamento) {
+        atual.resultado != combate.ResultadoCombate.emAndamento ||
+        _julgando) {
       return const [];
     }
 
