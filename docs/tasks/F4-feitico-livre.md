@@ -82,7 +82,7 @@
 - Verificar: `bash tool/check.sh` e teste manual.
 
 ### T4.06 · Limite de feitiços e fugir
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 63%
 - Tamanho: P
 - Executor: agente
