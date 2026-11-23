@@ -37,7 +37,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.03 · Tela Combate final
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 70%
 - Tamanho: G
 - Executor: agente
@@ -116,7 +116,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.08 · Chefe
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 77%
 - Tamanho: G
 - Executor: agente
@@ -133,7 +133,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.09 · Tela Fim e recorde
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 79%
 - Tamanho: M
 - Executor: agente
@@ -165,7 +165,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.11 · Save da meta e da partida
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 82%
 - Tamanho: M
 - Executor: agente

@@ -1,14 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/dados/save.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/meta.dart';
 import 'package:masmorra_viva/game/taverna.dart' as taverna;
 
-/// Controla a meta-progressão em memória (ouro, melhorias da Taverna, Codex e recordes).
+/// Controla a meta-progressão em memória e persiste alterações via [Save].
 class MetaController extends Notifier<Meta> {
   bool _avisoPrimeiraMorteExibido = false;
 
   @override
-  Meta build() => const Meta.inicial();
+  Meta build() {
+    final inicial = ref.read(metaInicialProvider);
+    if (inicial != null) {
+      return inicial;
+    }
+    return ref.read(saveProvider)?.carregarMeta() ?? const Meta.inicial();
+  }
 
   /// Verdadeiro na primeira volta à Taverna após ao menos uma derrota.
   bool get deveAvisarOuroMantido =>
@@ -23,26 +32,38 @@ class MetaController extends Notifier<Meta> {
   /// Compra o próximo nível de [melhoria] delegando a validação para `taverna.dart`.
   void comprarMelhoria(Melhoria melhoria) {
     state = taverna.comprar(state, melhoria);
+    _persistir(state);
   }
 
   /// Soma [quantidade] de ouro diretamente à meta (D-14).
   void adicionarOuro(int quantidade) {
     state = taverna.registrarOuro(state, quantidade);
+    _persistir(state);
   }
 
   /// Cataloga [item] no Codex caso seja lendário e ainda não registrado.
   void registrarItemLendario(Item item, {String dataIso = ''}) {
     state = taverna.registrarLendario(state, item, dataIso: dataIso);
+    _persistir(state);
   }
 
   /// Atualiza recordes e estatísticas acumuladas ao encerrar uma partida.
   void registrarFimPartida(taverna.ResumoFim resumo) {
     state = taverna.registrarFim(state, resumo);
+    _persistir(state);
   }
 
   /// Substitui o estado completo da meta (usado ao carregar save ou em testes).
   void definirMeta(Meta novaMeta) {
     state = novaMeta;
+    _persistir(state);
+  }
+
+  void _persistir(Meta meta) {
+    final save = ref.read(saveProvider);
+    if (save != null) {
+      unawaited(save.salvarMeta(meta));
+    }
   }
 }
 
