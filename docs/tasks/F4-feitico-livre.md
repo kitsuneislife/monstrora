@@ -19,7 +19,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T4.02 · Higiene da entrada
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 57%
 - Tamanho: P
 - Executor: agente
