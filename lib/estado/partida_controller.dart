@@ -5,8 +5,10 @@ import 'package:masmorra_viva/estado/meta_controller.dart';
 import 'package:masmorra_viva/estado/providers_ia.dart';
 import 'package:masmorra_viva/game/combate.dart' as combate;
 import 'package:masmorra_viva/game/evento.dart' as evento_regras;
+import 'package:masmorra_viva/game/inventario.dart' as inventario;
 import 'package:masmorra_viva/game/mapa.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
+import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/partes_monstro.dart';
 import 'package:masmorra_viva/game/modelos/partida.dart';
 import 'package:masmorra_viva/game/modelos/sala.dart';
@@ -328,6 +330,46 @@ class PartidaController extends Notifier<Partida?> {
       terminar(vitoria: false);
     }
 
+    return resultado;
+  }
+
+  /// Equipa [item] no herói fora de combate e atualiza os atributos da partida.
+  inventario.ResultadoInventario equipar(Item item) {
+    final partida = state;
+    if (partida == null || partida.terminada) {
+      throw StateError('Não há partida ativa para equipar um item.');
+    }
+    if (_combateAtual != null &&
+        _combateAtual!.resultado == combate.ResultadoCombate.emAndamento) {
+      throw StateError('Não é possível equipar itens durante um combate.');
+    }
+
+    final resultado = inventario.equiparItem(partida.heroi, item);
+    _atualizarEstado(
+      partida.copyWith(heroi: resultado.heroi),
+      forcarNotificacao: true,
+    );
+    if (item.raridade == Raridade.lendario) {
+      ref.read(metaProvider.notifier).registrarItemLendario(item);
+    }
+    return resultado;
+  }
+
+  /// Guarda [item] na mochila do herói durante a partida.
+  inventario.ResultadoInventario guardar(Item item) {
+    final partida = state;
+    if (partida == null || partida.terminada) {
+      throw StateError('Não há partida ativa para guardar um item.');
+    }
+
+    final resultado = inventario.guardarItem(partida.heroi, item);
+    _atualizarEstado(
+      partida.copyWith(heroi: resultado.heroi),
+      forcarNotificacao: true,
+    );
+    if (item.raridade == Raridade.lendario) {
+      ref.read(metaProvider.notifier).registrarItemLendario(item);
+    }
     return resultado;
   }
 

@@ -8,6 +8,7 @@ import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/pilula_moeda.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
+import 'package:masmorra_viva/ui/telas/mochila/folha_mochila.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Barra superior reutilizável com vida, ouro, atributos e acesso à mochila.
@@ -42,6 +43,7 @@ class HudPartida extends ConsumerWidget {
         combateAtual != null &&
         combateAtual.resultado == ResultadoCombate.emAndamento;
     final heroi = partida.heroi;
+    final aoAbrir = aoAbrirMochila ?? () => mostrarFolhaMochila(context);
 
     return Container(
       padding: const EdgeInsets.all(Espaco.s3),
@@ -74,9 +76,9 @@ class HudPartida extends ConsumerWidget {
                   raio: Raios.md,
                   lip: Lip.sm,
                   padding: const EdgeInsets.all(Espaco.s2),
-                  habilitado: !combateEmAndamento && aoAbrirMochila != null,
+                  habilitado: !combateEmAndamento,
                   semantica: 'Abrir mochila',
-                  onTap: aoAbrirMochila,
+                  onTap: !combateEmAndamento ? aoAbrir : null,
                   child: const Icone(NomeIcone.mochila, tamanho: 24),
                 ),
               ],

@@ -70,7 +70,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.05 · Mochila e equipamento
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 73%
 - Tamanho: M
 - Executor: agente
