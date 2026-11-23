@@ -65,7 +65,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T4.05 · Resultado do feitiço
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 62%
 - Tamanho: G
 - Executor: agente

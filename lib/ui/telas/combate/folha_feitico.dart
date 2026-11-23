@@ -13,6 +13,7 @@ import 'package:masmorra_viva/ui/jogo/dado_d20.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
+import 'package:masmorra_viva/ui/telas/combate/resultado_feitico.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Sugestões padrão usadas se `assets/sugestoes.json` falhar ou vier vazio.
@@ -437,29 +438,9 @@ class _FolhaFeiticoState extends State<FolhaFeitico>
         _fecharComResultado,
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextoContornado(
-          resultado.veredito.interpretacao,
-          contorno: Matizes.purple.edge,
-          tamanho: 18,
-          alinhamento: TextAlign.center,
-        ),
-        const SizedBox(height: Espaco.s3),
-        Chunk(
-          matiz: Matizes.purple,
-          semantica: 'Continuar',
-          onTap: _fecharComResultado,
-          child: TextoContornado(
-            'Continuar',
-            contorno: Matizes.purple.edge,
-            tamanho: 18,
-            alinhamento: TextAlign.center,
-          ),
-        ),
-      ],
+    return ResultadoFeiticoView(
+      resultado: resultado,
+      onContinuar: _fecharComResultado,
     );
   }
 
