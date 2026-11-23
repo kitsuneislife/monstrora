@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masmorra_viva/estado/meta_controller.dart';
 import 'package:masmorra_viva/estado/providers_ia.dart';
 import 'package:masmorra_viva/game/combate.dart' as combate;
+import 'package:masmorra_viva/game/evento.dart' as evento_regras;
 import 'package:masmorra_viva/game/mapa.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/partes_monstro.dart';
@@ -299,6 +300,35 @@ class PartidaController extends Notifier<Partida?> {
       partida.copyWith(terminada: true),
       forcarNotificacao: true,
     );
+  }
+
+  /// Aplica a opção [indice] do evento ativo da sala atual e devolve o resultado.
+  evento_regras.ResultadoEvento escolherOpcao(int indice) {
+    final partida = state;
+    if (partida == null || partida.terminada) {
+      throw StateError('Não há partida ativa para resolver um evento.');
+    }
+    final evento = partida.salaAtual?.evento;
+    if (evento == null) {
+      throw StateError('A sala atual não possui um evento ativo.');
+    }
+    RangeError.checkValidIndex(indice, evento.opcoes, 'indice');
+
+    final opcao = evento.opcoes[indice];
+    final rng = Rng(partida.semente, avancos: partida.contadorRng);
+    final resultado = evento_regras.aplicarOpcao(partida, opcao, rng);
+
+    if (resultado.deltaOuro > 0) {
+      ref.read(metaProvider.notifier).adicionarOuro(resultado.deltaOuro);
+    }
+
+    _atualizarEstado(resultado.partida, forcarNotificacao: true);
+
+    if (resultado.partida.heroi.pv <= 0) {
+      terminar(vitoria: false);
+    }
+
+    return resultado;
   }
 
   List<combate.EventoCombate> _executarAcaoCombate(

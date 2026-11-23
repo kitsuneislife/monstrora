@@ -55,7 +55,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.04 · Tela Evento
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 71%
 - Tamanho: M
 - Executor: agente
