@@ -24,6 +24,7 @@ import 'package:masmorra_viva/ui/kit/pilula_moeda.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:masmorra_viva/ui/telas/combate/botoes_combate.dart';
+import 'package:masmorra_viva/ui/telas/combate/fita_chefe.dart';
 import 'package:masmorra_viva/ui/telas/combate/folha_feitico.dart';
 import 'package:masmorra_viva/ui/telas/combate/folha_vitoria.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,21 +39,25 @@ class TelaCombate extends ConsumerStatefulWidget {
 }
 
 class _TelaCombateState extends ConsumerState<TelaCombate>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const double _tamanhoMonstro = 160;
 
   final ControladorMonstro _controladorMonstro = ControladorMonstro();
   final LimitadorEnvio _limitadorEnvio = LimitadorEnvio();
+  final Set<int> _fasesExibidas = <int>{};
   late final AnimationController _feedbackController;
+  late final AnimationController _tremidaController;
 
   bool _folhaFeiticoAberta = false;
   bool _folhaVitoriaAberta = false;
+  bool _resolvendoTransicao = false;
   bool _navegouFim = false;
   bool _saindoPorFuga = false;
   String? _chaveSugestoes;
   List<String>? _sugestoesCombate;
   String? _feedbackTexto;
   Matiz? _feedbackMatiz;
+  String? _narracaoEspecial;
 
   @override
   void initState() {
@@ -61,6 +66,10 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
       vsync: this,
       duration: Tempos.numeroSobe,
     )..addStatusListener(_aoMudarStatusFeedback);
+    _tremidaController = AnimationController(
+      vsync: this,
+      duration: Tempos.tremidaCritico,
+    );
   }
 
   @override
@@ -68,6 +77,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     _feedbackController
       ..removeStatusListener(_aoMudarStatusFeedback)
       ..dispose();
+    _tremidaController.dispose();
     _controladorMonstro.dispose();
     super.dispose();
   }
@@ -232,6 +242,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     int semente,
   ) async {
     if (_folhaFeiticoAberta ||
+        _resolvendoTransicao ||
         controlador.julgando ||
         controlador.resolvendo ||
         combate.resultado != ResultadoCombate.emAndamento ||
@@ -240,6 +251,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     }
 
     setState(() {
+      _narracaoEspecial = null;
       _folhaFeiticoAberta = true;
     });
 
@@ -308,6 +320,15 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
         _controladorMonstro.golpe();
       }
       _mostrarFeedbackFeitico(resultado);
+      final semAnimacao =
+          ref.read(configProvider).reduzirMovimento ||
+          (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+      _processarEventosPosAcao(
+        controlador,
+        resultado.eventos,
+        semAnimacao: semAnimacao,
+        resultadoFeitico: resultado,
+      );
     }
 
     if (estadoPos != null) {
@@ -315,7 +336,8 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
         _agendarFolhaVitoria(
           controlador,
           estadoPos,
-          ref.read(configProvider).reduzirMovimento,
+          ref.read(configProvider).reduzirMovimento ||
+              (MediaQuery.maybeDisableAnimationsOf(context) ?? false),
         );
       } else if (estadoPos.resultado == ResultadoCombate.derrota) {
         _agendarSaidaDerrota(controlador);
@@ -323,7 +345,8 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     }
   }
 
-  void _atacar(PartidaController controlador) {
+  void _atacar(PartidaController controlador, {required bool semAnimacao}) {
+    _limparNarracaoEspecial();
     final eventos = controlador.atacar();
     final atingiuMonstro = eventos.any(
       (evento) =>
@@ -333,19 +356,138 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     if (atingiuMonstro) {
       _controladorMonstro.golpe();
     }
+    _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
+  }
+
+  void _defender(PartidaController controlador, {required bool semAnimacao}) {
+    _limparNarracaoEspecial();
+    final eventos = controlador.defender();
+    _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
+  }
+
+  void _usarPocao(PartidaController controlador, {required bool semAnimacao}) {
+    _limparNarracaoEspecial();
+    final eventos = controlador.usarPocao();
+    _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
+  }
+
+  void _limparNarracaoEspecial() {
+    if (_narracaoEspecial != null) {
+      setState(() {
+        _narracaoEspecial = null;
+      });
+    }
+  }
+
+  void _processarEventosPosAcao(
+    PartidaController controlador,
+    List<EventoCombate> eventos, {
+    required bool semAnimacao,
+    ResultadoFeitico? resultadoFeitico,
+  }) {
+    if (resultadoFeitico?.fugaBloqueada == true) {
+      setState(() {
+        _narracaoEspecial = narracaoFugaBloqueada;
+      });
+    }
+
+    final eventosFase = [
+      for (final evento in eventos)
+        if (evento.tipo == TipoEventoCombate.trocaFase &&
+            evento.fase != null &&
+            _fasesExibidas.add(evento.fase!))
+          evento,
+    ];
+
+    if (eventosFase.isNotEmpty &&
+        controlador.combateAtual?.resultado == ResultadoCombate.emAndamento) {
+      unawaited(
+        _reproduzirTrocasDeFase(
+          controlador,
+          eventosFase,
+          semAnimacao: semAnimacao,
+        ),
+      );
+    }
+  }
+
+  Future<void> _reproduzirTrocasDeFase(
+    PartidaController controlador,
+    List<EventoCombate> eventosFase, {
+    required bool semAnimacao,
+  }) async {
+    if (_resolvendoTransicao) {
+      return;
+    }
+    setState(() {
+      _resolvendoTransicao = true;
+    });
+    controlador.definirResolvendo(true);
+    try {
+      if (semAnimacao) {
+        final falas = [
+          for (final evento in eventosFase)
+            if (evento.descricao != null && evento.descricao!.trim().isNotEmpty)
+              evento.descricao!.trim(),
+        ];
+        if (falas.isNotEmpty && mounted) {
+          setState(() {
+            _narracaoEspecial = falas.join('\n');
+          });
+        }
+        return;
+      }
+
+      for (final evento in eventosFase) {
+        await Future<void>.delayed(Tempos.pausaCritico);
+        if (!mounted) {
+          return;
+        }
+        await _tremidaController.forward(from: 0);
+        if (!mounted) {
+          return;
+        }
+        final fala = evento.descricao?.trim();
+        if (fala != null && fala.isNotEmpty) {
+          setState(() {
+            _narracaoEspecial = fala;
+          });
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _resolvendoTransicao = false;
+        });
+        controlador.definirResolvendo(false);
+      } else {
+        _resolvendoTransicao = false;
+      }
+    }
   }
 
   String _textoNarracao(
     EstadoCombate combate,
     List<EventoCombate> ultimosEventos,
   ) {
+    final especial = _narracaoEspecial?.trim();
+    if (especial != null && especial.isNotEmpty) {
+      return especial;
+    }
     final descricoes = [
       for (final evento in ultimosEventos)
         if (evento.descricao != null && evento.descricao!.trim().isNotEmpty)
           evento.descricao!.trim(),
     ];
     if (descricoes.isEmpty) {
-      return combate.monstro.conteudo.falaEntrada;
+      final entrada = combate.monstro.conteudo.falaEntrada.trim();
+      if (entrada.isNotEmpty) {
+        return entrada;
+      }
+      if (combate.monstro.falasChefe.isNotEmpty) {
+        return combate.monstro.falasChefe.first;
+      }
+      return '';
     }
     return descricoes.join('\n');
   }
@@ -465,7 +607,10 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     final heroi = combate.heroi;
     final emAndamento = combate.resultado == ResultadoCombate.emAndamento;
     final acoesHabilitadas =
-        emAndamento && !controlador.julgando && !controlador.resolvendo;
+        emAndamento &&
+        !controlador.julgando &&
+        !controlador.resolvendo &&
+        !_resolvendoTransicao;
     final narracao = _textoNarracao(combate, controlador.ultimosEventos);
     final selosHeroi = _selosStatusHeroi(combate);
 
@@ -515,6 +660,10 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                               ],
                             ),
                             const SizedBox(height: Espaco.s2),
+                            if (monstro.ehChefe) ...[
+                              FitaChefe(fase: monstro.fase),
+                              const SizedBox(height: Espaco.s2),
+                            ],
                             TextoContornado(
                               monstro.conteudo.nome,
                               contorno: Matizes.red.edge,
@@ -544,34 +693,62 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Stack(
-                              alignment: Alignment.topCenter,
-                              clipBehavior: Clip.none,
-                              children: [
-                                Center(
-                                  child: MonstroMontado(
-                                    aparencia: monstro.conteudo.aparencia,
-                                    controlador: _controladorMonstro,
-                                    tamanho: _tamanhoMonstro,
-                                    semantica: monstro.conteudo.nome,
-                                  ),
-                                ),
-                                if (_feedbackTexto != null &&
-                                    _feedbackMatiz != null)
-                                  Positioned(
-                                    top: 0,
-                                    child: _construirFeedbackFlutuante(
-                                      reduzirMovimento,
+                            AnimatedBuilder(
+                              animation: _tremidaController,
+                              builder: (context, child) {
+                                final dx =
+                                    (!reduzirMovimento &&
+                                        _tremidaController.isAnimating)
+                                    ? math.sin(
+                                            _tremidaController.value *
+                                                math.pi *
+                                                6,
+                                          ) *
+                                          8 *
+                                          (1 - _tremidaController.value)
+                                    : 0.0;
+                                return Transform.translate(
+                                  offset: Offset(dx, 0),
+                                  child: child,
+                                );
+                              },
+                              child: Stack(
+                                alignment: Alignment.topCenter,
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Center(
+                                    child: MonstroMontado(
+                                      aparencia: monstro.conteudo.aparencia,
+                                      controlador: _controladorMonstro,
+                                      tamanho: _tamanhoMonstro,
+                                      semantica: monstro.conteudo.nome,
                                     ),
                                   ),
-                              ],
+                                  if (_feedbackTexto != null &&
+                                      _feedbackMatiz != null)
+                                    Positioned(
+                                      top: 0,
+                                      child: _construirFeedbackFlutuante(
+                                        reduzirMovimento,
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                             const SizedBox(height: Espaco.s3),
                             BarraStatus(
                               valor: monstro.pv,
                               maximo: monstro.pvMax,
                               matiz: Matizes.red,
-                              rotulo: 'Vida do monstro',
+                              rotulo: monstro.ehChefe
+                                  ? 'Vida do chefe'
+                                  : 'Vida do monstro',
+                              marcas: monstro.ehChefe
+                                  ? const [
+                                      Regras.limiarFase3,
+                                      Regras.limiarFase2,
+                                    ]
+                                  : const [],
                             ),
                           ],
                         ),
@@ -612,9 +789,18 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                               totalFeiticos: controlador.totalFeiticosCombate,
                               habilitado: acoesHabilitadas,
                               reduzirMovimento: reduzirMovimento,
-                              onAtacar: () => _atacar(controlador),
-                              onDefender: controlador.defender,
-                              onUsarPocao: controlador.usarPocao,
+                              onAtacar: () => _atacar(
+                                controlador,
+                                semAnimacao: reduzirMovimento,
+                              ),
+                              onDefender: () => _defender(
+                                controlador,
+                                semAnimacao: reduzirMovimento,
+                              ),
+                              onUsarPocao: () => _usarPocao(
+                                controlador,
+                                semAnimacao: reduzirMovimento,
+                              ),
                               onAbrirFeitico: () => _abrirFeiticoLivre(
                                 controlador,
                                 combate,

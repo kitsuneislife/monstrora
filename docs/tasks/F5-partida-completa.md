@@ -116,7 +116,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.08 · Chefe
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 77%
 - Tamanho: G
 - Executor: agente
