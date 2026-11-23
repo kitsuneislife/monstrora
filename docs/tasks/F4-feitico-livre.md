@@ -34,7 +34,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T4.03 · Folha do feitiço e chips
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 59%
 - Tamanho: M
 - Executor: agente
