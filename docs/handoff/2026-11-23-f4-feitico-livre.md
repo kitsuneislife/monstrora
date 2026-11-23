@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-argon-medium`) | Date: 2026-11-23
 - Branch: agy/f4-feitico-livre (base: main @ 20175fa, já com F3)
 - Worktree: `.worktrees/agy-f4-feitico-livre`
-- Status: done
+- Status: merged
 
 ## Goal
 No combate, o jogador escreve qualquer ação, o modelo (ou a `FonteLocal`) julga, o código calcula o número com teto e a tela mostra o resultado. Nenhuma entrada, nem maliciosa, gera valor fora da regra ou exceção. `bash tool/check.sh` verde.
@@ -71,3 +71,7 @@ F4 (T4.01–T4.07) concluída no worktree isolado `.worktrees/agy-f4-feitico-liv
 ### Não verificado / fora de execução aqui
 - Verificação manual em emulador com modelo remoto e fallback local (descrita em T4.05) não executada neste ambiente sem emulador ativo; fluxo completo coberto por testes de widget e controller com `FonteFalsa` e `FonteLocal`.
 - Execução contra rede de `tool/bateria_feiticos.dart` não realizada conforme restrição do handoff (reservada para T7.02).
+
+## Review (Claude, 2026-11-23)
+- 294 testes verdes no worktree. Escopo conferido: só arquivos das tasks. `lancarFeitico` higieniza, espera `Tempos.dadoMinimo`, cai na `FonteLocal` em erro e descarta o resultado se o combate mudou durante o julgamento.
+- Merge com `--no-ff` em `main` junto com a outra branch do par; único conflito foram os imports de `partida_controller.dart`, resolvidos mantendo os dois lados. `bash tool/check.sh` em `main`: 318 testes verdes.

@@ -1,20 +1,20 @@
 # Status
 
-> **Summary.** Masmorra Viva, entrega em 25/11/2026. F0 (menos a chamada real da T0.04, que espera a T0.03), F1, F2 e F3 mescladas em `main`. Próximo: F4 e F5a em paralelo no swarm, depois F5b e F6. IA por adaptador OpenAI-compatible, Firebase no T7.01 (D-15).
+> **Summary.** Masmorra Viva, entrega em 25/11/2026. F0 (menos a chamada real da T0.04, que espera a T0.03), F1, F2, F3, F4 e F5a mescladas em `main`. Próximo: F5b e F6a em paralelo no swarm, depois F6b. IA por adaptador OpenAI-compatible, Firebase no T7.01 (D-15).
 
 Atualizado: 23/11/2026.
 
 ## Estado
 
-- Progresso: ~55% em peso (F0 sem T0.03, F1, F2 e F3 inteiras; T0.04 e T3.10 ao vivo esperam a T0.03).
-- Código em `main`: projeto Flutter, deps fixadas, enums do Monster Builder, `ClienteLlm` + `ClienteOpenAiCompat`, tema gerado, kit de UI com goldens, motor do jogo em `lib/game`, controllers Riverpod, combate com `MonstroMontado`, camada de conteúdo (`FonteRemota` com timeout e fallback para `FonteLocal` sobre `assets/fallback.json`, validador, prompts, pré-geração); 246 testes verdes.
-- Briefs abertos, prontos para despachar agora e em paralelo: [f4-feitico-livre](handoff/2026-11-23-f4-feitico-livre.md) (argon) e [f5a-telas](handoff/2026-11-23-f5a-telas.md) (hydrogen). Na fila: [f5b-combate-chefe-save](handoff/2026-11-23-f5b-combate-chefe-save.md) depois de F4+F5a, [f6-suco](handoff/2026-11-23-f6-suco.md) depois da F5b. F4 e F5a mexem em blocos separados de `partida_controller.dart`: conflito possível no merge, resolvido no gate.
+- Progresso: ~65% pela regra do README (F4 inteira); contando a F5a (13 pontos fora de ordem), ~74% em peso. T0.04 e T3.10 ao vivo esperam a T0.03.
+- Código em `main`: projeto Flutter, deps fixadas, enums do Monster Builder, `ClienteLlm` + `ClienteOpenAiCompat`, tema gerado, kit de UI com goldens, motor do jogo em `lib/game`, controllers Riverpod, combate com `MonstroMontado`, camada de conteúdo (`FonteRemota` com timeout e fallback para `FonteLocal` sobre `assets/fallback.json`, validador, prompts, pré-geração), Feitiço Livre completo, telas Início, Taverna, Mapa, Evento, Mochila, Baú e Fogueira; 318 testes verdes.
+- Briefs abertos, prontos para despachar agora e em paralelo: [f5b-combate-chefe-save](handoff/2026-11-23-f5b-combate-chefe-save.md) (argon) e [f6a-revelacao-codex](handoff/2026-11-23-f6a-revelacao-codex.md) (hydrogen). Na fila: [f6b-suco](handoff/2026-11-23-f6b-suco.md) depois das duas. Ambas mexem em casos diferentes de `lib/app/rotas.dart`: conflito possível no merge, resolvido no gate.
 - Sem emulador Android/iOS instalado no host: aceites manuais no emulador precisam de um AVD ou do celular.
 
 ## Próximo passo
 
 1. Humano: T0.03 (provedor OpenAI-compatible, `config/ia.local.json`) e rodar o spike para fechar a T0.04.
-2. Swarm: F4 e F5a em paralelo; depois F5b; depois F6. Claude faz o gate e mescla cada uma.
+2. Swarm: F5b e F6a em paralelo; depois F6b. Claude faz o gate e mescla cada uma.
 3. F7 é quase toda humana (Firebase, aparelho, playtest, demo); só T7.01 e T7.02 têm parte de agente.
 
 ## Riscos abertos
