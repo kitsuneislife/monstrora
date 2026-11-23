@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:masmorra_viva/estado/partida_controller.dart';
+import 'package:masmorra_viva/estado/providers_ia.dart';
+import 'package:masmorra_viva/game/mapa.dart';
 import 'package:masmorra_viva/ui/telas/combate/tela_combate.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,8 +16,15 @@ import 'ia/cliente_openai_compat.dart';
 import 'ia/config_ia.dart';
 import 'ia/spike_ia.dart';
 
-void main() {
-  runApp(const ProviderScope(child: MasmorraVivaApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final fallbackJson = await rootBundle.loadString('assets/fallback.json');
+  runApp(
+    ProviderScope(
+      overrides: [fallbackJsonInicialProvider.overrideWithValue(fallbackJson)],
+      child: const MasmorraVivaApp(),
+    ),
+  );
 }
 
 class MasmorraVivaApp extends StatelessWidget {
@@ -95,10 +105,13 @@ class _TelaInicialState extends State<_TelaInicial> {
   }
 
   void _abrirCombateDebug(BuildContext context) {
-    ProviderScope.containerOf(
-      context,
-      listen: false,
-    ).read(partidaProvider.notifier).iniciarCombateFixo();
+    final container = ProviderScope.containerOf(context, listen: false);
+    final controlador = container.read(partidaProvider.notifier);
+    final partida = controlador.novaPartida(
+      DateTime.now().millisecondsSinceEpoch,
+    );
+    final primeiraSala = salasAlcancaveis(partida.mapa, null).first;
+    unawaited(controlador.entrarSalaComConteudo(primeiraSala));
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const TelaCombate()));
   }

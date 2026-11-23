@@ -3,7 +3,7 @@
 > **Summary.** Interface `FonteConteudo` com duas implementações: `FonteRemota` sobre o `ClienteLlm` (schemas, prompts, timeout de 8 s) e `FonteLocal` (banco `assets/fallback.json`), unidas por um validador que ajusta tudo antes da UI. Pré-geração de andares e chefe, e o monstro montado por partes. Faixa 37–55%. Dia D3 (sáb 21/11). Pronto quando uma partida roda com conteúdo gerado e também em modo avião.
 
 ### T3.01 · Interface FonteConteudo e modelos de contexto
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 38%
 - Tamanho: M
 - Executor: agente
@@ -20,7 +20,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.02 · Schemas das 4 chamadas
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 40%
 - Tamanho: M
 - Executor: agente
@@ -35,7 +35,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.03 · Validador
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 42%
 - Tamanho: G
 - Executor: agente
@@ -52,7 +52,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.04 · Banco local fallback.json
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 44%
 - Tamanho: G
 - Executor: agente
@@ -68,7 +68,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.05 · FonteLocal
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 46%
 - Tamanho: M
 - Executor: agente
@@ -87,7 +87,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.06 · Prompts
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 47%
 - Tamanho: M
 - Executor: agente
@@ -104,7 +104,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.07 · FonteRemota com timeout e fallback
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 50%
 - Tamanho: G
 - Executor: agente
@@ -122,7 +122,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.08 · Pré-geração
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 51%
 - Tamanho: M
 - Executor: agente
@@ -140,7 +140,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T3.09 · MonstroMontado
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 53%
 - Tamanho: G
 - Executor: agente
@@ -157,7 +157,7 @@
 - Verificar: `bash tool/check.sh` e conferência na vitrine.
 
 ### T3.10 · Integração: partida com conteúdo gerado e offline
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 55%
 - Tamanho: M
 - Executor: agente+humano (humano testa modo avião no aparelho)
