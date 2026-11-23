@@ -86,7 +86,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.06 · Tela Baú
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 74%
 - Tamanho: M
 - Executor: agente

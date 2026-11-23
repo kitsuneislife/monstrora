@@ -46,6 +46,18 @@ class _TelaEventoState extends ConsumerState<TelaEvento> {
       irParaFim(context);
       return;
     }
+    final itemSorteado = _resultado?.itemSorteado;
+    if (itemSorteado != null) {
+      irParaBau(
+        context,
+        argumentos: ArgumentosBau(
+          itemSorteado: itemSorteado,
+          resolverSalaAoSair: true,
+        ),
+        substituir: true,
+      );
+      return;
+    }
     ref.read(partidaProvider.notifier).resolverSala();
     Navigator.of(context).pop();
   }

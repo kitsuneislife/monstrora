@@ -8,6 +8,7 @@ import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/estado/providers_ia.dart';
 import 'package:masmorra_viva/game/mapa.dart';
+import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/sala.dart';
 import 'package:masmorra_viva/ia/cliente_llm.dart';
 import 'package:masmorra_viva/ia/cliente_openai_compat.dart';
@@ -17,6 +18,7 @@ import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
 import 'package:masmorra_viva/ui/kit/painel.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
+import 'package:masmorra_viva/ui/telas/bau/tela_bau.dart';
 import 'package:masmorra_viva/ui/telas/combate/tela_combate.dart';
 import 'package:masmorra_viva/ui/telas/debug/vitrine_kit.dart';
 import 'package:masmorra_viva/ui/telas/evento/tela_evento.dart';
@@ -115,6 +117,25 @@ Future<bool> voltar(BuildContext context) {
   return Navigator.of(context).maybePop();
 }
 
+/// Argumentos opcionais para abrir a tela do Baú com loot já sorteado ou pronto.
+class ArgumentosBau {
+  /// Cria argumentos para [TelaBau].
+  const ArgumentosBau({
+    this.itemSorteado,
+    this.itemPronto,
+    this.resolverSalaAoSair = true,
+  });
+
+  /// Item sorteado em combate ou evento aguardando batismo narrativo.
+  final ItemSorteado? itemSorteado;
+
+  /// Item já completo pronto para exibição.
+  final Item? itemPronto;
+
+  /// Marca a sala atual como resolvida ao sair do baú quando verdadeiro.
+  final bool resolverSalaAoSair;
+}
+
 /// Constrói a rota correspondente a [settings] usando `Navigator` simples.
 Route<dynamic> gerarRota(RouteSettings settings) {
   final Widget tela = switch (settings.name) {
@@ -123,7 +144,7 @@ Route<dynamic> gerarRota(RouteSettings settings) {
     Rotas.mapa => const TelaMapa(),
     Rotas.combate => const TelaCombate(),
     Rotas.evento => const TelaEvento(),
-    Rotas.bau => const _TelaPlaceholder(titulo: 'Baú', mensagem: 'Em breve'),
+    Rotas.bau => _construirTelaBau(settings.arguments),
     Rotas.fogueira => const TelaFogueira(),
     Rotas.codex => const _TelaPlaceholder(
       titulo: 'Codex',
@@ -140,6 +161,15 @@ Route<dynamic> gerarRota(RouteSettings settings) {
   };
 
   return MaterialPageRoute<void>(settings: settings, builder: (_) => tela);
+}
+
+Widget _construirTelaBau(Object? argumentos) {
+  final args = argumentos is ArgumentosBau ? argumentos : const ArgumentosBau();
+  return TelaBau(
+    itemSorteado: args.itemSorteado,
+    itemPronto: args.itemPronto,
+    resolverSalaAoSair: args.resolverSalaAoSair,
+  );
 }
 
 /// Pede confirmação ao tentar sair de uma tela dentro da partida pelo botão voltar.

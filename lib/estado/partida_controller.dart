@@ -6,6 +6,7 @@ import 'package:masmorra_viva/estado/providers_ia.dart';
 import 'package:masmorra_viva/game/combate.dart' as combate;
 import 'package:masmorra_viva/game/evento.dart' as evento_regras;
 import 'package:masmorra_viva/game/inventario.dart' as inventario;
+import 'package:masmorra_viva/game/loot.dart' as loot;
 import 'package:masmorra_viva/game/mapa.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
@@ -15,6 +16,7 @@ import 'package:masmorra_viva/game/modelos/sala.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/game/taverna.dart';
+import 'package:masmorra_viva/ia/config_ia.dart';
 import 'package:masmorra_viva/ia/fonte_conteudo.dart';
 import 'package:masmorra_viva/ia/prefetch.dart';
 
@@ -412,6 +414,67 @@ class PartidaController extends Notifier<Partida?> {
       );
     }
     return curado;
+  }
+
+  int _contadorItensGerados = 0;
+
+  /// Sorteia (se necessário) e batiza um item de baú ou loot com timeout e fallback local.
+  Future<Item> abrirBau({ItemSorteado? itemSorteado}) async {
+    final partidaInicial = state;
+    if (partidaInicial == null || partidaInicial.terminada) {
+      throw StateError('Não há partida ativa para abrir um baú.');
+    }
+
+    var partidaAtual = partidaInicial;
+    final ItemSorteado sorteado;
+    if (itemSorteado != null) {
+      sorteado = itemSorteado;
+    } else {
+      final rng = Rng(partidaAtual.semente, avancos: partidaAtual.contadorRng);
+      sorteado = loot.sortearItem(
+        rng,
+        deBau: true,
+        sorte: partidaAtual.heroi.temEfeito(EfeitoItem.sorte),
+      );
+      partidaAtual = partidaAtual.copyWith(contadorRng: rng.avancos);
+      _atualizarEstado(partidaAtual);
+    }
+
+    NomeItem batismo;
+    try {
+      batismo = await ref
+          .read(fonteConteudoProvider)
+          .batizarItem(sorteado)
+          .timeout(timeoutIa);
+    } catch (_) {
+      batismo = await ref.read(fonteLocalProvider).batizarItem(sorteado);
+    }
+
+    final permiteEfeito =
+        sorteado.raridade == Raridade.epico ||
+        sorteado.raridade == Raridade.lendario;
+    final efeitoEspecial = permiteEfeito
+        ? (batismo.efeitoEspecial != EfeitoItem.nenhum
+              ? batismo.efeitoEspecial
+              : sorteado.efeitoEspecial)
+        : EfeitoItem.nenhum;
+
+    final item = Item(
+      id: 'item-${partidaAtual.semente}-${++_contadorItensGerados}-${sorteado.slot.name}',
+      slot: sorteado.slot,
+      raridade: sorteado.raridade,
+      bonus: sorteado.bonus,
+      efeitoEspecial: efeitoEspecial,
+      nome: batismo.nome,
+      descricao: batismo.descricao,
+      icone: batismo.icone,
+    );
+
+    if (!_descartado && item.raridade == Raridade.lendario) {
+      ref.read(metaProvider.notifier).registrarItemLendario(item);
+    }
+
+    return item;
   }
 
   List<combate.EventoCombate> _executarAcaoCombate(
