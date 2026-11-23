@@ -1,24 +1,26 @@
 # Status
 
-> **Summary.** Masmorra Viva, entrega em 25/11/2026. F0 (menos a chamada real da T0.04, que espera a T0.03), F1 e F2 mescladas em `main`. Próximo: F3 no swarm. IA por adaptador OpenAI-compatible, Firebase no T7.01 (D-15).
+> **Summary.** Masmorra Viva, entrega em 25/11/2026. F0 (menos a chamada real da T0.04, que espera a T0.03), F1, F2 e F3 mescladas em `main`. Próximo: F4 e F5a em paralelo no swarm, depois F5b e F6. IA por adaptador OpenAI-compatible, Firebase no T7.01 (D-15).
 
-Atualizado: 19/11/2026.
+Atualizado: 23/11/2026.
 
 ## Estado
 
-- Progresso: ~37% em peso (F0 sem T0.03, F1 e F2 inteiras; T0.04 com código pronto, falta a chamada real).
-- Código em `main`: projeto Flutter, deps fixadas, enums do Monster Builder, `ClienteLlm` + `ClienteOpenAiCompat`, tema gerado, kit de UI com goldens, motor do jogo em `lib/game`, controllers Riverpod, combate v0; 171 testes verdes.
-- Brief aberto: [f3-ia-conteudo](handoff/2026-11-19-f3-ia-conteudo.md) (o agente cria `.worktrees/agy-f3-ia-conteudo` no passo 0). Sem worktrees nem branches de agente no momento.
+- Progresso: ~55% em peso (F0 sem T0.03, F1, F2 e F3 inteiras; T0.04 e T3.10 ao vivo esperam a T0.03).
+- Código em `main`: projeto Flutter, deps fixadas, enums do Monster Builder, `ClienteLlm` + `ClienteOpenAiCompat`, tema gerado, kit de UI com goldens, motor do jogo em `lib/game`, controllers Riverpod, combate com `MonstroMontado`, camada de conteúdo (`FonteRemota` com timeout e fallback para `FonteLocal` sobre `assets/fallback.json`, validador, prompts, pré-geração); 246 testes verdes.
+- Briefs abertos, prontos para despachar agora e em paralelo: [f4-feitico-livre](handoff/2026-11-23-f4-feitico-livre.md) (argon) e [f5a-telas](handoff/2026-11-23-f5a-telas.md) (hydrogen). Na fila: [f5b-combate-chefe-save](handoff/2026-11-23-f5b-combate-chefe-save.md) depois de F4+F5a, [f6-suco](handoff/2026-11-23-f6-suco.md) depois da F5b. F4 e F5a mexem em blocos separados de `partida_controller.dart`: conflito possível no merge, resolvido no gate.
 - Sem emulador Android/iOS instalado no host: aceites manuais no emulador precisam de um AVD ou do celular.
 
 ## Próximo passo
 
 1. Humano: T0.03 (provedor OpenAI-compatible, `config/ia.local.json`) e rodar o spike para fechar a T0.04.
-2. Swarm: F3; Claude faz o gate e mescla.
+2. Swarm: F4 e F5a em paralelo; depois F5b; depois F6. Claude faz o gate e mescla cada uma.
+3. F7 é quase toda humana (Firebase, aparelho, playtest, demo); só T7.01 e T7.02 têm parte de agente.
 
 ## Riscos abertos
 
 - Provedor e modelo do adaptador ainda não escolhidos (T0.03/T0.04); chave de dev fica no binário até o T7.01.
+- Atraso: calendário previa F5 hoje (23/11) e F4 ontem; F7 e apresentação em 24–25/11 deixam pouca folga. Corte do README vale (T5.09 recorde, depois T6.01–T6.05).
 - Números de balanceamento são provisórios até o playtest (T7.05).
 - Alinhamento das partes do monstro (plano B: `montagemLivre = false`).
 - Wi-Fi da apresentação (fallback local + vídeo de backup).

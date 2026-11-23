@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, orquestrador/swarm) | Date: 2026-11-19
 - Branch: agy/f3-ia-conteudo (base: main @ 9e9638d, já com a F2)
 - Worktree: `.worktrees/agy-f3-ia-conteudo`
-- Status: done
+- Status: merged
 
 ## Goal
 Uma partida roda com conteúdo gerado pelo modelo remoto e também sem rede, sem a UI perceber a diferença: toda resposta passa pelo validador, todo erro ou atraso acima de 8 s cai na `FonteLocal`. `bash tool/check.sh` verde.
@@ -75,3 +75,10 @@ Os arquivos de "Arquivos" de cada task da F3, mais: `pubspec.yaml` (só declarar
 ### Desvios e notas para revisão
 - **Execução remota ao vivo (T3.10)**: **aguardando T0.03** — `config/ia.local.json` não existe no repositório, portanto a verificação com `--dart-define-from-file=config/ia.local.json` ficou pendente e documentada em `docs/log/2026-11-21-integracao-ia.md`. Toda a malha de `FonteRemota`, timeout de 8 s (`fakeAsync` de 9 s), fallback e `LogIa` foi validada de forma determinística com `ClienteFalso` em `test/ia/fonte_remota_test.dart`.
 - **Conferência visual da T3.09**: incluído `docs/log/2026-11-21-vitrine-monstros.png` (commit `63e3a07`), exigido pelo critério de aceite da T3.09, validado visualmente com os 20 monstros de `assets/fallback.json` montados sem partes soltas.
+
+## Review (Claude, 2026-11-23)
+- `bash tool/check.sh` rodado no worktree e de novo em `main` depois do merge: 246 testes verdes, analyze limpo.
+- Escopo conferido com `git diff --name-only`: só arquivos das tasks, `pubspec.yaml` (2 assets) e `lib/main.dart`.
+- Guardas: nenhum `package:http` fora do adaptador; `lib/game` sem Flutter. `FonteRemota` com timeout, validação e fallback em todos os ramos; texto do jogador só dentro de `<acao_do_jogador>`, com `<` e `>` removidos.
+- Pendente: partida ao vivo com provedor real (aguarda T0.03).
+- Mesclado em `main` com `--no-ff` (20175fa).
