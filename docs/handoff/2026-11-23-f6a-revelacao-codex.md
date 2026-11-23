@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-23
 - Branch: agy/f6a-revelacao-codex (base: main @ 903daba, com F4 e F5a)
 - Worktree: `.worktrees/agy-f6a-revelacao-codex`
-- Status: open
+- Status: done
 
 ## Goal
 Abrir um baú revela o item com a cerimônia da raridade (comum simples, lendário com raios, brilhos e fita por 1.500 ms) e todo lendário ganho aparece no Codex, sem duplicar. `bash tool/check.sh` verde.
@@ -42,3 +42,31 @@ T6.02 → T6.03. Um commit por task, com o ID no assunto.
 - Cores de raridade só pelos tokens de `tema.dart`.
 
 ## Result (Gemini fills this in)
+
+### Mudanças arquivo a arquivo
+- `lib/ui/jogo/raios.dart`: criou `Raios` e `BrilhosRevelacao` com `CustomPainter` dentro de `RepaintBoundary` e respeito a `MediaQuery.maybeDisableAnimationsOf`.
+- `lib/ui/jogo/revelacao_item.dart`: criou `RevelacaoItem`, `corDaRaridade` e `duracaoRevelacao` para as 5 raridades (pop, brilhos, anel de luz, raios e fita "Lendário" em `Tempos.lendario`), respeitando `disableAnimations` e `configProvider.reduzirMovimento`.
+- `lib/ui/telas/bau/tela_bau.dart`: envolveu o `ItemCard` aberto em `RevelacaoItem` e libera os botões **Equipar** e **Guardar** após `aoConcluir`.
+- `lib/app/rotas.dart`: adicionou entrada e tela `_TelaDebugRevelacao` no modo debug (T6.02) e trocou o placeholder de `Rotas.codex` por `TelaCodex` (T6.03), sem tocar em `Rotas.fim`.
+- `lib/game/regras.dart`: adicionou `Regras.vagasCodex = 12` (provisório).
+- `lib/game/taverna.dart`: alterou `registrarLendario` para deduplicar por nome normalizado (`trim().toLowerCase()`).
+- `lib/ui/telas/codex/tela_codex.dart`: criou `TelaCodex` com grade de `max(Regras.vagasCodex, codex.length)` vagas, cartões vazios (`?` e "Ainda não encontrado") e diálogo com `ItemCard` completo ao tocar em descobertos.
+- `test/ui/revelacao_item_test.dart`: testes de widget para as 5 raridades, fita/duração do lendário, `CustomPainter` dentro de `RepaintBoundary` e parada sob `disableAnimations`/`reduzirMovimento`.
+- `test/ui/telas/bau_test.dart`: adicionou teste de abertura de item lendário passando pela revelação de `Tempos.lendario` antes de mostrar **Equipar** e **Guardar**.
+- `test/game/taverna_test.dart`: atualizou teste de `registrarLendario` cobrindo deduplicação por nome (com `id` diferente e variação de caixa/espaços) e ida e volta em JSON (`Meta.fromJson(meta.toJson())`).
+- `test/ui/telas/codex_test.dart`: testes de widget para vagas vazias, abertura do `ItemCard` ao tocar em item descoberto e abertura do Codex pela Taverna.
+- `test/ui/telas/taverna_test.dart`: atualizou o teste do botão Codex para esperar `TelaCodex` em vez do placeholder "Em breve".
+- `docs/tasks/F6-suco.md`: marcou `Estado: feita` em T6.02 e T6.03.
+
+### Comandos executados
+- `dart format lib test tool` (T6.03): `126 files (0 changed)` após formatação.
+- `bash tool/check.sh`: verde (`dart format --output=none --set-exit-if-changed lib test tool` sem diff; `flutter analyze` com `No issues found!`; `flutter test` com `327` testes passando e `0` falhas; guardas de `package:flutter` em `lib/game` e `Color(0x` fora de `tema.dart` vazios).
+- `grep -rnE --exclude=tema.dart "Color\(0x" lib/ui lib/app`: saída vazia (exit 1 do grep, sem ocorrências).
+- `grep -rn "Duration(milliseconds" lib/ui`: saída vazia.
+- `grep -rn "package:flutter" lib/game`: saída vazia.
+
+### Desvios e notas para revisão
+- `lib/ui/telas/taverna/tela_taverna.dart` já chamava `irParaCodex(context)` no botão Codex; não precisou de alteração.
+- `lib/ui/jogo/revelacao_item.dart` e `test/ui/revelacao_item_test.dart` importam `tema.dart` com `hide Raios` porque `tema.dart` já exporta a classe de raios de borda `Raios` e `lib/ui/jogo/raios.dart` exporta o widget `Raios`.
+- Risco/nota de modelo: `EntradaCodex` não armazena `slot` nem `bonus` (só `id`, `nome`, `descricao`, `efeito`, `icone`, `dataIso`), então no diálogo do `ItemCard` do Codex o rótulo do slot é inferido pelo `icone` e o selo de bônus exibe a data da descoberta (`dd/MM/yyyy` ou `"Descoberto"`).
+- `_TelaDebugRevelacao` em `lib/app/rotas.dart` foi verificada por `flutter analyze` e `flutter test` do projeto, sem teste de widget dedicado navegando até a rota debug.
