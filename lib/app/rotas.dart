@@ -21,6 +21,7 @@ import 'package:masmorra_viva/ui/telas/combate/tela_combate.dart';
 import 'package:masmorra_viva/ui/telas/debug/vitrine_kit.dart';
 import 'package:masmorra_viva/ui/telas/inicio/tela_inicio.dart';
 import 'package:masmorra_viva/ui/telas/mapa/tela_mapa.dart';
+import 'package:masmorra_viva/ui/telas/taverna/tela_taverna.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Nomes oficiais das rotas do aplicativo.
@@ -116,10 +117,7 @@ Future<bool> voltar(BuildContext context) {
 Route<dynamic> gerarRota(RouteSettings settings) {
   final Widget tela = switch (settings.name) {
     Rotas.inicio || '/' || null => const TelaInicio(),
-    Rotas.taverna => const _TelaPlaceholder(
-      titulo: 'Taverna',
-      mensagem: 'Em breve',
-    ),
+    Rotas.taverna => const TelaTaverna(),
     Rotas.mapa => const TelaMapa(),
     Rotas.combate => const TelaCombate(),
     Rotas.evento => const _TelaPlaceholder(

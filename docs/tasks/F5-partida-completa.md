@@ -149,7 +149,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.10 · Tela Taverna
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 80%
 - Tamanho: M
 - Executor: agente

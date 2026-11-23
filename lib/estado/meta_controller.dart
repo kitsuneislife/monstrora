@@ -5,8 +5,20 @@ import 'package:masmorra_viva/game/taverna.dart' as taverna;
 
 /// Controla a meta-progressão em memória (ouro, melhorias da Taverna, Codex e recordes).
 class MetaController extends Notifier<Meta> {
+  bool _avisoPrimeiraMorteExibido = false;
+
   @override
   Meta build() => const Meta.inicial();
+
+  /// Verdadeiro na primeira volta à Taverna após ao menos uma derrota.
+  bool get deveAvisarOuroMantido =>
+      !_avisoPrimeiraMorteExibido &&
+      (state.recorde.partidasJogadas - state.recorde.vitorias) >= 1;
+
+  /// Marca o aviso de ouro mantido após a primeira morte como já exibido.
+  void marcarAvisoOuroMantidoExibido() {
+    _avisoPrimeiraMorteExibido = true;
+  }
 
   /// Compra o próximo nível de [melhoria] delegando a validação para `taverna.dart`.
   void comprarMelhoria(Melhoria melhoria) {
