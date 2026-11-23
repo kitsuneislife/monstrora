@@ -146,4 +146,7 @@ abstract final class Regras {
   // Dados
   static const int ladosD6 = 6;
   static const int ladosD20 = 20;
+
+  // Codex
+  static const int vagasCodex = 12; // provisório
 }

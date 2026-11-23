@@ -14,11 +14,15 @@ import 'package:masmorra_viva/ia/cliente_llm.dart';
 import 'package:masmorra_viva/ia/cliente_openai_compat.dart';
 import 'package:masmorra_viva/ia/config_ia.dart';
 import 'package:masmorra_viva/ia/spike_ia.dart';
+import 'package:masmorra_viva/ui/jogo/revelacao_item.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
+import 'package:masmorra_viva/ui/kit/icone.dart';
+import 'package:masmorra_viva/ui/kit/item_card.dart';
 import 'package:masmorra_viva/ui/kit/painel.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:masmorra_viva/ui/telas/bau/tela_bau.dart';
+import 'package:masmorra_viva/ui/telas/codex/tela_codex.dart';
 import 'package:masmorra_viva/ui/telas/combate/tela_combate.dart';
 import 'package:masmorra_viva/ui/telas/debug/vitrine_kit.dart';
 import 'package:masmorra_viva/ui/telas/evento/tela_evento.dart';
@@ -147,10 +151,7 @@ Route<dynamic> gerarRota(RouteSettings settings) {
     Rotas.evento => const TelaEvento(),
     Rotas.bau => _construirTelaBau(settings.arguments),
     Rotas.fogueira => const TelaFogueira(),
-    Rotas.codex => const _TelaPlaceholder(
-      titulo: 'Codex',
-      mensagem: 'Em breve',
-    ),
+    Rotas.codex => const TelaCodex(),
     Rotas.fim => const TelaFim(),
     Rotas.debug => kDebugMode ? const _TelaDebug() : const TelaInicio(),
     _ => const TelaInicio(),
@@ -247,66 +248,6 @@ class ProtecaoSaidaPartida extends StatelessWidget {
         unawaited(_confirmarSaida(context));
       },
       child: child,
-    );
-  }
-}
-
-class _TelaPlaceholder extends StatelessWidget {
-  const _TelaPlaceholder({required this.titulo, required this.mensagem});
-
-  final String titulo;
-  final String mensagem;
-
-  @override
-  Widget build(BuildContext context) {
-    final podeVoltar = Navigator.of(context).canPop();
-
-    return Scaffold(
-      body: FundoMasmorra(
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(Espaco.s4),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Painel(
-                  titulo: titulo,
-                  matizTitulo: Matizes.navy,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        mensagem,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: Fontes.texto,
-                          fontSize: 16,
-                          color: CoresJogo.tinta,
-                        ),
-                      ),
-                      if (podeVoltar) ...[
-                        const SizedBox(height: Espaco.s3),
-                        Chunk(
-                          matiz: Matizes.navy,
-                          semantica: 'Voltar',
-                          onTap: () => voltar(context),
-                          child: TextoContornado(
-                            'Voltar',
-                            contorno: Matizes.navy.edge,
-                            tamanho: 16,
-                            alinhamento: TextAlign.center,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -472,6 +413,22 @@ class _TelaDebugState extends ConsumerState<_TelaDebug> {
                       ),
                       const SizedBox(height: Espaco.s3),
                       Chunk(
+                        matiz: Matizes.orange,
+                        semantica: 'Revelação por raridade (debug)',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const _TelaDebugRevelacao(),
+                          ),
+                        ),
+                        child: TextoContornado(
+                          'Revelação por raridade (debug)',
+                          contorno: Matizes.orange.edge,
+                          tamanho: 16,
+                          alinhamento: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: Espaco.s3),
+                      Chunk(
                         matiz: Matizes.purple,
                         habilitado: !_carregando && ConfigIa.atual.temConfig,
                         semantica: 'Testar IA',
@@ -549,6 +506,144 @@ class _TelaDebugState extends ConsumerState<_TelaDebug> {
                         style: const TextStyle(fontSize: 14),
                       ),
                     ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TelaDebugRevelacao extends StatefulWidget {
+  const _TelaDebugRevelacao();
+
+  @override
+  State<_TelaDebugRevelacao> createState() => _TelaDebugRevelacaoState();
+}
+
+class _TelaDebugRevelacaoState extends State<_TelaDebugRevelacao> {
+  Raridade _raridade = Raridade.comum;
+  int _disparo = 0;
+
+  void _disparar(Raridade raridade) {
+    setState(() {
+      _raridade = raridade;
+      _disparo++;
+    });
+  }
+
+  ItemCard _cartaoExemplo(Raridade raridade) {
+    return switch (raridade) {
+      Raridade.comum => const ItemCard(
+        nome: 'Adaga Enferrujada',
+        raridade: Raridade.comum,
+        slot: 'Arma',
+        bonus: '+1 ATQ',
+        descricao: 'Lâmina simples deixada por um aventureiro apressado.',
+        icone: NomeIcone.adaga,
+      ),
+      Raridade.incomum => const ItemCard(
+        nome: 'Escudo de Carvalho',
+        raridade: Raridade.incomum,
+        slot: 'Armadura',
+        bonus: '+3 DEF',
+        descricao: 'Madeira reforçada com aros de ferro.',
+        icone: NomeIcone.escudo,
+      ),
+      Raridade.raro => const ItemCard(
+        nome: 'Anel da Maré',
+        raridade: Raridade.raro,
+        slot: 'Amuleto',
+        bonus: '+8 PV',
+        descricao: 'Brilha com o frio calmo das cavernas submersas.',
+        icone: NomeIcone.anel,
+      ),
+      Raridade.epico => const ItemCard(
+        nome: 'Cajado das Sombras',
+        raridade: Raridade.epico,
+        slot: 'Arma',
+        bonus: '+6 ATQ',
+        efeito: 'Congela ao atacar',
+        descricao: 'Sussurra feitiços antigos antes mesmo do toque.',
+        icone: NomeIcone.cajado,
+      ),
+      Raridade.lendario => const ItemCard(
+        nome: 'Presa Solar',
+        raridade: Raridade.lendario,
+        slot: 'Arma',
+        bonus: '+9 ATQ',
+        efeito: 'Queima ao atacar',
+        descricao: 'Forjada no coração de uma estrela caída na masmorra.',
+        icone: NomeIcone.espada,
+      ),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: FundoMasmorra(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(Espaco.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Chunk(
+                      matiz: Matizes.navy,
+                      semantica: 'Voltar',
+                      onTap: () => voltar(context),
+                      child: TextoContornado(
+                        'Voltar',
+                        contorno: Matizes.navy.edge,
+                        tamanho: 15,
+                      ),
+                    ),
+                    const SizedBox(width: Espaco.s3),
+                    Expanded(
+                      child: TextoContornado(
+                        'Revelação por raridade',
+                        contorno: Matizes.gold.edge,
+                        tamanho: 22,
+                        maxLinhas: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Espaco.s4),
+                Wrap(
+                  spacing: Espaco.s2,
+                  runSpacing: Espaco.s2,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final raridade in Raridade.values)
+                      Chunk(
+                        matiz: corDaRaridade(raridade).matiz,
+                        semantica: 'Disparar ${corDaRaridade(raridade).rotulo}',
+                        onTap: () => _disparar(raridade),
+                        child: TextoContornado(
+                          corDaRaridade(raridade).rotulo,
+                          contorno: corDaRaridade(raridade).edge,
+                          tamanho: 15,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: Espaco.s6),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: RevelacaoItem(
+                      key: ValueKey('${_raridade.name}-$_disparo'),
+                      raridade: _raridade,
+                      filho: _cartaoExemplo(_raridade),
+                    ),
                   ),
                 ),
               ],

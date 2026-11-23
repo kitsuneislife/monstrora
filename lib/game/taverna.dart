@@ -165,12 +165,15 @@ Meta registrarOuro(Meta meta, int quantidade) {
   return meta.copyWith(ouro: meta.ouro + quantidade);
 }
 
+String _chaveNomeCodex(String nome) => nome.trim().toLowerCase();
+
 /// Registra [item] no Codex de [meta] se for lendário e ainda não catalogado.
 Meta registrarLendario(Meta meta, Item item, {String dataIso = ''}) {
   if (item.raridade != Raridade.lendario) {
     return meta;
   }
-  if (meta.codex.any((entrada) => entrada.id == item.id)) {
+  final chaveNome = _chaveNomeCodex(item.nome);
+  if (meta.codex.any((entrada) => _chaveNomeCodex(entrada.nome) == chaveNome)) {
     return meta;
   }
   return meta.copyWith(

@@ -16,7 +16,9 @@ import 'package:masmorra_viva/game/modelos/sala.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/ia/fonte_local.dart';
+import 'package:masmorra_viva/ui/jogo/revelacao_item.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
+import 'package:masmorra_viva/ui/kit/fita.dart';
 import 'package:masmorra_viva/ui/kit/item_card.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
@@ -291,6 +293,109 @@ void main() {
 
         await tester.pump(Tempos.toastVisivel);
         await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'abrir item lendário passa pela revelação de Tempos.lendario antes de mostrar Equipar e Guardar',
+      (tester) async {
+        final container = ProviderContainer(
+          overrides: [
+            fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
+            fonteLocalProvider.overrideWithValue(
+              FonteLocal(fallbackJson, Rng(11)),
+            ),
+            fonteConteudoProvider.overrideWithValue(FonteFalsa()),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final controller = container.read(partidaProvider.notifier);
+        controller.novaPartida(11);
+
+        const itemLendario = Item(
+          id: 'lend_bau_teste',
+          slot: Slot.arma,
+          raridade: Raridade.lendario,
+          bonus: 9,
+          efeitoEspecial: EfeitoItem.queimar,
+          nome: 'Lâmina da Aurora',
+          descricao: 'Brilha com o calor do primeiro sol.',
+          icone: 'espada',
+        );
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: criarTemaMasmorra(),
+              initialRoute: Rotas.mapa,
+              onGenerateRoute: gerarRota,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        unawaited(
+          irParaBau(
+            tester.element(find.byType(TelaMapa)),
+            argumentos: const ArgumentosBau(
+              itemPronto: itemLendario,
+              resolverSalaAoSair: false,
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is Chunk && w.semantica == 'Abrir baú',
+          ),
+        );
+        await tester.pump();
+
+        expect(find.byType(RevelacaoItem), findsOneWidget);
+        expect(find.byType(Fita), findsOneWidget);
+        expect(tester.widget<Fita>(find.byType(Fita)).texto, 'Lendário');
+        expect(
+          find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Equipar'),
+          findsNothing,
+        );
+        expect(
+          find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Guardar'),
+          findsNothing,
+        );
+
+        await tester.pump(const Duration(milliseconds: 1400));
+        expect(
+          find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Equipar'),
+          findsNothing,
+        );
+
+        await tester.pump(const Duration(milliseconds: 150));
+        await tester.pump();
+
+        expect(
+          find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Equipar'),
+          findsOneWidget,
+        );
+        expect(
+          find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Guardar'),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Equipar'),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.byType(TelaMapa), findsOneWidget);
+        expect(
+          container.read(partidaProvider)!.heroi.equipamento.arma?.nome,
+          'Lâmina da Aurora',
+        );
       },
     );
   });

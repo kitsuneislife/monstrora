@@ -15,6 +15,7 @@ import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/ia/fonte_local.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
+import 'package:masmorra_viva/ui/telas/codex/tela_codex.dart';
 import 'package:masmorra_viva/ui/telas/mapa/tela_mapa.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,34 +87,33 @@ void main() {
       },
     );
 
-    testWidgets(
-      'melhoria no nível máximo exibe Tem e Codex abre placeholder Em breve',
-      (tester) async {
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+    testWidgets('melhoria no nível máximo exibe Tem e Codex abre TelaCodex', (
+      tester,
+    ) async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-        container
-            .read(metaProvider.notifier)
-            .definirMeta(
-              const Meta(ouro: 10, niveisMelhorias: {Melhoria.mochilaVelha: 1}),
-            );
+      container
+          .read(metaProvider.notifier)
+          .definirMeta(
+            const Meta(ouro: 10, niveisMelhorias: {Melhoria.mochilaVelha: 1}),
+          );
 
-        await tester.pumpWidget(criarApp(container));
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(criarApp(container));
+      await tester.pumpAndSettle();
 
-        expect(
-          find.byWidgetPredicate((w) => w is Selo && w.texto == 'Tem'),
-          findsOneWidget,
-        );
+      expect(
+        find.byWidgetPredicate((w) => w is Selo && w.texto == 'Tem'),
+        findsOneWidget,
+      );
 
-        await tester.tap(
-          find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Codex'),
-        );
-        await tester.pumpAndSettle();
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Codex'),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.text('Em breve'), findsOneWidget);
-      },
-    );
+      expect(find.byType(TelaCodex), findsOneWidget);
+    });
 
     testWidgets(
       'Descer à masmorra inicia partida com bônus comprados e abre TelaMapa',
