@@ -17,6 +17,7 @@ import 'package:masmorra_viva/game/modelos/partes_monstro.dart';
 import 'package:masmorra_viva/game/modelos/partida.dart';
 import 'package:masmorra_viva/game/modelos/sala.dart';
 import 'package:masmorra_viva/game/regras.dart';
+import 'package:masmorra_viva/game/resumo.dart' as resumo_fim;
 import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/game/taverna.dart';
 import 'package:masmorra_viva/ia/config_ia.dart';
@@ -56,6 +57,8 @@ class PartidaController extends Notifier<Partida?> {
   int _ultimoOuroCombate = 0;
   ItemSorteado? _ultimoLootCombate;
   ResultadoFeitico? _ultimoResultadoFeitico;
+  final List<resumo_fim.FeiticoRegistrado> _feiticosLancados = [];
+  resumo_fim.ResumoFim? _ultimoResumoFim;
 
   @override
   Partida? build() {
@@ -97,6 +100,13 @@ class PartidaController extends Notifier<Partida?> {
   /// Resultado do último Feitiço Livre conjurado, quando disponível.
   ResultadoFeitico? get ultimoResultadoFeitico => _ultimoResultadoFeitico;
 
+  /// Feitiços livres lançados nesta partida com suas notas de criatividade.
+  List<resumo_fim.FeiticoRegistrado> get feiticosLancados =>
+      List<resumo_fim.FeiticoRegistrado>.unmodifiable(_feiticosLancados);
+
+  /// Resumo consolidado do encerramento da última partida, quando finalizada.
+  resumo_fim.ResumoFim? get ultimoResumoFim => _ultimoResumoFim;
+
   /// Define o estado de resolução de transição/animação no combate ativo.
   void definirResolvendo(bool valor) {
     if (_resolvendo == valor) {
@@ -125,6 +135,8 @@ class PartidaController extends Notifier<Partida?> {
     _resolvendo = false;
     _ultimoOuroCombate = 0;
     _ultimoLootCombate = null;
+    _feiticosLancados.clear();
+    _ultimoResumoFim = null;
     _prefetch = Prefetch(
       fonte: ref.read(fonteConteudoProvider),
       local: ref.read(fonteLocalProvider),
@@ -268,6 +280,8 @@ class PartidaController extends Notifier<Partida?> {
     _resolvendo = false;
     _ultimoOuroCombate = 0;
     _ultimoLootCombate = null;
+    _feiticosLancados.clear();
+    _ultimoResumoFim = null;
 
     final partida = Partida(
       semente: semente,
@@ -363,6 +377,12 @@ class PartidaController extends Notifier<Partida?> {
     _ultimosEventos = List<combate.EventoCombate>.unmodifiable(
       resultado.eventos,
     );
+    _feiticosLancados.add(
+      resumo_fim.FeiticoRegistrado(
+        texto: textoLimpo,
+        criatividade: veredito.criatividade,
+      ),
+    );
 
     if (resultado.ouroBonus > 0) {
       ref.read(metaProvider.notifier).adicionarOuro(resultado.ouroBonus);
@@ -448,14 +468,17 @@ class PartidaController extends Notifier<Partida?> {
         (combateAtualLocal != null &&
             combateAtualLocal.monstro.ehChefe &&
             combateAtualLocal.resultado == combate.ResultadoCombate.vitoria);
-    final andarAlcancado =
-        partida.salaAtualAndar ?? combateAtualLocal?.andar ?? 0;
+    final metaAntes = ref.read(metaProvider);
+    final resumo = resumo_fim.montarResumoFim(
+      partida: partida,
+      vitoria: venceu,
+      metaAnterior: metaAntes,
+      feiticos: _feiticosLancados,
+      andarFallback: combateAtualLocal?.andar,
+    );
+    _ultimoResumoFim = resumo;
 
-    ref
-        .read(metaProvider.notifier)
-        .registrarFimPartida(
-          ResumoFim(andarAlcancado: andarAlcancado, vitoria: venceu),
-        );
+    ref.read(metaProvider.notifier).registrarFimPartida(resumo.paraMeta());
 
     _atualizarEstado(
       partida.copyWith(terminada: true),

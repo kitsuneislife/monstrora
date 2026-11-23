@@ -133,7 +133,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.09 · Tela Fim e recorde
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 79%
 - Tamanho: M
 - Executor: agente

@@ -22,6 +22,7 @@ import 'package:masmorra_viva/ui/telas/bau/tela_bau.dart';
 import 'package:masmorra_viva/ui/telas/combate/tela_combate.dart';
 import 'package:masmorra_viva/ui/telas/debug/vitrine_kit.dart';
 import 'package:masmorra_viva/ui/telas/evento/tela_evento.dart';
+import 'package:masmorra_viva/ui/telas/fim/tela_fim.dart';
 import 'package:masmorra_viva/ui/telas/fogueira/tela_fogueira.dart';
 import 'package:masmorra_viva/ui/telas/inicio/tela_inicio.dart';
 import 'package:masmorra_viva/ui/telas/mapa/tela_mapa.dart';
@@ -150,12 +151,7 @@ Route<dynamic> gerarRota(RouteSettings settings) {
       titulo: 'Codex',
       mensagem: 'Em breve',
     ),
-    Rotas.fim => _TelaPlaceholder(
-      titulo: 'Fim de partida',
-      mensagem: 'Em breve',
-      acaoTexto: 'Voltar à Taverna',
-      aoAcionar: (ctx) => irParaTaverna(ctx, limparPilha: true),
-    ),
+    Rotas.fim => const TelaFim(),
     Rotas.debug => kDebugMode ? const _TelaDebug() : const TelaInicio(),
     _ => const TelaInicio(),
   };
@@ -256,17 +252,10 @@ class ProtecaoSaidaPartida extends StatelessWidget {
 }
 
 class _TelaPlaceholder extends StatelessWidget {
-  const _TelaPlaceholder({
-    required this.titulo,
-    required this.mensagem,
-    this.acaoTexto,
-    this.aoAcionar,
-  });
+  const _TelaPlaceholder({required this.titulo, required this.mensagem});
 
   final String titulo;
   final String mensagem;
-  final String? acaoTexto;
-  final void Function(BuildContext context)? aoAcionar;
 
   @override
   Widget build(BuildContext context) {
@@ -296,20 +285,6 @@ class _TelaPlaceholder extends StatelessWidget {
                           color: CoresJogo.tinta,
                         ),
                       ),
-                      if (acaoTexto != null && aoAcionar != null) ...[
-                        const SizedBox(height: Espaco.s4),
-                        Chunk(
-                          matiz: Matizes.gold,
-                          semantica: acaoTexto,
-                          onTap: () => aoAcionar!(context),
-                          child: TextoContornado(
-                            acaoTexto!,
-                            contorno: Matizes.gold.edge,
-                            tamanho: 16,
-                            alinhamento: TextAlign.center,
-                          ),
-                        ),
-                      ],
                       if (podeVoltar) ...[
                         const SizedBox(height: Espaco.s3),
                         Chunk(

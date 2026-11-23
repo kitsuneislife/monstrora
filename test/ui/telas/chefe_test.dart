@@ -248,6 +248,7 @@ void main() {
 
         final botaoVoltar = encontrarChunk('Voltar à Taverna');
         expect(botaoVoltar, findsOneWidget);
+        expect(find.text('Você venceu a Masmorra'), findsNWidgets(2));
         expect(
           ModalRoute.of(tester.element(botaoVoltar))?.settings.name,
           Rotas.fim,
