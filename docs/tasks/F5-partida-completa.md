@@ -3,7 +3,7 @@
 > **Summary.** Todas as telas do fluxo ligadas ao `PartidaController`: Início, Mapa, Combate final, Evento, Mochila, Baú, Fogueira, Chefe com fases, Fim com recorde, Taverna com compras, e o save da meta e da partida. Faixa 65–82%. Dia D5 (seg 23/11). Pronto quando dá para jogar do Início à vitória (ou morte) e voltar à Taverna, fechando o app no meio sem perder nada.
 
 ### T5.01 · Rotas e tela Início
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 65%
 - Tamanho: P
 - Executor: agente
@@ -20,7 +20,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.02 · Tela Mapa
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 68%
 - Tamanho: G
 - Executor: agente
@@ -55,7 +55,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.04 · Tela Evento
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 71%
 - Tamanho: M
 - Executor: agente
@@ -70,7 +70,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.05 · Mochila e equipamento
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 73%
 - Tamanho: M
 - Executor: agente
@@ -86,7 +86,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.06 · Tela Baú
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 74%
 - Tamanho: M
 - Executor: agente
@@ -103,7 +103,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.07 · Tela Fogueira
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 75%
 - Tamanho: P
 - Executor: agente
@@ -149,7 +149,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.10 · Tela Taverna
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 80%
 - Tamanho: M
 - Executor: agente

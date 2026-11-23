@@ -6,15 +6,20 @@ import 'package:masmorra_viva/estado/meta_controller.dart';
 import 'package:masmorra_viva/estado/providers_ia.dart';
 import 'package:masmorra_viva/game/combate.dart' as combate;
 import 'package:masmorra_viva/game/entrada_feitico.dart';
+import 'package:masmorra_viva/game/evento.dart' as evento_regras;
 import 'package:masmorra_viva/game/feitico.dart';
+import 'package:masmorra_viva/game/inventario.dart' as inventario;
+import 'package:masmorra_viva/game/loot.dart' as loot;
 import 'package:masmorra_viva/game/mapa.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
+import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/partes_monstro.dart';
 import 'package:masmorra_viva/game/modelos/partida.dart';
 import 'package:masmorra_viva/game/modelos/sala.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/game/taverna.dart';
+import 'package:masmorra_viva/ia/config_ia.dart';
 import 'package:masmorra_viva/ia/fonte_conteudo.dart';
 import 'package:masmorra_viva/ia/prefetch.dart';
 
@@ -436,6 +441,177 @@ class PartidaController extends Notifier<Partida?> {
     );
   }
 
+  /// Aplica a opção [indice] do evento ativo da sala atual e devolve o resultado.
+  evento_regras.ResultadoEvento escolherOpcao(int indice) {
+    final partida = state;
+    if (partida == null || partida.terminada) {
+      throw StateError('Não há partida ativa para resolver um evento.');
+    }
+    final evento = partida.salaAtual?.evento;
+    if (evento == null) {
+      throw StateError('A sala atual não possui um evento ativo.');
+    }
+    RangeError.checkValidIndex(indice, evento.opcoes, 'indice');
+
+    final opcao = evento.opcoes[indice];
+    final rng = Rng(partida.semente, avancos: partida.contadorRng);
+    final resultado = evento_regras.aplicarOpcao(partida, opcao, rng);
+
+    if (resultado.deltaOuro > 0) {
+      ref.read(metaProvider.notifier).adicionarOuro(resultado.deltaOuro);
+    }
+
+    _atualizarEstado(resultado.partida, forcarNotificacao: true);
+
+    if (resultado.partida.heroi.pv <= 0) {
+      terminar(vitoria: false);
+    }
+
+    return resultado;
+  }
+
+  /// Equipa [item] no herói fora de combate e atualiza os atributos da partida.
+  inventario.ResultadoInventario equipar(Item item) {
+    final partida = state;
+    if (partida == null || partida.terminada) {
+      throw StateError('Não há partida ativa para equipar um item.');
+    }
+    if (_combateAtual != null &&
+        _combateAtual!.resultado == combate.ResultadoCombate.emAndamento) {
+      throw StateError('Não é possível equipar itens durante um combate.');
+    }
+
+    final resultado = inventario.equiparItem(partida.heroi, item);
+    _atualizarEstado(
+      partida.copyWith(heroi: resultado.heroi),
+      forcarNotificacao: true,
+    );
+    if (item.raridade == Raridade.lendario) {
+      ref.read(metaProvider.notifier).registrarItemLendario(item);
+    }
+    return resultado;
+  }
+
+  /// Guarda [item] na mochila do herói durante a partida.
+  inventario.ResultadoInventario guardar(Item item) {
+    final partida = state;
+    if (partida == null || partida.terminada) {
+      throw StateError('Não há partida ativa para guardar um item.');
+    }
+
+    final resultado = inventario.guardarItem(partida.heroi, item);
+    _atualizarEstado(
+      partida.copyWith(heroi: resultado.heroi),
+      forcarNotificacao: true,
+    );
+    if (item.raridade == Raridade.lendario) {
+      ref.read(metaProvider.notifier).registrarItemLendario(item);
+    }
+    return resultado;
+  }
+
+  (List<Sala>, int?, int?)? _ultimaFogueiraDescansada;
+
+  /// Cura o herói na fogueira atual em até `Regras.curaFogueiraFracao` do máximo.
+  int descansar() {
+    final partida = state;
+    if (partida == null || partida.terminada) {
+      throw StateError('Não há partida ativa para descansar.');
+    }
+    final salaAtual = partida.salaAtual;
+    if (salaAtual?.resolvida == true) {
+      return 0;
+    }
+    if (salaAtual != null &&
+        _ultimaFogueiraDescansada != null &&
+        identical(_ultimaFogueiraDescansada!.$1, partida.mapa.salas) &&
+        _ultimaFogueiraDescansada!.$2 == partida.salaAtualAndar &&
+        _ultimaFogueiraDescansada!.$3 == partida.salaAtualColuna) {
+      return 0;
+    }
+    if (salaAtual != null) {
+      _ultimaFogueiraDescansada = (
+        partida.mapa.salas,
+        partida.salaAtualAndar,
+        partida.salaAtualColuna,
+      );
+    }
+
+    final heroi = partida.heroi;
+    final cura = (heroi.pvMax * Regras.curaFogueiraFracao).round();
+    final novoPv = min(heroi.pvMax, heroi.pv + cura);
+    final curado = novoPv - heroi.pv;
+
+    if (curado > 0) {
+      _atualizarEstado(
+        partida.copyWith(heroi: heroi.copyWith(pv: novoPv)),
+        forcarNotificacao: true,
+      );
+    }
+    return curado;
+  }
+
+  int _contadorItensGerados = 0;
+
+  /// Sorteia (se necessário) e batiza um item de baú ou loot com timeout e fallback local.
+  Future<Item> abrirBau({ItemSorteado? itemSorteado}) async {
+    final partidaInicial = state;
+    if (partidaInicial == null || partidaInicial.terminada) {
+      throw StateError('Não há partida ativa para abrir um baú.');
+    }
+
+    var partidaAtual = partidaInicial;
+    final ItemSorteado sorteado;
+    if (itemSorteado != null) {
+      sorteado = itemSorteado;
+    } else {
+      final rng = Rng(partidaAtual.semente, avancos: partidaAtual.contadorRng);
+      sorteado = loot.sortearItem(
+        rng,
+        deBau: true,
+        sorte: partidaAtual.heroi.temEfeito(EfeitoItem.sorte),
+      );
+      partidaAtual = partidaAtual.copyWith(contadorRng: rng.avancos);
+      _atualizarEstado(partidaAtual);
+    }
+
+    NomeItem batismo;
+    try {
+      batismo = await ref
+          .read(fonteConteudoProvider)
+          .batizarItem(sorteado)
+          .timeout(timeoutIa);
+    } catch (_) {
+      batismo = await ref.read(fonteLocalProvider).batizarItem(sorteado);
+    }
+
+    final permiteEfeito =
+        sorteado.raridade == Raridade.epico ||
+        sorteado.raridade == Raridade.lendario;
+    final efeitoEspecial = permiteEfeito
+        ? (batismo.efeitoEspecial != EfeitoItem.nenhum
+              ? batismo.efeitoEspecial
+              : sorteado.efeitoEspecial)
+        : EfeitoItem.nenhum;
+
+    final item = Item(
+      id: 'item-${partidaAtual.semente}-${++_contadorItensGerados}-${sorteado.slot.name}',
+      slot: sorteado.slot,
+      raridade: sorteado.raridade,
+      bonus: sorteado.bonus,
+      efeitoEspecial: efeitoEspecial,
+      nome: batismo.nome,
+      descricao: batismo.descricao,
+      icone: batismo.icone,
+    );
+
+    if (!_descartado && item.raridade == Raridade.lendario) {
+      ref.read(metaProvider.notifier).registrarItemLendario(item);
+    }
+
+    return item;
+  }
+
   List<combate.EventoCombate> _executarAcaoCombate(
     combate.ResultadoAcao Function(combate.EstadoCombate estado, Rng rng) acao,
   ) {
@@ -538,10 +714,6 @@ class PartidaController extends Notifier<Partida?> {
           feiticosRestantes: feiticos,
         );
       case TipoSala.fogueira:
-        final cura = (heroiAtualizado.pvMax * Regras.curaFogueiraFracao)
-            .round();
-        final novoPv = min(heroiAtualizado.pvMax, heroiAtualizado.pv + cura);
-        heroiAtualizado = heroiAtualizado.copyWith(pv: novoPv);
       case TipoSala.evento:
       case TipoSala.bau:
         break;
