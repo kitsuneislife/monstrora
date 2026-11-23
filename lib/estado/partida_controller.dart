@@ -52,6 +52,9 @@ class PartidaController extends Notifier<Partida?> {
   bool _carregandoSala = false;
   bool _descartado = false;
   bool _julgando = false;
+  bool _resolvendo = false;
+  int _ultimoOuroCombate = 0;
+  ItemSorteado? _ultimoLootCombate;
   ResultadoFeitico? _ultimoResultadoFeitico;
 
   @override
@@ -82,8 +85,28 @@ class PartidaController extends Notifier<Partida?> {
   /// Indica se há um Feitiço Livre aguardando julgamento da fonte de conteúdo.
   bool get julgando => _julgando;
 
+  /// Indica se a tela ou controller está resolvendo uma transição de combate.
+  bool get resolvendo => _resolvendo || _carregandoSala;
+
+  /// Ouro base ganho pela vitória no combate recém-encerrado.
+  int get ultimoOuroCombate => _ultimoOuroCombate;
+
+  /// Loot sorteado na vitória do combate recém-encerrado, se houver.
+  ItemSorteado? get ultimoLootCombate => _ultimoLootCombate;
+
   /// Resultado do último Feitiço Livre conjurado, quando disponível.
   ResultadoFeitico? get ultimoResultadoFeitico => _ultimoResultadoFeitico;
+
+  /// Define o estado de resolução de transição/animação no combate ativo.
+  void definirResolvendo(bool valor) {
+    if (_resolvendo == valor) {
+      return;
+    }
+    _resolvendo = valor;
+    if (state != null) {
+      _atualizarEstado(state, forcarNotificacao: true);
+    }
+  }
 
   /// Total de Feitiços Livres permitidos por combate segundo a meta atual.
   int get totalFeiticosCombate => feiticosPorCombate(ref.read(metaProvider));
@@ -99,6 +122,9 @@ class PartidaController extends Notifier<Partida?> {
     _combateAtual = null;
     _ultimosEventos = const [];
     _carregandoSala = false;
+    _resolvendo = false;
+    _ultimoOuroCombate = 0;
+    _ultimoLootCombate = null;
     _prefetch = Prefetch(
       fonte: ref.read(fonteConteudoProvider),
       local: ref.read(fonteLocalProvider),
@@ -239,6 +265,9 @@ class PartidaController extends Notifier<Partida?> {
     _ultimosEventos = const [];
     _prefetch = null;
     _carregandoSala = false;
+    _resolvendo = false;
+    _ultimoOuroCombate = 0;
+    _ultimoLootCombate = null;
 
     final partida = Partida(
       semente: semente,
@@ -270,7 +299,8 @@ class PartidaController extends Notifier<Partida?> {
         atual == null ||
         atual.resultado != combate.ResultadoCombate.emAndamento ||
         atual.feiticosRestantes <= 0 ||
-        _julgando) {
+        _julgando ||
+        _resolvendo) {
       return null;
     }
 
@@ -355,18 +385,7 @@ class PartidaController extends Notifier<Partida?> {
     );
 
     if (resultado.estado.resultado == combate.ResultadoCombate.vitoria) {
-      final ouroCombate = resultado.estado.monstro.ehChefe
-          ? Regras.ouroChefe
-          : Regras.ouroMonstro(resultado.estado.andar);
-      ref.read(metaProvider.notifier).adicionarOuro(ouroCombate);
-      atualizada = atualizada.copyWith(
-        ouroGanho: atualizada.ouroGanho + ouroCombate,
-        monstrosDerrotados: List<String>.unmodifiable([
-          ...atualizada.monstrosDerrotados,
-          resultado.estado.monstro.conteudo.nome,
-        ]),
-      );
-      _atualizarEstado(atualizada, forcarNotificacao: true);
+      _finalizarVitoriaCombate(atualizada, resultado.estado, rng);
     } else if (resultado.estado.resultado == combate.ResultadoCombate.derrota) {
       _atualizarEstado(atualizada, forcarNotificacao: true);
       terminar(vitoria: false);
@@ -402,6 +421,9 @@ class PartidaController extends Notifier<Partida?> {
       mapaAtualizado = partida.mapa.copyWith(salas: salasAtualizadas);
     }
 
+    _resolvendo = false;
+    _ultimoOuroCombate = 0;
+    _ultimoLootCombate = null;
     if (_combateAtual != null &&
         _combateAtual!.resultado != combate.ResultadoCombate.emAndamento) {
       _combateAtual = null;
@@ -621,7 +643,8 @@ class PartidaController extends Notifier<Partida?> {
         partida.terminada ||
         atual == null ||
         atual.resultado != combate.ResultadoCombate.emAndamento ||
-        _julgando) {
+        _julgando ||
+        _resolvendo) {
       return const [];
     }
 
@@ -633,25 +656,14 @@ class PartidaController extends Notifier<Partida?> {
       resultado.eventos,
     );
 
-    var atualizada = partida.copyWith(
+    final atualizada = partida.copyWith(
       contadorRng: rng.avancos,
       heroi: resultado.estado.heroi,
       feiticosRestantes: resultado.estado.feiticosRestantes,
     );
 
     if (resultado.estado.resultado == combate.ResultadoCombate.vitoria) {
-      final ouro = resultado.estado.monstro.ehChefe
-          ? Regras.ouroChefe
-          : Regras.ouroMonstro(resultado.estado.andar);
-      ref.read(metaProvider.notifier).adicionarOuro(ouro);
-      atualizada = atualizada.copyWith(
-        ouroGanho: atualizada.ouroGanho + ouro,
-        monstrosDerrotados: List<String>.unmodifiable([
-          ...atualizada.monstrosDerrotados,
-          resultado.estado.monstro.conteudo.nome,
-        ]),
-      );
-      _atualizarEstado(atualizada, forcarNotificacao: true);
+      _finalizarVitoriaCombate(atualizada, resultado.estado, rng);
     } else if (resultado.estado.resultado == combate.ResultadoCombate.derrota) {
       _atualizarEstado(atualizada, forcarNotificacao: true);
       terminar(vitoria: false);
@@ -660,6 +672,37 @@ class PartidaController extends Notifier<Partida?> {
     }
 
     return _ultimosEventos;
+  }
+
+  void _finalizarVitoriaCombate(
+    Partida atualizada,
+    combate.EstadoCombate estadoVitoria,
+    Rng rng,
+  ) {
+    final ouro = estadoVitoria.monstro.ehChefe
+        ? Regras.ouroChefe
+        : Regras.ouroMonstro(estadoVitoria.andar);
+    ref.read(metaProvider.notifier).adicionarOuro(ouro);
+    _ultimoOuroCombate = ouro;
+
+    if (!estadoVitoria.monstro.ehChefe) {
+      final temSorte = estadoVitoria.heroi.temEfeito(EfeitoItem.sorte);
+      _ultimoLootCombate = loot.caiItem(rng, sorte: temSorte)
+          ? loot.sortearItem(rng, deBau: false, sorte: temSorte)
+          : null;
+    } else {
+      _ultimoLootCombate = null;
+    }
+
+    final finalizada = atualizada.copyWith(
+      contadorRng: rng.avancos,
+      ouroGanho: atualizada.ouroGanho + ouro,
+      monstrosDerrotados: List<String>.unmodifiable([
+        ...atualizada.monstrosDerrotados,
+        estadoVitoria.monstro.conteudo.nome,
+      ]),
+    );
+    _atualizarEstado(finalizada, forcarNotificacao: true);
   }
 
   Prefetch _garantirPrefetch() {
@@ -688,6 +731,9 @@ class PartidaController extends Notifier<Partida?> {
 
     _combateAtual = null;
     _ultimosEventos = const [];
+    _resolvendo = false;
+    _ultimoOuroCombate = 0;
+    _ultimoLootCombate = null;
 
     switch (destino.tipo) {
       case TipoSala.combate:

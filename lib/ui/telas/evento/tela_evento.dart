@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
@@ -9,6 +7,7 @@ import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/game/evento.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/ui/jogo/hud.dart';
+import 'package:masmorra_viva/ui/jogo/texto_maquina.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
 import 'package:masmorra_viva/ui/kit/painel.dart';
@@ -182,9 +181,17 @@ class _TelaEventoState extends ConsumerState<TelaEvento> {
                                   ),
                                 ],
                               ] else ...[
-                                _TextoMaquinaEvento(
-                                  texto: opcaoEscolhida.resultado,
-                                  reduzirMovimento: config.reduzirMovimento,
+                                TextoMaquina(
+                                  opcaoEscolhida.resultado,
+                                  intervaloPorLetra: config.reduzirMovimento
+                                      ? Duration.zero
+                                      : Tempos.letra,
+                                  estilo: const TextStyle(
+                                    fontFamily: Fontes.texto,
+                                    fontSize: 16,
+                                    height: 1.4,
+                                    color: CoresJogo.tinta,
+                                  ),
                                 ),
                                 const SizedBox(height: Espaco.s4),
                                 Wrap(
@@ -215,119 +222,6 @@ class _TelaEventoState extends ConsumerState<TelaEvento> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TextoMaquinaEvento extends StatefulWidget {
-  const _TextoMaquinaEvento({
-    required this.texto,
-    required this.reduzirMovimento,
-  });
-
-  final String texto;
-  final bool reduzirMovimento;
-
-  @override
-  State<_TextoMaquinaEvento> createState() => _TextoMaquinaEventoState();
-}
-
-class _TextoMaquinaEventoState extends State<_TextoMaquinaEvento> {
-  Timer? _timer;
-  late int _visiveis;
-  bool _iniciado = false;
-
-  bool get _semAnimacao =>
-      widget.reduzirMovimento ||
-      (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-
-  @override
-  void initState() {
-    super.initState();
-    _visiveis = 0;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_iniciado) {
-      _iniciado = true;
-      if (_semAnimacao || widget.texto.isEmpty) {
-        _visiveis = widget.texto.length;
-      } else {
-        _iniciarDigitacao();
-      }
-    } else if (_semAnimacao && _visiveis < widget.texto.length) {
-      _pularParaOFim();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant _TextoMaquinaEvento oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.texto != widget.texto) {
-      _timer?.cancel();
-      _timer = null;
-      if (_semAnimacao || widget.texto.isEmpty) {
-        _visiveis = widget.texto.length;
-      } else {
-        _visiveis = 0;
-        _iniciarDigitacao();
-      }
-    }
-  }
-
-  void _iniciarDigitacao() {
-    _timer?.cancel();
-    _timer = Timer.periodic(Tempos.letra, (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      if (_visiveis >= widget.texto.length) {
-        timer.cancel();
-        return;
-      }
-      setState(() {
-        _visiveis++;
-      });
-    });
-  }
-
-  void _pularParaOFim() {
-    _timer?.cancel();
-    _timer = null;
-    if (_visiveis < widget.texto.length) {
-      setState(() {
-        _visiveis = widget.texto.length;
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final exibido = widget.texto.substring(
-      0,
-      _visiveis.clamp(0, widget.texto.length),
-    );
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _pularParaOFim,
-      child: Text(
-        exibido,
-        style: const TextStyle(
-          fontFamily: Fontes.texto,
-          fontSize: 16,
-          height: 1.4,
-          color: CoresJogo.tinta,
         ),
       ),
     );

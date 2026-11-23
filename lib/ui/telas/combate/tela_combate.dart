@@ -1,26 +1,34 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
+import 'package:masmorra_viva/estado/config_controller.dart';
+import 'package:masmorra_viva/estado/meta_controller.dart';
 import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/game/combate.dart';
 import 'package:masmorra_viva/game/entrada_feitico.dart';
 import 'package:masmorra_viva/game/feitico.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
+import 'package:masmorra_viva/game/modelos/status.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
+import 'package:masmorra_viva/ui/jogo/texto_maquina.dart';
 import 'package:masmorra_viva/ui/kit/barra_status.dart';
-import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
 import 'package:masmorra_viva/ui/kit/painel.dart';
+import 'package:masmorra_viva/ui/kit/pilula_moeda.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
+import 'package:masmorra_viva/ui/telas/combate/botoes_combate.dart';
 import 'package:masmorra_viva/ui/telas/combate/folha_feitico.dart';
+import 'package:masmorra_viva/ui/telas/combate/folha_vitoria.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tela de combate jogável com monstro montado a partir do conteúdo gerado.
+/// Tela de combate jogável com monstro montado, narração e Feitiço Livre.
 class TelaCombate extends ConsumerStatefulWidget {
   /// Cria a tela de combate conectada ao [partidaProvider].
   const TelaCombate({super.key});
@@ -37,8 +45,9 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
   final LimitadorEnvio _limitadorEnvio = LimitadorEnvio();
   late final AnimationController _feedbackController;
 
-  bool _dialogoAberto = false;
   bool _folhaFeiticoAberta = false;
+  bool _folhaVitoriaAberta = false;
+  bool _navegouFim = false;
   bool _saindoPorFuga = false;
   String? _chaveSugestoes;
   List<String>? _sugestoesCombate;
@@ -120,6 +129,8 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     final navegacao = Navigator.of(context);
     if (navegacao.canPop()) {
       navegacao.pop();
+    } else {
+      irParaMapa(context, substituir: true);
     }
   }
 
@@ -135,6 +146,86 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     });
   }
 
+  void _agendarSaidaDerrota(PartidaController controlador) {
+    if (_navegouFim) {
+      return;
+    }
+    _navegouFim = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      controlador.terminar(vitoria: false);
+      irParaFim(context);
+    });
+  }
+
+  void _agendarFolhaVitoria(
+    PartidaController controlador,
+    EstadoCombate combate,
+    bool reduzirMovimento,
+  ) {
+    if (_folhaVitoriaAberta) {
+      return;
+    }
+    _folhaVitoriaAberta = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final ehChefe = combate.monstro.ehChefe;
+      final ouro = controlador.ultimoOuroCombate > 0
+          ? controlador.ultimoOuroCombate
+          : (ehChefe ? Regras.ouroChefe : Regras.ouroMonstro(combate.andar));
+      final loot = ehChefe ? null : controlador.ultimoLootCombate;
+
+      unawaited(
+        mostrarFolhaVitoria(
+          context,
+          falaDerrota: combate.monstro.conteudo.falaDerrota,
+          ouroGanho: ouro,
+          ehChefe: ehChefe,
+          reduzirMovimento: reduzirMovimento,
+          loot: loot,
+          onAbrirBau: loot == null
+              ? null
+              : () {
+                  if (!mounted) {
+                    return;
+                  }
+                  Navigator.of(context).pop();
+                  irParaBau(
+                    context,
+                    argumentos: ArgumentosBau(
+                      itemSorteado: loot,
+                      resolverSalaAoSair: true,
+                    ),
+                    substituir: true,
+                  );
+                },
+          onContinuar: () {
+            if (!mounted) {
+              return;
+            }
+            Navigator.of(context).pop();
+            if (ehChefe) {
+              controlador.terminar(vitoria: true);
+              irParaFim(context);
+              return;
+            }
+            controlador.resolverSala();
+            final nav = Navigator.of(context);
+            if (nav.canPop()) {
+              nav.pop();
+            } else {
+              irParaMapa(context, substituir: true);
+            }
+          },
+        ),
+      );
+    });
+  }
+
   Future<void> _abrirFeiticoLivre(
     PartidaController controlador,
     EstadoCombate combate,
@@ -142,12 +233,16 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
   ) async {
     if (_folhaFeiticoAberta ||
         controlador.julgando ||
+        controlador.resolvendo ||
         combate.resultado != ResultadoCombate.emAndamento ||
         combate.feiticosRestantes <= 0) {
       return;
     }
 
-    _folhaFeiticoAberta = true;
+    setState(() {
+      _folhaFeiticoAberta = true;
+    });
+
     ResultadoFeitico? resultado;
     try {
       final chave =
@@ -183,8 +278,14 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
       );
       resultado ??= controlador.ultimoResultadoFeitico;
     } finally {
-      _folhaFeiticoAberta = false;
       controlador.limparResultadoFeitico();
+      if (mounted) {
+        setState(() {
+          _folhaFeiticoAberta = false;
+        });
+      } else {
+        _folhaFeiticoAberta = false;
+      }
     }
 
     if (!mounted) {
@@ -209,10 +310,16 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
       _mostrarFeedbackFeitico(resultado);
     }
 
-    if (estadoPos != null &&
-        (estadoPos.resultado == ResultadoCombate.vitoria ||
-            estadoPos.resultado == ResultadoCombate.derrota)) {
-      _agendarDialogoFim(estadoPos);
+    if (estadoPos != null) {
+      if (estadoPos.resultado == ResultadoCombate.vitoria) {
+        _agendarFolhaVitoria(
+          controlador,
+          estadoPos,
+          ref.read(configProvider).reduzirMovimento,
+        );
+      } else if (estadoPos.resultado == ResultadoCombate.derrota) {
+        _agendarSaidaDerrota(controlador);
+      }
     }
   }
 
@@ -243,108 +350,39 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     return descricoes.join('\n');
   }
 
-  void _agendarDialogoFim(EstadoCombate combate) {
-    if (_dialogoAberto) {
-      return;
-    }
-    _dialogoAberto = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      _mostrarDialogoFim(combate);
-    });
+  List<Widget> _selosStatusMonstro(List<StatusAtivo> lista) {
+    return [
+      for (final ativo in lista)
+        switch (ativo.tipo) {
+          TipoStatus.queimando => Selo(
+            'Queimando ${ativo.turnosRestantes} '
+            '${ativo.turnosRestantes == 1 ? 'turno' : 'turnos'}',
+            matiz: Matizes.orange,
+          ),
+          TipoStatus.atordoado => Selo(
+            'Atordoado ${ativo.turnosRestantes} '
+            '${ativo.turnosRestantes == 1 ? 'turno' : 'turnos'}',
+            matiz: Matizes.gold,
+          ),
+          TipoStatus.enfraquecido => Selo(
+            'Enfraquecido ${ativo.turnosRestantes} '
+            '${ativo.turnosRestantes == 1 ? 'turno' : 'turnos'}',
+            matiz: Matizes.purple,
+          ),
+          TipoStatus.escudo => Selo(
+            'Escudo ${ativo.valor}',
+            matiz: Matizes.sky,
+          ),
+        },
+    ];
   }
 
-  Future<void> _mostrarDialogoFim(EstadoCombate combate) {
-    final venceu = combate.resultado == ResultadoCombate.vitoria;
-    final titulo = venceu ? 'Vitória' : 'Derrota';
-    final mensagem = venceu
-        ? combate.monstro.conteudo.falaDerrota
-        : 'Você caiu no andar ${combate.andar}.';
-
-    return showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(titulo),
-          content: Text(mensagem),
-          actions: [
-            TextButton(
-              onPressed: () {
-                ref.read(partidaProvider.notifier).terminar();
-                Navigator.of(dialogContext).pop();
-                if (mounted) {
-                  Navigator.of(context).pop();
-                }
-              },
-              child: const Text('Voltar ao início'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _botaoAcao({
-    required String rotulo,
-    required Matiz matiz,
-    required bool habilitado,
-    required VoidCallback onTap,
-  }) {
-    final contorno = habilitado ? matiz.edge : Matizes.desabilitado.edge;
-    return Expanded(
-      child: Chunk(
-        matiz: matiz,
-        habilitado: habilitado,
-        semantica: rotulo,
-        padding: const EdgeInsets.symmetric(
-          horizontal: Espaco.s2,
-          vertical: Espaco.s3,
-        ),
-        onTap: onTap,
-        child: TextoContornado(
-          rotulo,
-          contorno: contorno,
-          tamanho: 14,
-          alinhamento: TextAlign.center,
-          maxLinhas: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-    );
-  }
-
-  Widget _botaoFeiticoLivre({
-    required PartidaController controlador,
-    required EstadoCombate combate,
-    required int semente,
-    required bool habilitado,
-  }) {
-    final total = controlador.totalFeiticosCombate;
-    final rotulo = 'Feitiço Livre · ${combate.feiticosRestantes} de $total';
-    final contorno = habilitado
-        ? Matizes.purple.edge
-        : Matizes.desabilitado.edge;
-    return Chunk(
-      matiz: Matizes.purple,
-      habilitado: habilitado,
-      semantica: rotulo,
-      padding: const EdgeInsets.symmetric(
-        horizontal: Espaco.s4,
-        vertical: Espaco.s3,
-      ),
-      onTap: () => _abrirFeiticoLivre(controlador, combate, semente),
-      child: TextoContornado(
-        rotulo,
-        contorno: contorno,
-        tamanho: 15,
-        alinhamento: TextAlign.center,
-        maxLinhas: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
+  List<Widget> _selosStatusHeroi(EstadoCombate combate) {
+    final escudo = combate.heroi.escudoAtual;
+    return [
+      if (combate.defendendo) const Selo('Defendendo', matiz: Matizes.cloud),
+      if (escudo > 0) Selo('Escudo $escudo', matiz: Matizes.sky),
+    ];
   }
 
   Widget _construirFeedbackFlutuante(bool animacoesDesabilitadas) {
@@ -374,6 +412,8 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
   @override
   Widget build(BuildContext context) {
     final semente = ref.watch(partidaProvider)?.semente ?? 42;
+    final meta = ref.watch(metaProvider);
+    final config = ref.watch(configProvider);
     final controlador = ref.read(partidaProvider.notifier);
     final combate = controlador.combateAtual;
 
@@ -407,179 +447,188 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
       return const Scaffold(body: FundoMasmorra());
     }
 
+    final animacoesDesabilitadas =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduzirMovimento = config.reduzirMovimento || animacoesDesabilitadas;
+
     if (!_folhaFeiticoAberta) {
       if (combate.resultado == ResultadoCombate.fuga) {
         _agendarSaidaFuga(controlador);
-      } else if (combate.resultado == ResultadoCombate.vitoria ||
-          combate.resultado == ResultadoCombate.derrota) {
-        _agendarDialogoFim(combate);
+      } else if (combate.resultado == ResultadoCombate.vitoria) {
+        _agendarFolhaVitoria(controlador, combate, reduzirMovimento);
+      } else if (combate.resultado == ResultadoCombate.derrota) {
+        _agendarSaidaDerrota(controlador);
       }
     }
 
     final monstro = combate.monstro;
     final heroi = combate.heroi;
     final emAndamento = combate.resultado == ResultadoCombate.emAndamento;
-    final julgando = controlador.julgando;
-    final acoesHabilitadas = emAndamento && !julgando;
-    final animacoesDesabilitadas =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final acoesHabilitadas =
+        emAndamento && !controlador.julgando && !controlador.resolvendo;
     final narracao = _textoNarracao(combate, controlador.ultimosEventos);
+    final selosHeroi = _selosStatusHeroi(combate);
 
-    return Scaffold(
-      body: FundoMasmorra(
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(Espaco.s4),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: math.max(
-                      0.0,
-                      constraints.maxHeight - Espaco.s4 * 2,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Andar ${combate.andar} de ${Regras.totalAndares}',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontFamily: Fontes.texto,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: CoresJogo.branco,
-                            ),
-                          ),
-                          const SizedBox(height: Espaco.s2),
-                          TextoContornado(
-                            monstro.conteudo.nome,
-                            contorno: Matizes.red.edge,
-                            tamanho: 26,
-                            alinhamento: TextAlign.center,
-                          ),
-                          const SizedBox(height: Espaco.s2),
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: Espaco.s2,
-                            runSpacing: Espaco.s2,
-                            children: [
-                              Selo(
-                                'Fraca a ${monstro.conteudo.fraqueza.name}',
-                                matiz: Matizes.orange,
-                              ),
-                              Selo(
-                                monstro.conteudo.personalidade,
-                                matiz: Matizes.purple,
-                              ),
-                            ],
-                          ),
-                        ],
+    const estiloNarracao = TextStyle(
+      fontFamily: Fontes.texto,
+      fontSize: 15,
+      height: 1.35,
+      color: CoresJogo.tinta,
+    );
+
+    return ProtecaoSaidaPartida(
+      aoConfirmarSaida: () => irParaTaverna(context, limparPilha: true),
+      child: Scaffold(
+        body: FundoMasmorra(
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(Espaco.s4),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: math.max(
+                        0.0,
+                        constraints.maxHeight - Espaco.s4 * 2,
                       ),
-                      const SizedBox(height: Espaco.s4),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Stack(
-                            alignment: Alignment.topCenter,
-                            clipBehavior: Clip.none,
-                            children: [
-                              Center(
-                                child: MonstroMontado(
-                                  aparencia: monstro.conteudo.aparencia,
-                                  controlador: _controladorMonstro,
-                                  tamanho: _tamanhoMonstro,
-                                  semantica: monstro.conteudo.nome,
-                                ),
-                              ),
-                              if (_feedbackTexto != null &&
-                                  _feedbackMatiz != null)
-                                Positioned(
-                                  top: 0,
-                                  child: _construirFeedbackFlutuante(
-                                    animacoesDesabilitadas,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Andar ${combate.andar} de ${Regras.totalAndares}',
+                                  style: const TextStyle(
+                                    fontFamily: Fontes.texto,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: CoresJogo.branco,
                                   ),
                                 ),
-                            ],
-                          ),
-                          const SizedBox(height: Espaco.s3),
-                          BarraStatus(
-                            valor: monstro.pv,
-                            maximo: monstro.pvMax,
-                            matiz: Matizes.red,
-                            rotulo: 'Vida do monstro',
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Espaco.s4),
-                      Painel(
-                        child: Text(
-                          narracao,
-                          style: const TextStyle(
-                            fontFamily: Fontes.texto,
-                            fontSize: 15,
-                            height: 1.35,
-                            color: CoresJogo.tinta,
-                          ),
+                                PilulaMoeda(valor: meta.ouro),
+                              ],
+                            ),
+                            const SizedBox(height: Espaco.s2),
+                            TextoContornado(
+                              monstro.conteudo.nome,
+                              contorno: Matizes.red.edge,
+                              tamanho: 26,
+                              alinhamento: TextAlign.center,
+                            ),
+                            const SizedBox(height: Espaco.s2),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: Espaco.s2,
+                              runSpacing: Espaco.s2,
+                              children: [
+                                Selo(
+                                  'Fraca a ${monstro.conteudo.fraqueza.name}',
+                                  matiz: Matizes.orange,
+                                ),
+                                Selo(
+                                  monstro.conteudo.personalidade,
+                                  matiz: Matizes.purple,
+                                ),
+                                ..._selosStatusMonstro(monstro.status),
+                              ],
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: Espaco.s4),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          BarraStatus(
-                            valor: heroi.pv,
-                            maximo: heroi.pvMax,
-                            matiz: Matizes.green,
-                            rotulo: 'Sua vida',
-                          ),
-                          const SizedBox(height: Espaco.s3),
-                          Row(
-                            children: [
-                              _botaoAcao(
-                                rotulo: 'Atacar',
-                                matiz: Matizes.sky,
-                                habilitado: acoesHabilitadas,
-                                onTap: () => _atacar(controlador),
+                        const SizedBox(height: Espaco.s4),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Stack(
+                              alignment: Alignment.topCenter,
+                              clipBehavior: Clip.none,
+                              children: [
+                                Center(
+                                  child: MonstroMontado(
+                                    aparencia: monstro.conteudo.aparencia,
+                                    controlador: _controladorMonstro,
+                                    tamanho: _tamanhoMonstro,
+                                    semantica: monstro.conteudo.nome,
+                                  ),
+                                ),
+                                if (_feedbackTexto != null &&
+                                    _feedbackMatiz != null)
+                                  Positioned(
+                                    top: 0,
+                                    child: _construirFeedbackFlutuante(
+                                      reduzirMovimento,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: Espaco.s3),
+                            BarraStatus(
+                              valor: monstro.pv,
+                              maximo: monstro.pvMax,
+                              matiz: Matizes.red,
+                              rotulo: 'Vida do monstro',
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: Espaco.s4),
+                        Painel(
+                          child: _folhaFeiticoAberta
+                              ? Text(narracao, style: estiloNarracao)
+                              : TextoMaquina(
+                                  narracao,
+                                  intervaloPorLetra: reduzirMovimento
+                                      ? Duration.zero
+                                      : Tempos.letra,
+                                  estilo: estiloNarracao,
+                                ),
+                        ),
+                        const SizedBox(height: Espaco.s4),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (selosHeroi.isNotEmpty) ...[
+                              Wrap(
+                                spacing: Espaco.s2,
+                                runSpacing: Espaco.s1,
+                                children: selosHeroi,
                               ),
-                              const SizedBox(width: Espaco.s2),
-                              _botaoAcao(
-                                rotulo: 'Defender',
-                                matiz: Matizes.cloud,
-                                habilitado: acoesHabilitadas,
-                                onTap: controlador.defender,
-                              ),
-                              const SizedBox(width: Espaco.s2),
-                              _botaoAcao(
-                                rotulo: 'Item (${heroi.pocoes})',
-                                matiz: Matizes.green,
-                                habilitado:
-                                    acoesHabilitadas && heroi.pocoes > 0,
-                                onTap: controlador.usarPocao,
-                              ),
+                              const SizedBox(height: Espaco.s2),
                             ],
-                          ),
-                          const SizedBox(height: Espaco.s2),
-                          _botaoFeiticoLivre(
-                            controlador: controlador,
-                            combate: combate,
-                            semente: semente,
-                            habilitado:
-                                acoesHabilitadas &&
-                                combate.feiticosRestantes > 0,
-                          ),
-                        ],
-                      ),
-                    ],
+                            BarraStatus(
+                              valor: heroi.pv,
+                              maximo: heroi.pvMax,
+                              matiz: Matizes.green,
+                              rotulo: 'Sua vida',
+                            ),
+                            const SizedBox(height: Espaco.s3),
+                            BotoesCombate(
+                              pocoes: heroi.pocoes,
+                              feiticosRestantes: combate.feiticosRestantes,
+                              totalFeiticos: controlador.totalFeiticosCombate,
+                              habilitado: acoesHabilitadas,
+                              reduzirMovimento: reduzirMovimento,
+                              onAtacar: () => _atacar(controlador),
+                              onDefender: controlador.defender,
+                              onUsarPocao: controlador.usarPocao,
+                              onAbrirFeitico: () => _abrirFeiticoLivre(
+                                controlador,
+                                combate,
+                                semente,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),

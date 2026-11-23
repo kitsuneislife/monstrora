@@ -37,7 +37,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.03 · Tela Combate final
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 70%
 - Tamanho: G
 - Executor: agente
