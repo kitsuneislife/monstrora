@@ -3,7 +3,7 @@
 > **Summary.** Do texto do jogador ao número no monstro: fórmula com teto em Dart puro, higiene de entrada, folha roxa com chips, d20 com espera mínima de 1,2 s, resultado com selos, máquina de escrever, estrelas e ouro, limite por combate e a bateria offline de 50 feitiços. Faixa 55–65%. Dia D4 (dom 22/11). Pronto quando 10 feitiços de teste, 3 maliciosos, ficam dentro da regra.
 
 ### T4.01 · feitico.dart: veredito → números
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 56%
 - Tamanho: M
 - Executor: agente
