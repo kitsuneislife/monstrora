@@ -373,6 +373,47 @@ class PartidaController extends Notifier<Partida?> {
     return resultado;
   }
 
+  (List<Sala>, int?, int?)? _ultimaFogueiraDescansada;
+
+  /// Cura o herói na fogueira atual em até `Regras.curaFogueiraFracao` do máximo.
+  int descansar() {
+    final partida = state;
+    if (partida == null || partida.terminada) {
+      throw StateError('Não há partida ativa para descansar.');
+    }
+    final salaAtual = partida.salaAtual;
+    if (salaAtual?.resolvida == true) {
+      return 0;
+    }
+    if (salaAtual != null &&
+        _ultimaFogueiraDescansada != null &&
+        identical(_ultimaFogueiraDescansada!.$1, partida.mapa.salas) &&
+        _ultimaFogueiraDescansada!.$2 == partida.salaAtualAndar &&
+        _ultimaFogueiraDescansada!.$3 == partida.salaAtualColuna) {
+      return 0;
+    }
+    if (salaAtual != null) {
+      _ultimaFogueiraDescansada = (
+        partida.mapa.salas,
+        partida.salaAtualAndar,
+        partida.salaAtualColuna,
+      );
+    }
+
+    final heroi = partida.heroi;
+    final cura = (heroi.pvMax * Regras.curaFogueiraFracao).round();
+    final novoPv = min(heroi.pvMax, heroi.pv + cura);
+    final curado = novoPv - heroi.pv;
+
+    if (curado > 0) {
+      _atualizarEstado(
+        partida.copyWith(heroi: heroi.copyWith(pv: novoPv)),
+        forcarNotificacao: true,
+      );
+    }
+    return curado;
+  }
+
   List<combate.EventoCombate> _executarAcaoCombate(
     combate.ResultadoAcao Function(combate.EstadoCombate estado, Rng rng) acao,
   ) {
@@ -474,10 +515,6 @@ class PartidaController extends Notifier<Partida?> {
           feiticosRestantes: feiticos,
         );
       case TipoSala.fogueira:
-        final cura = (heroiAtualizado.pvMax * Regras.curaFogueiraFracao)
-            .round();
-        final novoPv = min(heroiAtualizado.pvMax, heroiAtualizado.pv + cura);
-        heroiAtualizado = heroiAtualizado.copyWith(pv: novoPv);
       case TipoSala.evento:
       case TipoSala.bau:
         break;

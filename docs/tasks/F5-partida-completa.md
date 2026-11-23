@@ -103,7 +103,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.07 · Tela Fogueira
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 75%
 - Tamanho: P
 - Executor: agente
