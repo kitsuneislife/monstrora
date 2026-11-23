@@ -219,10 +219,16 @@ void main() {
       expect(meta.codex.first.efeito, EfeitoItem.rouboVida);
       expect(meta.codex.first.dataIso, '2026-11-19T10:00:00Z');
 
-      // Mesmo id não duplica mesmo com data diferente.
+      // Mesmo nome com id diferente ou variação de caixa/espaço não duplica.
+      final mesmoNomeOutroId = _criarItem(
+        id: 'lend_a_duplicado',
+        raridade: Raridade.lendario,
+        efeito: EfeitoItem.queimar,
+        nome: '  presa carmesim  ',
+      );
       meta = registrarLendario(
         meta,
-        lendarioA,
+        mesmoNomeOutroId,
         dataIso: '2026-11-20T10:00:00Z',
       );
       expect(meta.codex, hasLength(1));
@@ -232,6 +238,10 @@ void main() {
       expect(meta.codex, hasLength(2));
       expect(meta.codex.last.id, 'lend_b');
       expect(meta.codex.last.dataIso, '');
+
+      // Persiste ida e volta em JSON sem perder entradas do Codex.
+      final restaurada = Meta.fromJson(meta.toJson());
+      expect(restaurada.codex, meta.codex);
 
       // Itens não lendários são ignorados.
       for (final raridade in [

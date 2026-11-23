@@ -38,7 +38,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T6.03 · Codex de lendários
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 87%
 - Tamanho: M
 - Executor: agente

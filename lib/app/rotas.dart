@@ -22,6 +22,7 @@ import 'package:masmorra_viva/ui/kit/item_card.dart';
 import 'package:masmorra_viva/ui/kit/painel.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:masmorra_viva/ui/telas/bau/tela_bau.dart';
+import 'package:masmorra_viva/ui/telas/codex/tela_codex.dart';
 import 'package:masmorra_viva/ui/telas/combate/tela_combate.dart';
 import 'package:masmorra_viva/ui/telas/debug/vitrine_kit.dart';
 import 'package:masmorra_viva/ui/telas/evento/tela_evento.dart';
@@ -149,10 +150,7 @@ Route<dynamic> gerarRota(RouteSettings settings) {
     Rotas.evento => const TelaEvento(),
     Rotas.bau => _construirTelaBau(settings.arguments),
     Rotas.fogueira => const TelaFogueira(),
-    Rotas.codex => const _TelaPlaceholder(
-      titulo: 'Codex',
-      mensagem: 'Em breve',
-    ),
+    Rotas.codex => const TelaCodex(),
     Rotas.fim => _TelaPlaceholder(
       titulo: 'Fim de partida',
       mensagem: 'Em breve',
