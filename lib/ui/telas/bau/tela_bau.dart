@@ -8,6 +8,7 @@ import 'package:masmorra_viva/estado/config_controller.dart';
 import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/ui/jogo/hud.dart';
+import 'package:masmorra_viva/ui/jogo/revelacao_item.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
@@ -50,6 +51,7 @@ class _TelaBauState extends ConsumerState<TelaBau>
   _EstadoBau _estado = _EstadoBau.fechado;
   Item? _itemRevelado;
   bool _animacoesDesabilitadas = false;
+  bool _revelacaoConcluida = false;
   bool _concluido = false;
 
   @override
@@ -102,6 +104,7 @@ class _TelaBauState extends ConsumerState<TelaBau>
       setState(() {
         _itemRevelado = pronto;
         _estado = _EstadoBau.aberto;
+        _revelacaoConcluida = false;
       });
       _sincronizarTremida();
       return;
@@ -122,6 +125,7 @@ class _TelaBauState extends ConsumerState<TelaBau>
     setState(() {
       _itemRevelado = item;
       _estado = _EstadoBau.aberto;
+      _revelacaoConcluida = false;
     });
     _sincronizarTremida();
   }
@@ -292,47 +296,61 @@ class _TelaBauState extends ConsumerState<TelaBau>
           alinhamento: TextAlign.center,
         ),
         const SizedBox(height: Espaco.s4),
-        ItemCard(
-          nome: item.nome,
+        RevelacaoItem(
+          key: ValueKey('${item.id}-${item.raridade.name}'),
           raridade: item.raridade,
-          slot: rotuloSlotItem(item.slot),
-          bonus: textoBonusItem(item),
-          efeito: rotuloEfeitoItem(item.efeitoEspecial),
-          descricao: item.descricao,
-          icone: iconeDoItem(item),
+          aoConcluir: () {
+            if (!mounted || _revelacaoConcluida) {
+              return;
+            }
+            setState(() {
+              _revelacaoConcluida = true;
+            });
+          },
+          filho: ItemCard(
+            nome: item.nome,
+            raridade: item.raridade,
+            slot: rotuloSlotItem(item.slot),
+            bonus: textoBonusItem(item),
+            efeito: rotuloEfeitoItem(item.efeitoEspecial),
+            descricao: item.descricao,
+            icone: iconeDoItem(item),
+          ),
         ),
-        const SizedBox(height: Espaco.s5),
-        Row(
-          children: [
-            Expanded(
-              child: Chunk(
-                matiz: Matizes.green,
-                semantica: 'Equipar',
-                onTap: () => _finalizar(equipar: true),
-                child: TextoContornado(
-                  'Equipar',
-                  contorno: Matizes.green.edge,
-                  tamanho: 18,
-                  alinhamento: TextAlign.center,
+        if (_revelacaoConcluida) ...[
+          const SizedBox(height: Espaco.s5),
+          Row(
+            children: [
+              Expanded(
+                child: Chunk(
+                  matiz: Matizes.green,
+                  semantica: 'Equipar',
+                  onTap: () => _finalizar(equipar: true),
+                  child: TextoContornado(
+                    'Equipar',
+                    contorno: Matizes.green.edge,
+                    tamanho: 18,
+                    alinhamento: TextAlign.center,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: Espaco.s3),
-            Expanded(
-              child: Chunk(
-                matiz: Matizes.cloud,
-                semantica: 'Guardar',
-                onTap: () => _finalizar(equipar: false),
-                child: TextoContornado(
-                  'Guardar',
-                  contorno: Matizes.cloud.edge,
-                  tamanho: 18,
-                  alinhamento: TextAlign.center,
+              const SizedBox(width: Espaco.s3),
+              Expanded(
+                child: Chunk(
+                  matiz: Matizes.cloud,
+                  semantica: 'Guardar',
+                  onTap: () => _finalizar(equipar: false),
+                  child: TextoContornado(
+                    'Guardar',
+                    contorno: Matizes.cloud.edge,
+                    tamanho: 18,
+                    alinhamento: TextAlign.center,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
     );
   }

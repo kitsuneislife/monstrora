@@ -22,7 +22,7 @@
 - Verificar: `bash tool/check.sh` e conferência no emulador (perfil `--profile` sem quadro acima de 16 ms no golpe).
 
 ### T6.02 · Revelação por raridade
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 86%
 - Tamanho: M
 - Executor: agente
