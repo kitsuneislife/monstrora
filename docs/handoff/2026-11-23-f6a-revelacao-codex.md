@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-23
 - Branch: agy/f6a-revelacao-codex (base: main @ 903daba, com F4 e F5a)
 - Worktree: `.worktrees/agy-f6a-revelacao-codex`
-- Status: done
+- Status: merged
 
 ## Goal
 Abrir um baú revela o item com a cerimônia da raridade (comum simples, lendário com raios, brilhos e fita por 1.500 ms) e todo lendário ganho aparece no Codex, sem duplicar. `bash tool/check.sh` verde.
@@ -70,3 +70,7 @@ T6.02 → T6.03. Um commit por task, com o ID no assunto.
 - `lib/ui/jogo/revelacao_item.dart` e `test/ui/revelacao_item_test.dart` importam `tema.dart` com `hide Raios` porque `tema.dart` já exporta a classe de raios de borda `Raios` e `lib/ui/jogo/raios.dart` exporta o widget `Raios`.
 - Risco/nota de modelo: `EntradaCodex` não armazena `slot` nem `bonus` (só `id`, `nome`, `descricao`, `efeito`, `icone`, `dataIso`), então no diálogo do `ItemCard` do Codex o rótulo do slot é inferido pelo `icone` e o selo de bônus exibe a data da descoberta (`dd/MM/yyyy` ou `"Descoberto"`).
 - `_TelaDebugRevelacao` em `lib/app/rotas.dart` foi verificada por `flutter analyze` e `flutter test` do projeto, sem teste de widget dedicado navegando até a rota debug.
+
+## Review (Claude, 2026-11-23)
+- 327 testes verdes no worktree; guardas limpas. Nota aceita: `EntradaCodex` não guarda slot nem bônus, então o diálogo infere o slot pelo ícone e mostra a data no selo.
+- Merge com `--no-ff` em `main` depois da F5b. Conflito em `lib/app/rotas.dart` (casos `codex` e `fim`): ficaram `TelaCodex` e `TelaFim`, e `_TelaPlaceholder`, sem uso, saiu. `bash tool/check.sh` em `main`: 344 testes verdes (merge 9416315).

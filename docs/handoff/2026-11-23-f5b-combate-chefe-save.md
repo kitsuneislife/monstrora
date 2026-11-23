@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-argon-medium`) | Date: 2026-11-23
 - Branch: agy/f5b-combate-chefe-save (base: main @ 903daba, com F4 e F5a)
 - Worktree: `.worktrees/agy-f5b-combate-chefe-save`
-- Status: done
+- Status: merged
 
 ## Goal
 Uma partida vai do Início à vitória no chefe ou à morte, passa pela tela Fim, volta à Taverna, e fechar o app no meio não perde nada. `bash tool/check.sh` verde.
@@ -81,3 +81,8 @@ Os "Arquivos" das 4 tasks; `lib/app/rotas.dart` e `lib/ui/telas/inicio/tela_inic
 - Ao mesclar com `agy/f6a-revelacao-codex`, pode haver conflito simples em `_TelaPlaceholder` de `lib/app/rotas.dart` caso a F6a remova o placeholder ao ligar o `Codex`.
 - `iniciarCombateFixo` e `monstroFixoConteudo` foram mantidos em `PartidaController` (usados apenas na rota `debug` e em 4 arquivos de teste existentes das fases F2/F3/F4); fora da rota `debug`, nenhum diálogo v0 ou tela de debug permanece.
 - Os aceites manuais em emulador (T5.03 jogável e matar o app no andar 3 em T5.11) não foram executados por ausência de AVD/aparelho conectado no host; ficaram cobertos por testes de widget e simulação de reinício de `ProviderContainer` com `SharedPreferences.setMockInitialValues`.
+
+## Review (Claude, 2026-11-23)
+- 335 testes verdes no worktree; guardas de `lib/game`, durações e cores limpas. Lógica do `Save` conferida: versão desconhecida descarta só a partida, meta lida de forma tolerante e nunca apagada.
+- Desvio aceito: parâmetros mortos de `_TelaPlaceholder` removidos. Aceites manuais em emulador seguem pendentes (sem AVD), cobertos por testes de widget.
+- Merge com `--no-ff` em `main` (antes da F6a). `bash tool/check.sh` em `main` após as duas: 344 testes verdes.
