@@ -165,7 +165,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T5.11 · Save da meta e da partida
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 82%
 - Tamanho: M
 - Executor: agente

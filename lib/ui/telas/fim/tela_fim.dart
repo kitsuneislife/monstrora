@@ -64,6 +64,7 @@ class _TelaFimState extends ConsumerState<TelaFim> {
         return;
       }
       controlador.terminar();
+      controlador.apagarPartidaSalva();
     });
   }
 

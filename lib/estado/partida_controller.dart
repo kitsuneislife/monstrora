@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masmorra_viva/app/tempos.dart';
+import 'package:masmorra_viva/dados/save.dart';
 import 'package:masmorra_viva/estado/meta_controller.dart';
 import 'package:masmorra_viva/estado/providers_ia.dart';
 import 'package:masmorra_viva/game/combate.dart' as combate;
@@ -137,6 +139,7 @@ class PartidaController extends Notifier<Partida?> {
     _ultimoLootCombate = null;
     _feiticosLancados.clear();
     _ultimoResumoFim = null;
+    apagarPartidaSalva();
     _prefetch = Prefetch(
       fonte: ref.read(fonteConteudoProvider),
       local: ref.read(fonteLocalProvider),
@@ -449,10 +452,9 @@ class PartidaController extends Notifier<Partida?> {
       _combateAtual = null;
     }
 
-    _atualizarEstado(
-      partida.copyWith(mapa: mapaAtualizado),
-      forcarNotificacao: true,
-    );
+    final atualizada = partida.copyWith(mapa: mapaAtualizado);
+    _atualizarEstado(atualizada, forcarNotificacao: true);
+    _salvarPartidaAtual(atualizada);
   }
 
   /// Encerra a partida atual de forma idempotente e registra o resumo na meta.
@@ -484,6 +486,7 @@ class PartidaController extends Notifier<Partida?> {
       partida.copyWith(terminada: true),
       forcarNotificacao: true,
     );
+    apagarPartidaSalva();
   }
 
   /// Aplica a opção [indice] do evento ativo da sala atual e devolve o resultado.
@@ -527,10 +530,11 @@ class PartidaController extends Notifier<Partida?> {
     }
 
     final resultado = inventario.equiparItem(partida.heroi, item);
-    _atualizarEstado(
-      partida.copyWith(heroi: resultado.heroi),
-      forcarNotificacao: true,
-    );
+    final atualizada = partida.copyWith(heroi: resultado.heroi);
+    _atualizarEstado(atualizada, forcarNotificacao: true);
+    if (atualizada.salaAtual == null || atualizada.salaAtual!.resolvida) {
+      _salvarPartidaAtual(atualizada);
+    }
     if (item.raridade == Raridade.lendario) {
       ref.read(metaProvider.notifier).registrarItemLendario(item);
     }
@@ -545,10 +549,11 @@ class PartidaController extends Notifier<Partida?> {
     }
 
     final resultado = inventario.guardarItem(partida.heroi, item);
-    _atualizarEstado(
-      partida.copyWith(heroi: resultado.heroi),
-      forcarNotificacao: true,
-    );
+    final atualizada = partida.copyWith(heroi: resultado.heroi);
+    _atualizarEstado(atualizada, forcarNotificacao: true);
+    if (atualizada.salaAtual == null || atualizada.salaAtual!.resolvida) {
+      _salvarPartidaAtual(atualizada);
+    }
     if (item.raridade == Raridade.lendario) {
       ref.read(metaProvider.notifier).registrarItemLendario(item);
     }
@@ -836,6 +841,91 @@ class PartidaController extends Notifier<Partida?> {
     );
   }
 
+  /// Remove a partida salva do estado e do armazenamento local.
+  void apagarPartidaSalva() {
+    ref.read(partidaSalvaProvider.notifier).definir(null);
+    final save = ref.read(saveProvider);
+    if (save != null) {
+      unawaited(save.apagarPartida());
+    }
+  }
+
+  /// Restaura a partida salva em memória/disco e re-agenda conteúdo não salvo.
+  bool continuarPartidaSalva() {
+    final salva =
+        ref.read(partidaSalvaProvider) ??
+        ref.read(saveProvider)?.lerPartidaSalva();
+    if (salva == null) {
+      return state != null && !state!.terminada;
+    }
+
+    final partida = salva.partida;
+    if (partida.terminada) {
+      apagarPartidaSalva();
+      return false;
+    }
+
+    _feiticosLancados
+      ..clear()
+      ..addAll(salva.feiticos);
+    _combateAtual = null;
+    _ultimosEventos = const [];
+    _ultimoLootCombate = null;
+    _ultimoOuroCombate = 0;
+    _ultimoResumoFim = null;
+    _carregandoSala = false;
+    _resolvendo = false;
+    _julgando = false;
+
+    final prefetch = Prefetch(
+      fonte: ref.read(fonteConteudoProvider),
+      local: ref.read(fonteLocalProvider),
+    );
+    _prefetch = prefetch;
+
+    final salaAtual = partida.salaAtual;
+    final proximoAndar = salaAtual == null
+        ? Regras.andarInicial
+        : (salaAtual.resolvida ? salaAtual.andar + 1 : salaAtual.andar);
+
+    if (proximoAndar <= Regras.andarPreChefe) {
+      final precisaGerar = partida.mapa
+          .salasDoAndar(proximoAndar)
+          .any(
+            (s) =>
+                (s.tipo == TipoSala.combate && s.monstro == null) ||
+                (s.tipo == TipoSala.evento && s.evento == null),
+          );
+      if (precisaGerar) {
+        prefetch.agendarAndar(proximoAndar, partida.mapa);
+      }
+    }
+    if (proximoAndar >= 6 && partida.chefe == null) {
+      prefetch.agendarChefe(_montarResumo(partida));
+    }
+
+    _atualizarEstado(partida, forcarNotificacao: true);
+    return true;
+  }
+
+  void _salvarPartidaAtual(Partida partida) {
+    if (partida.terminada) {
+      apagarPartidaSalva();
+      return;
+    }
+    final salva = PartidaSalva(
+      partida: partida,
+      feiticos: List<resumo_fim.FeiticoRegistrado>.unmodifiable(
+        _feiticosLancados,
+      ),
+    );
+    ref.read(partidaSalvaProvider.notifier).definir(salva);
+    final save = ref.read(saveProvider);
+    if (save != null) {
+      unawaited(save.salvarPartida(partida, feiticos: salva.feiticos));
+    }
+  }
+
   void _atualizarEstado(Partida? novoEstado, {bool forcarNotificacao = false}) {
     if (_descartado) {
       return;
@@ -848,6 +938,25 @@ class PartidaController extends Notifier<Partida?> {
     }
   }
 }
+
+/// Controlador em memória do snapshot persistido da partida para exibir **Continuar**.
+class PartidaSalvaController extends Notifier<PartidaSalva?> {
+  @override
+  PartidaSalva? build() =>
+      ref.read(partidaSalvaInicialProvider) ??
+      ref.read(saveProvider)?.lerPartidaSalva();
+
+  /// Atualiza o snapshot salvo observado pela tela inicial.
+  void definir(PartidaSalva? valor) {
+    state = valor;
+  }
+}
+
+/// Provider global da partida salva disponível para retomada.
+final partidaSalvaProvider =
+    NotifierProvider<PartidaSalvaController, PartidaSalva?>(
+      PartidaSalvaController.new,
+    );
 
 /// Provider global da partida atual (`null` quando o jogador está fora de partida).
 final partidaProvider = NotifierProvider<PartidaController, Partida?>(

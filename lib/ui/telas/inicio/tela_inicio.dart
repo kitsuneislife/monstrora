@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
+import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
@@ -12,7 +13,9 @@ import 'package:masmorra_viva/ui/telas/inicio/folha_config.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Indica se existe partida salva para exibir o botão **Continuar** (T5.11).
-final temPartidaSalvaProvider = Provider<bool>((ref) => false);
+final temPartidaSalvaProvider = Provider<bool>(
+  (ref) => ref.watch(partidaSalvaProvider) != null,
+);
 
 /// Tela inicial do aplicativo com título, ações principais e configurações.
 class TelaInicio extends ConsumerWidget {
@@ -104,7 +107,13 @@ class TelaInicio extends ConsumerWidget {
                                   matiz: Matizes.sky,
                                   lip: Lip.md,
                                   semantica: 'Continuar',
-                                  onTap: () => irParaMapa(context),
+                                  onTap: () {
+                                    if (ref
+                                        .read(partidaProvider.notifier)
+                                        .continuarPartidaSalva()) {
+                                      irParaMapa(context);
+                                    }
+                                  },
                                   child: TextoContornado(
                                     'Continuar',
                                     contorno: Matizes.sky.edge,
