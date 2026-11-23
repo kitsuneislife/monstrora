@@ -98,7 +98,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T4.07 · Bateria de 50 feitiços offline
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 65%
 - Tamanho: M
 - Executor: agente
