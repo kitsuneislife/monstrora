@@ -3,7 +3,7 @@
 > **Summary.** Todas as telas do fluxo ligadas ao `PartidaController`: Início, Mapa, Combate final, Evento, Mochila, Baú, Fogueira, Chefe com fases, Fim com recorde, Taverna com compras, e o save da meta e da partida. Faixa 65–82%. Dia D5 (seg 23/11). Pronto quando dá para jogar do Início à vitória (ou morte) e voltar à Taverna, fechando o app no meio sem perder nada.
 
 ### T5.01 · Rotas e tela Início
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 65%
 - Tamanho: P
 - Executor: agente
