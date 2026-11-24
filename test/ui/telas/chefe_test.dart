@@ -102,9 +102,9 @@ void main() {
             .definirMeta(
               const Meta(
                 niveisMelhorias: {
-                  Melhoria.coracaoDePedra: 8,
-                  Melhoria.bracoForte: 4,
-                  Melhoria.peleGrossa: 6,
+                  Melhoria.coracaoDePedra: 20,
+                  Melhoria.bracoForte: 10,
+                  Melhoria.peleGrossa: 10,
                   Melhoria.mochilaVelha: 2,
                 },
               ),
@@ -192,8 +192,8 @@ void main() {
                 ResultadoCombate.emAndamento &&
             passo < 40) {
           passo++;
-          await tester.ensureVisible(encontrarChunk('Atacar'));
-          await tester.tap(encontrarChunk('Atacar'));
+          await tester.ensureVisible(encontrarChunk('Investida'));
+          await tester.tap(encontrarChunk('Investida'));
           await tester.pumpAndSettle();
 
           if (find.text(falaFase2).evaluate().isNotEmpty) {

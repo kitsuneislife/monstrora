@@ -190,7 +190,7 @@ void main() {
         controller.definirResolvendo(true);
         await tester.pump();
         expect(
-          tester.widget<Chunk>(encontrarChunk('Atacar')).habilitado,
+          tester.widget<Chunk>(encontrarChunk('Investida')).habilitado,
           isFalse,
         );
         expect(
@@ -230,7 +230,7 @@ void main() {
               .widget<Chunk>(
                 find.descendant(
                   of: find.byType(TelaCombate),
-                  matching: encontrarChunk('Atacar'),
+                  matching: encontrarChunk('Investida'),
                 ),
               )
               .habilitado,
@@ -271,8 +271,8 @@ void main() {
         while (controller.combateAtual != null &&
             controller.combateAtual!.resultado ==
                 ResultadoCombate.emAndamento) {
-          await tester.ensureVisible(encontrarChunk('Atacar'));
-          await tester.tap(encontrarChunk('Atacar'));
+          await tester.ensureVisible(encontrarChunk('Investida'));
+          await tester.tap(encontrarChunk('Investida'));
           await tester.pumpAndSettle();
         }
 
@@ -343,8 +343,8 @@ void main() {
         while (controller.combateAtual != null &&
             controller.combateAtual!.resultado ==
                 ResultadoCombate.emAndamento) {
-          await tester.ensureVisible(encontrarChunk('Atacar'));
-          await tester.tap(encontrarChunk('Atacar'));
+          await tester.ensureVisible(encontrarChunk('Investida'));
+          await tester.tap(encontrarChunk('Investida'));
           await tester.pumpAndSettle();
         }
 
@@ -406,8 +406,8 @@ void main() {
 
       while (controller.combateAtual != null &&
           controller.combateAtual!.resultado == ResultadoCombate.emAndamento) {
-        await tester.ensureVisible(encontrarChunk('Atacar'));
-        await tester.tap(encontrarChunk('Atacar'));
+        await tester.ensureVisible(encontrarChunk('Investida'));
+        await tester.tap(encontrarChunk('Investida'));
         await tester.pumpAndSettle();
       }
 

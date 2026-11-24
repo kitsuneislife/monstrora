@@ -14,6 +14,7 @@ import 'package:masmorra_viva/game/inventario.dart' as inventario;
 import 'package:masmorra_viva/game/loot.dart' as loot;
 import 'package:masmorra_viva/game/mapa.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
+import 'package:masmorra_viva/game/modelos/criatura.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/partes_monstro.dart';
 import 'package:masmorra_viva/game/modelos/partida.dart';
@@ -123,12 +124,12 @@ class PartidaController extends Notifier<Partida?> {
   /// Total de Feitiços Livres permitidos por combate segundo a meta atual.
   int get totalFeiticosCombate => feiticosPorCombate(ref.read(metaProvider));
 
-  /// Inicia uma nova partida determinística a partir de [semente] e da meta atual.
-  Partida novaPartida(int semente) {
+  /// Inicia uma nova partida determinística a partir de [semente], [inicial] e da meta atual.
+  Partida novaPartida(int semente, {Elemento inicial = Elemento.fogo}) {
     final meta = ref.read(metaProvider);
     final rng = Rng(semente);
     final mapa = gerarMapa(rng);
-    final heroi = heroiInicial(meta);
+    final heroi = heroiInicial(meta, inicial: inicial);
     final feiticos = feiticosPorCombate(meta);
 
     _combateAtual = null;
@@ -276,6 +277,7 @@ class PartidaController extends Notifier<Partida?> {
       monstro: monstro,
       andar: andar,
       feiticosRestantes: feiticos,
+      rng: rng,
     );
     _ultimosEventos = const [];
     _prefetch = null;
@@ -296,8 +298,18 @@ class PartidaController extends Notifier<Partida?> {
     _atualizarEstado(partida, forcarNotificacao: true);
   }
 
-  /// Executa um ataque básico no combate ativo e devolve os eventos gerados.
-  List<combate.EventoCombate> atacar() => _executarAcaoCombate(combate.atacar);
+  /// Executa o golpe [indice] da criatura ativa e devolve os eventos gerados.
+  List<combate.EventoCombate> golpear(int indice) => _executarAcaoCombate(
+    (estado, rng) => combate.golpear(estado, indice, rng),
+  );
+
+  /// Troca a criatura ativa para [indice] gastando o turno e devolve os eventos gerados.
+  List<combate.EventoCombate> trocar(int indice) => _executarAcaoCombate(
+    (estado, rng) => combate.trocar(estado, indice, rng),
+  );
+
+  /// Atalho para executar o golpe neutro (índice 0) da criatura ativa.
+  List<combate.EventoCombate> atacar() => golpear(0);
 
   /// Executa a postura defensiva no combate ativo e devolve os eventos gerados.
   List<combate.EventoCombate> defender() =>
@@ -588,17 +600,25 @@ class PartidaController extends Notifier<Partida?> {
     }
 
     final heroi = partida.heroi;
-    final cura = (heroi.pvMax * Regras.curaFogueiraFracao).round();
-    final novoPv = min(heroi.pvMax, heroi.pv + cura);
-    final curado = novoPv - heroi.pv;
+    var totalCurado = 0;
+    final novaEquipe = List<Criatura>.unmodifiable([
+      for (final criatura in heroi.equipe)
+        () {
+          final pvMax = heroi.pvMaxDe(criatura);
+          final cura = (pvMax * Regras.curaFogueiraFracao).round();
+          final novoPv = min(pvMax, criatura.pv + cura);
+          totalCurado += novoPv - criatura.pv;
+          return criatura.copyWith(pv: novoPv);
+        }(),
+    ]);
 
-    if (curado > 0) {
+    if (totalCurado > 0) {
       _atualizarEstado(
-        partida.copyWith(heroi: heroi.copyWith(pv: novoPv)),
+        partida.copyWith(heroi: heroi.copyWith(equipe: novaEquipe)),
         forcarNotificacao: true,
       );
     }
-    return curado;
+    return totalCurado;
   }
 
   int _contadorItensGerados = 0;
@@ -722,8 +742,12 @@ class PartidaController extends Notifier<Partida?> {
       _ultimoLootCombate = null;
     }
 
+    final heroiComXp = atualizada.heroi.aplicarXpVitoria(estadoVitoria.andar);
+    _combateAtual = estadoVitoria.copyWith(heroi: heroiComXp);
+
     final finalizada = atualizada.copyWith(
       contadorRng: rng.avancos,
+      heroi: heroiComXp,
       ouroGanho: atualizada.ouroGanho + ouro,
       monstrosDerrotados: List<String>.unmodifiable([
         ...atualizada.monstrosDerrotados,
@@ -763,6 +787,7 @@ class PartidaController extends Notifier<Partida?> {
     _ultimoOuroCombate = 0;
     _ultimoLootCombate = null;
 
+    final rng = Rng(partida.semente, avancos: partida.contadorRng);
     switch (destino.tipo) {
       case TipoSala.combate:
         final conteudo = destino.monstro ?? monstroFixoConteudo;
@@ -772,6 +797,7 @@ class PartidaController extends Notifier<Partida?> {
           monstro: monstro,
           andar: destino.andar,
           feiticosRestantes: feiticos,
+          rng: rng,
         );
       case TipoSala.chefe:
         final conteudoChefe =
@@ -786,6 +812,7 @@ class PartidaController extends Notifier<Partida?> {
           monstro: chefe,
           andar: destino.andar,
           feiticosRestantes: feiticos,
+          rng: rng,
         );
       case TipoSala.fogueira:
       case TipoSala.evento:
@@ -794,6 +821,7 @@ class PartidaController extends Notifier<Partida?> {
     }
 
     final atualizada = partida.copyWith(
+      contadorRng: rng.avancos,
       salaAtualAndar: destino.andar,
       salaAtualColuna: destino.coluna,
       heroi: heroiAtualizado,

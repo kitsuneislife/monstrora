@@ -282,11 +282,11 @@ void main() {
         );
         expect(
           find.bySemanticsLabel(
-            'Sua vida: ${combate.heroi.pv} de ${combate.heroi.pvMax}',
+            '${combate.heroi.criaturaAtiva.conteudo.nome}: ${combate.heroi.pv} de ${combate.heroi.pvMax}',
           ),
           findsOneWidget,
         );
-        expect(find.bySemanticsLabel('Atacar'), findsOneWidget);
+        expect(find.bySemanticsLabel('Investida'), findsOneWidget);
         expect(find.bySemanticsLabel('Defender'), findsOneWidget);
         expect(find.bySemanticsLabel('Item (1)'), findsOneWidget);
         expect(

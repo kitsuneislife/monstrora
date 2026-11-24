@@ -15,6 +15,7 @@ import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/monstro.dart';
 import 'package:masmorra_viva/game/modelos/status.dart';
 import 'package:masmorra_viva/game/regras.dart';
+import 'package:masmorra_viva/game/tipos.dart';
 import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/servicos/sons.dart';
 import 'package:masmorra_viva/servicos/vibracao.dart';
@@ -354,9 +355,13 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     }
   }
 
-  void _atacar(PartidaController controlador, {required bool semAnimacao}) {
+  void _golpear(
+    PartidaController controlador,
+    int indice, {
+    required bool semAnimacao,
+  }) {
     _limparNarracaoEspecial();
-    final eventos = controlador.atacar();
+    final eventos = controlador.golpear(indice);
     _controladorEfeitos.reproduzirEventos(eventos);
     _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
   }
@@ -739,7 +744,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                   runSpacing: Espaco.s2,
                                   children: [
                                     Selo(
-                                      'Fraca a ${monstro.conteudo.fraqueza.name}',
+                                      'Fraca a ${fraquezaDe(monstro.elemento).name}',
                                       matiz: Matizes.orange,
                                     ),
                                     Selo(
@@ -824,7 +829,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                   valor: heroi.pv,
                                   maximo: heroi.pvMax,
                                   matiz: Matizes.green,
-                                  rotulo: 'Sua vida',
+                                  rotulo: heroi.criaturaAtiva.conteudo.nome,
                                 ),
                                 const SizedBox(height: Espaco.s3),
                                 BotoesCombate(
@@ -834,8 +839,17 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                       controlador.totalFeiticosCombate,
                                   habilitado: acoesHabilitadas,
                                   reduzirMovimento: semMovimento,
-                                  onAtacar: () => _atacar(
+                                  golpes: heroi.criaturaAtiva.golpes,
+                                  recargaForte:
+                                      heroi.criaturaAtiva.recargaForte,
+                                  onGolpear: (indice) => _golpear(
                                     controlador,
+                                    indice,
+                                    semAnimacao: semMovimento,
+                                  ),
+                                  onAtacar: () => _golpear(
+                                    controlador,
+                                    0,
                                     semAnimacao: semMovimento,
                                   ),
                                   onDefender: () => _defender(

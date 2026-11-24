@@ -68,7 +68,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 ## Bloco B · Combate jogável
 
 ### T8.05 · Controller com equipe e escolha inicial
-- Estado: pendente · Tamanho: M · Executor: agente
+- Estado: feita · Tamanho: M · Executor: agente
 - Depende de: T8.03
 - Arquivos: `lib/estado/partida_controller.dart`, `assets/fallback.json` (3 iniciais fixas)
 - Fazer:
