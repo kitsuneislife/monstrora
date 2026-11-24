@@ -88,7 +88,16 @@ void _agirBotEsperto(PartidaController ctl) {
     }
   }
 
-  // 3. Melhor golpe disponível considerando multiplicador de tipo.
+  // 3. Doma quando a chance é >= 0,5, tem isca e a equipe tem vaga.
+  final chanceDomar = ctl.chanceDomarAtual;
+  if (chanceDomar != null &&
+      chanceDomar >= 0.5 &&
+      heroi.equipe.length < Regras.maxEquipe) {
+    ctl.domar();
+    return;
+  }
+
+  // 4. Melhor golpe disponível considerando multiplicador de tipo.
   final golpes = ativa.golpes;
   var melhorIndice = 0;
   var melhorPontuacao = -1.0;

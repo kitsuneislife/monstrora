@@ -38,6 +38,7 @@ abstract final class Regras {
   static const double bonusDomarAtordoado = 0.15;
   static const double chanceDomarMax = 0.95;
   static int nivelDomado(int andar) => 1 + (andar - 1) ~/ 2;
+  static const double chanceIscaBau = 0.20;
 
   // Combate
   static const int danoMinimo = 1;
@@ -178,6 +179,8 @@ abstract final class Regras {
   static const int bonusFeiticoSegundaFaisca = 1;
   static const List<int> custosMochilaVelha = [50];
   static const int bonusPocaoMochilaVelha = 1;
+  static const List<int> custosBolsaDeIscas = [40, 80];
+  static const int bonusIscaBolsaDeIscas = 1;
 
   // Feitiço Livre
   static int poderBaseFeitico(int andar) => 6 + 2 * andar;

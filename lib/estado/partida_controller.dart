@@ -319,6 +319,59 @@ class PartidaController extends Notifier<Partida?> {
   List<combate.EventoCombate> usarPocao() =>
       _executarAcaoCombate(combate.executarUsarPocao);
 
+  /// Tenta domar o monstro ativo gastando 1 isca e devolve os eventos gerados.
+  List<combate.EventoCombate> domar() => _executarAcaoCombate(combate.domar);
+
+  /// Chance atual de domar o monstro, ou `null` se não for possível domar agora.
+  double? get chanceDomarAtual {
+    final partida = state;
+    final atual = _combateAtual;
+    if (partida == null ||
+        partida.terminada ||
+        atual == null ||
+        atual.resultado != combate.ResultadoCombate.emAndamento ||
+        atual.monstro.ehChefe ||
+        atual.heroi.iscas <= 0) {
+      return null;
+    }
+    return combate.chanceDomar(atual.monstro);
+  }
+
+  /// Criatura recém-domada aguardando decisão quando a equipe já estava cheia.
+  Criatura? get domadaPendente => _combateAtual?.domadaPendente;
+
+  /// Substitui a criatura de [indice] pela [domadaPendente] e limpa a pendência.
+  void soltarParaDomar(int indice) {
+    final partida = state;
+    final atual = _combateAtual;
+    final pendente = atual?.domadaPendente;
+    if (partida == null || atual == null || pendente == null) {
+      return;
+    }
+    RangeError.checkValidIndex(indice, atual.heroi.equipe, 'indice');
+    final novaEquipe = List<Criatura>.unmodifiable([
+      for (var i = 0; i < atual.heroi.equipe.length; i++)
+        i == indice ? pendente : atual.heroi.equipe[i],
+    ]);
+    final novoHeroi = atual.heroi.copyWith(equipe: novaEquipe);
+    _combateAtual = atual.copyWith(heroi: novoHeroi, domadaPendente: null);
+    _atualizarEstado(
+      partida.copyWith(heroi: novoHeroi),
+      forcarNotificacao: true,
+    );
+  }
+
+  /// Descarta a [domadaPendente] mantendo a equipe atual intacta.
+  void desistirDomada() {
+    final partida = state;
+    final atual = _combateAtual;
+    if (partida == null || atual == null || atual.domadaPendente == null) {
+      return;
+    }
+    _combateAtual = atual.copyWith(domadaPendente: null);
+    _atualizarEstado(partida, forcarNotificacao: true);
+  }
+
   /// Conjura um Feitiço Livre com [textoBruto], respeitando a espera mínima de 1,2 s.
   Future<ResultadoFeitico?> lancarFeitico(String textoBruto) async {
     final partida = state;
@@ -641,7 +694,13 @@ class PartidaController extends Notifier<Partida?> {
         deBau: true,
         sorte: partidaAtual.heroi.temEfeito(EfeitoItem.sorte),
       );
-      partidaAtual = partidaAtual.copyWith(contadorRng: rng.avancos);
+      final ganhouIsca = rng.chance(Regras.chanceIscaBau);
+      partidaAtual = partidaAtual.copyWith(
+        contadorRng: rng.avancos,
+        heroi: ganhouIsca
+            ? partidaAtual.heroi.copyWith(iscas: partidaAtual.heroi.iscas + 1)
+            : partidaAtual.heroi,
+      );
       _atualizarEstado(partidaAtual);
     }
 
@@ -733,7 +792,10 @@ class PartidaController extends Notifier<Partida?> {
     ref.read(metaProvider.notifier).adicionarOuro(ouro);
     _ultimoOuroCombate = ouro;
 
-    if (!estadoVitoria.monstro.ehChefe) {
+    final foiDomado = estadoVitoria.log.any(
+      (e) => e.tipo == combate.TipoEventoCombate.domado,
+    );
+    if (!estadoVitoria.monstro.ehChefe && !foiDomado) {
       final temSorte = estadoVitoria.heroi.temEfeito(EfeitoItem.sorte);
       _ultimoLootCombate = loot.caiItem(rng, sorte: temSorte)
           ? loot.sortearItem(rng, deBau: false, sorte: temSorte)
