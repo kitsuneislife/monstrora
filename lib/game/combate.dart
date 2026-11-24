@@ -478,16 +478,40 @@ Intencao sortearIntencao(Monstro monstro, Heroi heroi, Rng rng) {
   );
 }
 
+/// Sorteia um [Traco] para o [andar] usando a [rng] da partida.
+///
+/// Monstros [elite] sempre recebem um traço; comuns usam [Regras.chanceTraco].
+Traco? sortearTraco(int andar, Rng rng, {bool elite = false}) {
+  if (elite) {
+    return rng.escolher(Traco.values);
+  }
+  return rng.chance(Regras.chanceTraco(andar))
+      ? rng.escolher(Traco.values)
+      : null;
+}
+
 /// Instancia um [Monstro] calculando seus atributos a partir do [andar].
-Monstro criarMonstro(ConteudoMonstro conteudo, int andar) {
-  final pv = Regras.pvMonstro(andar);
+Monstro criarMonstro(
+  ConteudoMonstro conteudo,
+  int andar, {
+  Traco? traco,
+  bool elite = false,
+  Rng? rng,
+}) {
+  final pvBase = Regras.pvMonstro(andar);
+  final pv = elite ? (pvBase * Regras.multPvElite).round() : pvBase;
+  final atq = Regras.atqMonstro(andar) + (elite ? Regras.bonusAtqElite : 0);
+  final tracoResolvido =
+      traco ?? (rng != null ? sortearTraco(andar, rng, elite: elite) : null);
   return Monstro(
     conteudo: conteudo,
     pv: pv,
     pvMax: pv,
-    atq: Regras.atqMonstro(andar),
+    atq: atq,
     def: Regras.defMonstro(andar),
     elementoAtual: conteudo.elemento,
+    traco: tracoResolvido,
+    elite: elite,
   );
 }
 

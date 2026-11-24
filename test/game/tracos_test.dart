@@ -267,5 +267,59 @@ void main() {
         expect(descricaoTraco(traco), isNotEmpty);
       }
     });
+
+    test('sortearTraco respeita chance por andar e limite 0.6; elite sempre tem traço', () {
+      expect(Regras.chanceTraco(1), closeTo(0.10, 1e-9));
+      expect(Regras.chanceTraco(4), closeTo(0.40, 1e-9));
+      expect(Regras.chanceTraco(6), closeTo(0.60, 1e-9));
+      expect(Regras.chanceTraco(7), closeTo(0.60, 1e-9));
+
+      var comTracoAndar1 = 0;
+      var comTracoAndar7 = 0;
+      final rng1 = Rng(100);
+      final rng7 = Rng(200);
+      const amostras = 500;
+      for (var i = 0; i < amostras; i++) {
+        if (sortearTraco(1, rng1) != null) comTracoAndar1++;
+        if (sortearTraco(7, rng7) != null) comTracoAndar7++;
+      }
+      expect(comTracoAndar1, greaterThan(20));
+      expect(comTracoAndar1, lessThan(90));
+      expect(comTracoAndar7, greaterThan(250));
+      expect(comTracoAndar7, lessThan(350));
+
+      final rngElite = Rng(300);
+      for (var i = 0; i < 30; i++) {
+        final elite = criarMonstro(
+          _conteudo(),
+          5,
+          elite: true,
+          rng: rngElite,
+        );
+        expect(elite.elite, isTrue);
+        expect(elite.traco, isNotNull);
+        expect(elite.pvMax, (Regras.pvMonstro(5) * Regras.multPvElite).round());
+        expect(elite.atq, Regras.atqMonstro(5) + Regras.bonusAtqElite);
+      }
+
+      final eliteJson = criarMonstro(
+        _conteudo(),
+        4,
+        traco: Traco.furioso,
+        elite: true,
+      ).toJson();
+      final eliteReconstruido = Monstro.fromJson(eliteJson);
+      expect(eliteReconstruido.elite, isTrue);
+      expect(eliteReconstruido.traco, Traco.furioso);
+
+      eliteJson.remove('elite');
+      expect(Monstro.fromJson(eliteJson).elite, isFalse);
+
+      final chefe = criarChefe(
+        ConteudoChefe(monstro: _conteudo(), falasFases: const []),
+      );
+      expect(chefe.traco, isNull);
+      expect(chefe.elite, isFalse);
+    });
   });
 }

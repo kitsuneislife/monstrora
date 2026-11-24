@@ -69,13 +69,19 @@ abstract final class Regras {
   static int atqMonstro(int andar) => 2 + andar;
   static int defMonstro(int andar) => andar ~/ 3; // provisório D-01
 
-  // Traços de monstro (F8g)
+  // Traços de monstro e elites (F8g)
   static const double fatorBlindado = 0.5;
   static const double fracaoEspinhoso = 0.2;
   static const double fracaoRegenera = 0.08;
   static const double multFurioso = 1.5;
   static const double limiarFurioso = 0.5;
   static const double multOportunista = 1.5;
+  static const double chanceTracoPorAndar = 0.10;
+  static const double chanceTracoMax = 0.6;
+  static double chanceTraco(int andar) =>
+      (chanceTracoPorAndar * andar).clamp(0.0, chanceTracoMax);
+  static const double multPvElite = 1.4;
+  static const int bonusAtqElite = 2;
 
   // Intenção do inimigo (F8)
   static const int pesoIntencaoAtaque = 55;

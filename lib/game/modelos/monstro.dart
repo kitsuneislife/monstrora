@@ -22,6 +22,7 @@ class Monstro {
     this.fase = Regras.faseInicial,
     this.falasChefe = const [],
     this.traco,
+    this.elite = false,
   });
 
   /// Reconstrói [Monstro] a partir de JSON.
@@ -53,6 +54,7 @@ class Monstro {
       traco: json['traco'] == null
           ? null
           : Traco.values.byName(json['traco'] as String),
+      elite: json['elite'] as bool? ?? false,
     );
   }
 
@@ -92,6 +94,9 @@ class Monstro {
   /// Traço estratégico opcional do monstro.
   final Traco? traco;
 
+  /// Indica se este inimigo é um monstro de elite.
+  final bool elite;
+
   /// Retorna uma cópia com os campos informados alterados.
   Monstro copyWith({
     ConteudoMonstro? conteudo,
@@ -105,6 +110,7 @@ class Monstro {
     int? fase,
     List<String>? falasChefe,
     Object? traco = _ausente,
+    bool? elite,
   }) {
     return Monstro(
       conteudo: conteudo ?? this.conteudo,
@@ -118,6 +124,7 @@ class Monstro {
       fase: fase ?? this.fase,
       falasChefe: falasChefe ?? this.falasChefe,
       traco: identical(traco, _ausente) ? this.traco : traco as Traco?,
+      elite: elite ?? this.elite,
     );
   }
 
@@ -134,6 +141,7 @@ class Monstro {
     'fase': fase,
     'falasChefe': falasChefe,
     'traco': traco?.name,
+    'elite': elite,
   };
 
   @override
@@ -151,7 +159,8 @@ class Monstro {
           ehChefe == other.ehChefe &&
           fase == other.fase &&
           _listasIguais(falasChefe, other.falasChefe) &&
-          traco == other.traco;
+          traco == other.traco &&
+          elite == other.elite;
 
   @override
   int get hashCode => Object.hash(
@@ -166,6 +175,7 @@ class Monstro {
     fase,
     Object.hashAll(falasChefe),
     traco,
+    elite,
   );
 }
 
