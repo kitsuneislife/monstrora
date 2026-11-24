@@ -12,9 +12,11 @@ import 'package:masmorra_viva/game/combate.dart';
 import 'package:masmorra_viva/game/entrada_feitico.dart';
 import 'package:masmorra_viva/game/feitico.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
+import 'package:masmorra_viva/game/modelos/monstro.dart';
 import 'package:masmorra_viva/game/modelos/status.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
+import 'package:masmorra_viva/servicos/voz.dart';
 import 'package:masmorra_viva/ui/jogo/efeitos_combate.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
 import 'package:masmorra_viva/ui/jogo/texto_maquina.dart';
@@ -53,10 +55,12 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
   final LimitadorEnvio _limitadorEnvio = LimitadorEnvio();
   final Set<int> _fasesExibidas = <int>{};
   late final AnimationController _feedbackController;
+  late final Voz _voz;
 
   bool _folhaFeiticoAberta = false;
   bool _folhaVitoriaAberta = false;
   bool _ouroDisparado = false;
+  bool _falaEntradaChefeTocada = false;
   bool _resolvendoTransicao = false;
   bool _navegouFim = false;
   bool _saindoPorFuga = false;
@@ -69,6 +73,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
   @override
   void initState() {
     super.initState();
+    _voz = ref.read(vozProvider);
     _feedbackController = AnimationController(
       vsync: this,
       duration: Tempos.numeroSobe,
@@ -77,6 +82,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
 
   @override
   void dispose() {
+    unawaited(_voz.parar());
     _feedbackController
       ..removeStatusListener(_aoMudarStatusFeedback)
       ..dispose();
@@ -192,6 +198,12 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
         _controladorEfeitos.dispararOuro();
       }
       final ehChefe = combate.monstro.ehChefe;
+      if (ehChefe) {
+        final falaDerrota = combate.monstro.conteudo.falaDerrota.trim();
+        if (falaDerrota.isNotEmpty) {
+          unawaited(_voz.falar(falaDerrota));
+        }
+      }
       final ouro = controlador.ultimoOuroCombate > 0
           ? controlador.ultimoOuroCombate
           : (ehChefe ? Regras.ouroChefe : Regras.ouroMonstro(combate.andar));
@@ -423,6 +435,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
           setState(() {
             _narracaoEspecial = falas.join('\n');
           });
+          unawaited(_voz.falar(falas.join(' ')));
         }
         return;
       }
@@ -445,6 +458,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
           setState(() {
             _narracaoEspecial = fala;
           });
+          unawaited(_voz.falar(fala));
         }
       }
     } finally {
@@ -457,6 +471,34 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
         _resolvendoTransicao = false;
       }
     }
+  }
+
+  String _textoEntradaMonstro(Monstro monstro) {
+    final entrada = monstro.conteudo.falaEntrada.trim();
+    if (entrada.isNotEmpty) {
+      return entrada;
+    }
+    if (monstro.falasChefe.isNotEmpty) {
+      return monstro.falasChefe.first.trim();
+    }
+    return '';
+  }
+
+  void _agendarFalaEntradaChefe(Monstro monstro) {
+    if (_falaEntradaChefeTocada || !monstro.ehChefe) {
+      return;
+    }
+    final fala = _textoEntradaMonstro(monstro);
+    if (fala.isEmpty) {
+      return;
+    }
+    _falaEntradaChefeTocada = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      unawaited(_voz.falar(fala));
+    });
   }
 
   String _textoNarracao(
@@ -473,14 +515,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
           evento.descricao!.trim(),
     ];
     if (descricoes.isEmpty) {
-      final entrada = combate.monstro.conteudo.falaEntrada.trim();
-      if (entrada.isNotEmpty) {
-        return entrada;
-      }
-      if (combate.monstro.falasChefe.isNotEmpty) {
-        return combate.monstro.falasChefe.first;
-      }
-      return '';
+      return _textoEntradaMonstro(combate.monstro);
     }
     return descricoes.join('\n');
   }
@@ -582,6 +617,11 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     }
 
     final semMovimento = reduzirMovimento(context, ref: ref);
+
+    if (combate.monstro.ehChefe &&
+        combate.resultado == ResultadoCombate.emAndamento) {
+      _agendarFalaEntradaChefe(combate.monstro);
+    }
 
     if (!_folhaFeiticoAberta) {
       if (combate.resultado == ResultadoCombate.fuga) {

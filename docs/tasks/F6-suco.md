@@ -70,7 +70,7 @@
 - Verificar: `bash tool/check.sh` e `du -sh assets/sfx`
 
 ### T6.05 · Voz do chefe
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 89%
 - Tamanho: P
 - Executor: agente
