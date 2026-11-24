@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-24
 - Branch: agy/f8g-estrategia (base: main @ a6230e0)
 - Worktree: `.worktrees/agy-f8g-estrategia`
-- Status: open
+- Status: blocked
 
 ## Goal
 Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras`.
@@ -83,3 +83,24 @@ Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras`.
 - Se uma meta não fechar depois de ajustes razoáveis, registre os números, escreva o porquê no Result e entregue mesmo assim.
 
 ## Result (Gemini fills this in)
+
+Blocked before implementation due to a scope conflict with `TipoSala.elite`:
+
+1. **Compile blocker outside Scope (`lib/app/rotas.dart:90-95`).**
+   `irParaSala` uses an exhaustive Dart 3 switch expression on `TipoSala`:
+   ```dart
+   final rota = switch (tipo) {
+     TipoSala.combate || TipoSala.chefe => Rotas.combate,
+     TipoSala.evento => Rotas.evento,
+     TipoSala.bau => Rotas.bau,
+     TipoSala.fogueira => Rotas.fogueira,
+   };
+   ```
+   Adding `TipoSala.elite` to `lib/game/modelos/sala.dart` breaks compilation (`dart analyze` and `flutter test`) unless `lib/app/rotas.dart` also maps `TipoSala.elite => Rotas.combate`. However, `lib/app/` is explicitly listed in **Out of scope** ("estão com outro brief em paralelo: não toque").
+
+   **Question:** May I edit `lib/app/rotas.dart` (one-line addition of `TipoSala.elite` to `TipoSala.combate || TipoSala.chefe`), or should `TipoSala.elite` wait / be modeled differently (e.g. `bool elite` on `Sala`)?
+
+2. **Content generation for elite rooms (`lib/ia/` is Out of scope).**
+   `FonteLocal.gerarAndar` (`lib/ia/fonte_local.dart:135`), `FonteRemota` (`lib/ia/fonte_remota.dart:174,186,218`), and `prompts.dart:34` only generate monsters when `tipo == TipoSala.combate`. Without touching `lib/ia/`, `PartidaController` can pass a shallow copy of `Mapa` with `TipoSala.elite` mapped to `TipoSala.combate` when calling `prefetch.agendarAndar` / `prefetch.obterAndar`, so elite rooms still receive generated monsters. Please confirm if that adapter in `partida_controller.dart` is acceptable (or if `lib/ia/` should be left for Claude after merge).
+
+No code files have been modified yet; waiting for a decision on item 1 before proceeding.
