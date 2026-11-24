@@ -58,6 +58,21 @@ int _encontrarSementeComSegundoD6Maior() {
   throw StateError('Nenhuma semente encontrada com primeiro d6 < segundo d6.');
 }
 
+Heroi _heroi({
+  int pv = Regras.pvInicial,
+  int pvBase = Regras.pvInicial,
+  int atqBase = Regras.atqInicial,
+  int defBase = Regras.defInicial,
+  Equipamento equipamento = const Equipamento(),
+  int pocoes = 0,
+}) => Heroi(
+  bonusPv: pvBase - Regras.pvInicial,
+  bonusAtq: atqBase - Regras.atqInicial,
+  bonusDef: defBase - Regras.defInicial,
+  equipamento: equipamento,
+  pocoes: pocoes,
+).copyWith(pv: pv);
+
 void main() {
   group('criarChefe', () {
     test('calcula atributos do andar 8 com multiplicadores e falas', () {
@@ -81,7 +96,7 @@ void main() {
       final conteudo = _conteudoChefe();
       // Chefe com 65 PV (fase 1, DEF 2). Herói ATQ 7 + d6(3) - 2 = 8 dano -> PV 57 (<= 60%).
       final chefe = criarChefe(conteudo).copyWith(pv: 65);
-      const heroi = Heroi(pv: 100, pvBase: 100, atqBase: 7);
+      final heroi = _heroi(pv: 100, pvBase: 100, atqBase: 7);
       final estado = iniciarCombate(
         heroi: heroi,
         monstro: chefe,
@@ -120,7 +135,7 @@ void main() {
       // Herói ATQ 7 + d6(2) - 2 = 7 dano -> PV 23 (<= 25%).
       final chefeFase2 = criarChefe(conteudo)
           .copyWith(pv: 30, fase: Regras.fase2, atq: 13);
-      const heroi = Heroi(pv: 100, pvBase: 100, atqBase: 7);
+      final heroi = _heroi(pv: 100, pvBase: 100, atqBase: 7);
       final estado = iniciarCombate(
         heroi: heroi,
         monstro: chefeFase2,
@@ -148,7 +163,7 @@ void main() {
       expect(d6Primeiro, lessThan(d6Segundo));
 
       final estadoFase3 = iniciarCombate(
-        heroi: const Heroi(pv: 100, pvBase: 100),
+        heroi: _heroi(pv: 100, pvBase: 100),
         monstro: golpe.estado.monstro,
         andar: Regras.andarChefe,
         feiticosRestantes: 1,
@@ -183,7 +198,7 @@ void main() {
       // Chefe com 70 PV (fase 1, ATQ 12, DEF 2).
       // Herói ATQ 48 + d6(4) - 2 = 50 dano -> PV 20 (cruza 60% e 25% no mesmo golpe).
       final chefe = criarChefe(conteudo).copyWith(pv: 70);
-      const heroi = Heroi(pv: 100, pvBase: 100, atqBase: 48);
+      final heroi = _heroi(pv: 100, pvBase: 100, atqBase: 48);
       final estado = iniciarCombate(
         heroi: heroi,
         monstro: chefe,
@@ -222,7 +237,7 @@ void main() {
 
       // Mesmo levando dano que mantém PV acima de 25%, fase 3 não regride nem reemite.
       final estado = iniciarCombate(
-        heroi: const Heroi(pv: 100, pvBase: 100),
+        heroi: _heroi(pv: 100, pvBase: 100),
         monstro: chefeFase3Alto,
         andar: Regras.andarChefe,
         feiticosRestantes: 1,
@@ -240,7 +255,7 @@ void main() {
       final conteudo = _conteudoChefe();
       final chefe = criarChefe(conteudo).copyWith(pv: 61);
       final base = iniciarCombate(
-        heroi: const Heroi(pv: 100, pvBase: 100),
+        heroi: _heroi(pv: 100, pvBase: 100),
         monstro: chefe,
         andar: Regras.andarChefe,
         feiticosRestantes: 1,
@@ -279,7 +294,7 @@ void main() {
       final conteudo = _conteudoChefe();
       // Chefe em fase 1 com 70 PV sofre dano letal em um golpe.
       final chefe = criarChefe(conteudo).copyWith(pv: 70);
-      const heroi = Heroi(pv: 100, pvBase: 100, atqBase: 200);
+      final heroi = _heroi(pv: 100, pvBase: 100, atqBase: 200);
       final estado = iniciarCombate(
         heroi: heroi,
         monstro: chefe,
@@ -306,7 +321,7 @@ void main() {
       // Também não emite trocaFase quando queimadura mata o chefe.
       final chefeQueimando = aplicarStatus(
         iniciarCombate(
-          heroi: const Heroi(pv: 100, pvBase: 100),
+          heroi: _heroi(pv: 100, pvBase: 100),
           monstro: criarChefe(conteudo).copyWith(pv: 3),
           andar: Regras.andarChefe,
           feiticosRestantes: 1,

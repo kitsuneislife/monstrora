@@ -71,10 +71,13 @@ ResultadoInventario equiparItem(Heroi heroi, Item item) {
     equipamento: novoEquipamento,
     mochila: List<Item>.unmodifiable(novaMochila),
   );
-  final pvLimitado = min(heroi.pv, heroiComEquip.pvMax);
-  final novoHeroi = pvLimitado == heroiComEquip.pv
-      ? heroiComEquip
-      : heroiComEquip.copyWith(pv: pvLimitado);
+  final equipeLimitada = [
+    for (final criatura in heroiComEquip.equipe)
+      criatura.copyWith(pv: min(criatura.pv, heroiComEquip.pvMaxDe(criatura))),
+  ];
+  final novoHeroi = heroiComEquip.copyWith(
+    equipe: List.unmodifiable(equipeLimitada),
+  );
 
   return ResultadoInventario(
     heroi: novoHeroi,

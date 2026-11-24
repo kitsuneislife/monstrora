@@ -152,16 +152,19 @@ void main() {
   });
 
   group('heroiInicial e feiticosPorCombate', () {
-    test('meta inicial gera herói padrão de Regras e 1 feitiço', () {
+    test('meta inicial gera domador padrão de Regras e 1 feitiço', () {
       const meta = Meta.inicial();
       final heroi = heroiInicial(meta);
 
-      expect(heroi.pvBase, Regras.pvInicial);
+      expect(heroi.equipe, hasLength(1));
+      expect(heroi.ativa, 0);
+      expect(heroi.iscas, Regras.iscasIniciais);
+      expect(heroi.bonusPv, 0);
       expect(heroi.pv, Regras.pvInicial);
       expect(heroi.pvMax, Regras.pvInicial);
-      expect(heroi.atqBase, Regras.atqInicial);
+      expect(heroi.bonusAtq, 0);
       expect(heroi.atqEfetivo, Regras.atqInicial);
-      expect(heroi.defBase, Regras.defInicial);
+      expect(heroi.bonusDef, 0);
       expect(heroi.defEfetiva, Regras.defInicial);
       expect(heroi.pocoes, Regras.pocoesIniciais);
       expect(feiticosPorCombate(meta), Regras.feiticosBase);
@@ -171,12 +174,12 @@ void main() {
       final metaMax = _metaComTodasMelhoriasMax();
       final heroi = heroiInicial(metaMax);
 
-      expect(heroi.pvBase, 45);
+      expect(heroi.bonusPv, 15);
       expect(heroi.pv, 45);
       expect(heroi.pvMax, 45);
-      expect(heroi.atqBase, 8);
+      expect(heroi.bonusAtq, 3);
       expect(heroi.atqEfetivo, 8);
-      expect(heroi.defBase, 4);
+      expect(heroi.bonusDef, 3);
       expect(heroi.defEfetiva, 4);
       expect(heroi.pocoes, 1);
       expect(feiticosPorCombate(metaMax), 2);

@@ -107,14 +107,13 @@ void main() {
             salaAtualAndar: sala1.andar,
             salaAtualColuna: sala1.coluna,
             heroi: const Heroi(
-              pvBase: 40,
-              atqBase: 6,
-              defBase: 2,
-              pv: 33,
+              bonusPv: 10,
+              bonusAtq: 1,
+              bonusDef: 1,
               pocoes: 2,
               equipamento: Equipamento(arma: itemLendario),
               mochila: [itemLendario],
-            ),
+            ).copyWith(pv: 33),
             ouroGanho: 22,
             feiticosMarcantes: const ['Explosão de pudim'],
             monstrosDerrotados: const ['Goblin 1-0'],
@@ -213,6 +212,40 @@ void main() {
         expect(metaCarregada.config.reduzirMovimento, isTrue);
       },
     );
+
+    test('save antigo de Partida sem equipe falha de forma controlada e devolve null preservando Meta', () async {
+      final mapa = gerarMapa(Rng(3));
+      final jsonPartidaAntigo = {
+        'versao': Save.versaoAtual,
+        'semente': 3,
+        'contadorRng': 0,
+        'mapa': mapa.toJson(),
+        'heroi': {
+          'pvBase': 30,
+          'atqBase': 5,
+          'defBase': 1,
+          'pv': 30,
+          'equipamento': {'arma': null, 'armadura': null, 'amuleto': null},
+          'pocoes': 0,
+          'mochila': const <Object>[],
+          'status': const <Object>[],
+        },
+      };
+      const meta = Meta(ouro: 90);
+      SharedPreferences.setMockInitialValues({
+        Save.chaveMeta: jsonEncode({
+          'versao': Save.versaoAtual,
+          ...meta.toJson(),
+        }),
+        Save.chavePartida: jsonEncode(jsonPartidaAntigo),
+      });
+      final save = await Save.abrir();
+
+      expect(() => Partida.fromJson(jsonPartidaAntigo), throwsFormatException);
+      expect(save.lerPartidaSalva(), isNull);
+      expect(await save.carregarPartida(), isNull);
+      expect(save.carregarMeta().ouro, 90);
+    });
 
     test('partida salva ao sair de cada sala até o andar 5 restaura igual, re-gera andar 6 ao continuar e apaga no Fim', () async {
       SharedPreferences.setMockInitialValues({});
@@ -355,7 +388,7 @@ void main() {
           mapa: mapaComAndar5,
           salaAtualAndar: sala5.andar,
           salaAtualColuna: sala5.coluna,
-          heroi: const Heroi(pv: 24),
+          heroi: const Heroi.inicial().copyWith(pv: 24),
           ouroGanho: 18,
         );
         await save.salvarPartida(partidaSalva);

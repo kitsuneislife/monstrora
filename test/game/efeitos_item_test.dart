@@ -96,6 +96,21 @@ int _encontrarSementeParaD6(int d6Alvo) {
   throw StateError('Nenhuma semente encontrada para d6 == $d6Alvo.');
 }
 
+Heroi _heroi({
+  int pv = Regras.pvInicial,
+  int pvBase = Regras.pvInicial,
+  int atqBase = Regras.atqInicial,
+  int defBase = Regras.defInicial,
+  Equipamento equipamento = const Equipamento(),
+  int pocoes = 0,
+}) => Heroi(
+  bonusPv: pvBase - Regras.pvInicial,
+  bonusAtq: atqBase - Regras.atqInicial,
+  bonusDef: defBase - Regras.defInicial,
+  equipamento: equipamento,
+  pocoes: pocoes,
+).copyWith(pv: pv);
+
 void main() {
   group('EfeitoItem.queimar', () {
     test('aplica queimando (2 de dano por 3 turnos) quando ativa e dá tick no turnoMonstro', () {
@@ -103,7 +118,7 @@ void main() {
         Regras.chanceItemQueimar,
         esperado: true,
       );
-      final heroi = Heroi(
+      final heroi = _heroi(
         pv: 30,
         equipamento: Equipamento(
           arma: _item(slot: Slot.arma, efeito: EfeitoItem.queimar),
@@ -150,7 +165,7 @@ void main() {
         Regras.chanceItemQueimar,
         esperado: false,
       );
-      final heroi = Heroi(
+      final heroi = _heroi(
         pv: 30,
         equipamento: Equipamento(
           arma: _item(slot: Slot.arma, efeito: EfeitoItem.queimar),
@@ -184,7 +199,7 @@ void main() {
         Regras.chanceItemCongelar,
         esperado: true,
       );
-      final heroi = Heroi(
+      final heroi = _heroi(
         pv: 30,
         equipamento: Equipamento(
           arma: _item(slot: Slot.arma, efeito: EfeitoItem.congelar),
@@ -227,7 +242,7 @@ void main() {
     test('cura 20% do dano causado, respeita mínimo 1 e limita a pvMax', () {
       final sementeD6Quatro = _encontrarSementeParaD6(4);
       // ATQ 6 + d6(4) - DEF 0 = 10 dano -> 20% = 2 cura.
-      final heroi = Heroi(
+      final heroi = _heroi(
         pv: 20,
         pvBase: 30,
         atqBase: 6,
@@ -293,7 +308,7 @@ void main() {
     test('cura mesmo quando o golpe mata o monstro', () {
       final sementeD6Quatro = _encontrarSementeParaD6(4);
       // ATQ 6 + d6(4) - DEF 0 = 10 dano (mata monstro com 5 PV) -> cura 2 PV.
-      final heroi = Heroi(
+      final heroi = _heroi(
         pv: 15,
         pvBase: 30,
         atqBase: 6,
@@ -335,7 +350,7 @@ void main() {
   group('EfeitoItem.espinhos', () {
     test('devolve 2 de dano ao monstro a cada golpe recebido', () {
       final semente = _encontrarSementeParaD6(3);
-      final heroi = Heroi(
+      final heroi = _heroi(
         pv: 30,
         equipamento: Equipamento(
           armadura: _item(slot: Slot.armadura, efeito: EfeitoItem.espinhos),
@@ -365,7 +380,7 @@ void main() {
 
     test('espinhos podem matar o monstro e encerrar o combate em vitória', () {
       final semente = _encontrarSementeParaD6(2);
-      final heroi = Heroi(
+      final heroi = _heroi(
         pv: 30,
         equipamento: Equipamento(
           armadura: _item(slot: Slot.armadura, efeito: EfeitoItem.espinhos),
@@ -405,7 +420,7 @@ void main() {
 
     test('espinhos disparam transição de fase do chefe ao cruzar limiar', () {
       final semente = _encontrarSementeParaD6(2);
-      final heroi = Heroi(
+      final heroi = _heroi(
         pv: 50,
         pvBase: 50,
         equipamento: Equipamento(
@@ -441,13 +456,13 @@ void main() {
       const sementeFixa = 42;
       final monstro = criarMonstro(_monstroPadrao, 4);
 
-      final heroiSemSorte = Heroi(
+      final heroiSemSorte = _heroi(
         pv: 30,
         equipamento: Equipamento(
           arma: _item(slot: Slot.arma, efeito: EfeitoItem.nenhum, bonus: 2),
         ),
       );
-      final heroiComSorte = Heroi(
+      final heroiComSorte = _heroi(
         pv: 30,
         equipamento: Equipamento(
           arma: _item(slot: Slot.arma, efeito: EfeitoItem.sorte, bonus: 2),
@@ -487,7 +502,7 @@ void main() {
   group('EfeitoItem.segundaChance', () {
     test('salva o herói uma vez com 30% do pvMax ao golpe letal e não ativa uma segunda vez', () {
       final semente = _encontrarSementeParaD6(6);
-      final heroi = Heroi(
+      final heroi = _heroi(
         pv: 1,
         pvBase: 30,
         equipamento: Equipamento(

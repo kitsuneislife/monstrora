@@ -160,7 +160,7 @@ void main() {
           Regras.pvInicial + 2 * Regras.bonusPvCoracaoDePedra,
         );
         expect(
-          partida.heroi.atqBase,
+          partida.heroi.atqEfetivo,
           Regras.atqInicial + Regras.bonusAtqBracoForte,
         );
       },

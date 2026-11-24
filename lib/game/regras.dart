@@ -3,7 +3,7 @@
 /// Todos os números de jogo vivem aqui para manter `lib/game/` centralizado e
 /// facilitar o ajuste no playtest.
 abstract final class Regras {
-  // Herói inicial
+  // Herói inicial / Domador e criaturas
   static const int pvInicial = 30;
   static const int atqInicial = 5;
   static const int defInicial = 1;
@@ -14,6 +14,23 @@ abstract final class Regras {
   static const int multiplicadorAmuleto = 2; // provisório D-05
   static const int atqMinimo = 1; // provisório D-07
   static const int defMinimo = 0;
+
+  // Equipe, criaturas e progressão (F8)
+  static const int maxEquipe = 3;
+  static const int iscasIniciais = 2;
+  static const int nivelInicialCriatura = 1;
+  static const int pvPorNivelCriatura = 6;
+  static const int atqPorNivelCriatura = 2;
+  static const int divisorNivelDefCriatura = 2;
+  static int pvCriatura(int nivel) =>
+      pvInicial + (nivel - 1) * pvPorNivelCriatura;
+  static int atqCriatura(int nivel) =>
+      atqInicial + (nivel - 1) * atqPorNivelCriatura;
+  static int defCriatura(int nivel) =>
+      defInicial + (nivel - 1) ~/ divisorNivelDefCriatura;
+  static int xpVitoria(int andar) => 10 + 5 * andar;
+  static const int divisorXpBanco = 2;
+  static int xpParaNivel(int nivel) => 20 * nivel;
 
   // Combate
   static const int danoMinimo = 1;

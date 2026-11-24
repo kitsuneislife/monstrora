@@ -85,7 +85,7 @@ EstadoCombate _estadoPadrao({
           andar,
         ).copyWith(pv: pvMonstro, pvMax: pvMonstro, atq: atqMonstro);
   return iniciarCombate(
-    heroi: Heroi(pv: pvHeroi, pvBase: pvBaseHeroi),
+    heroi: Heroi(bonusPv: pvBaseHeroi - Regras.pvInicial).copyWith(pv: pvHeroi),
     monstro: monstro,
     andar: andar,
     feiticosRestantes: feiticosRestantes,

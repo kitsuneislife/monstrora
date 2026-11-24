@@ -38,6 +38,21 @@ int _encontrarSementeParaD6(int d6Alvo) {
   throw StateError('Nenhuma semente encontrada para d6 = $d6Alvo.');
 }
 
+Heroi _heroi({
+  int pv = Regras.pvInicial,
+  int pvBase = Regras.pvInicial,
+  int atqBase = Regras.atqInicial,
+  int defBase = Regras.defInicial,
+  Equipamento equipamento = const Equipamento(),
+  int pocoes = 0,
+}) => Heroi(
+  bonusPv: pvBase - Regras.pvInicial,
+  bonusAtq: atqBase - Regras.atqInicial,
+  bonusDef: defBase - Regras.defInicial,
+  equipamento: equipamento,
+  pocoes: pocoes,
+).copyWith(pv: pv);
+
 void main() {
   group('criação e início de combate', () {
     test('criarMonstro usa fórmulas de Regras por andar', () {
@@ -99,7 +114,7 @@ void main() {
     });
 
     test('dano mínimo do monstro é 1 mesmo com DEF do herói muito alta', () {
-      const heroi = Heroi(pv: 30, defBase: 999);
+      final heroi = _heroi(pv: 30, defBase: 999);
       final monstro = criarMonstro(_conteudoMonstro(), 1);
       final estado = iniciarCombate(
         heroi: heroi,
@@ -120,7 +135,7 @@ void main() {
     test(
       'derrotar monstro encerra combate com vitória e emite morteMonstro',
       () {
-        const heroi = Heroi(pv: 30, atqBase: 20);
+        final heroi = _heroi(pv: 30, atqBase: 20);
         final monstro = criarMonstro(_conteudoMonstro(), 1).copyWith(pv: 5);
         final estado = iniciarCombate(
           heroi: heroi,
@@ -157,7 +172,7 @@ void main() {
       'cura 1 PV, reduz próximo golpe pela metade (floor) e vale só 1 vez',
       () {
         final sementeD6Cinco = _encontrarSementeParaD6(5);
-        const heroi = Heroi(pv: 20);
+        final heroi = _heroi(pv: 20);
         // atq 4 + d6(5) - 3 - def(1) = 5 de dano bruto -> metade floor = 2.
         final monstro = criarMonstro(_conteudoMonstro(), 2).copyWith(atq: 4);
         final estado = iniciarCombate(
@@ -222,7 +237,7 @@ void main() {
 
   group('status em combate', () {
     test('queimando causa 3 ticks no início do turno do monstro e expira', () {
-      const heroi = Heroi(pv: 100, pvBase: 100, defBase: 20);
+      final heroi = _heroi(pv: 100, pvBase: 100, defBase: 20);
       final monstro = criarMonstro(_conteudoMonstro(), 5);
       final inicial = iniciarCombate(
         heroi: heroi,
@@ -374,7 +389,7 @@ void main() {
 
     test('enfraquecido reduz ATQ do monstro por 2 turnos e depois expira', () {
       final sementeD6Quatro = _encontrarSementeParaD6(4);
-      const heroi = Heroi(pv: 50, pvBase: 50);
+      final heroi = _heroi(pv: 50, pvBase: 50);
       // ATQ 10 -> enfraquecido = round(10 * 0.6) = 6 -> 6 + 4 - 3 - 1 = 6 de dano.
       // Sem enfraquecido -> 10 + 4 - 3 - 1 = 10 de dano.
       final monstro = criarMonstro(_conteudoMonstro(), 6).copyWith(atq: 10);
@@ -417,7 +432,7 @@ void main() {
       'pulo por atordoamento consome enfraquecido e preserva defendendo',
       () {
         final sementeD6Quatro = _encontrarSementeParaD6(4);
-        const heroi = Heroi(pv: 40, pvBase: 40);
+        final heroi = _heroi(pv: 40, pvBase: 40);
         // Sem enfraquecido: ATQ 8 + d6(4) - 3 - def(1) = 8 -> defendendo = 4.
         final monstro = criarMonstro(_conteudoMonstro(), 6).copyWith(atq: 8);
         var estado = iniciarCombate(
@@ -460,7 +475,7 @@ void main() {
 
     test('escudo absorve dano antes da vida e remove ao zerar', () {
       final sementeD6Quatro = _encontrarSementeParaD6(4);
-      const heroi = Heroi(pv: 30);
+      final heroi = _heroi(pv: 30);
       // ATQ 8 + d6(4) - 3 - def(1) = 8 de dano.
       final monstro = criarMonstro(_conteudoMonstro(), 6).copyWith(atq: 8);
       final inicial = iniciarCombate(
@@ -536,7 +551,7 @@ void main() {
 
   group('poção', () {
     test('cura 50% do máximo, respeita teto pvMax e consome do inventário', () {
-      const heroiFerido = Heroi(pv: 10, pocoes: 2);
+      final heroiFerido = _heroi(pv: 10, pocoes: 2);
       final monstro = criarMonstro(_conteudoMonstro(), 1);
       final estado = iniciarCombate(
         heroi: heroiFerido,
@@ -576,7 +591,7 @@ void main() {
         icone: 'amuleto',
       );
       // pvMax = 31 + 4 = 35 -> round(35 * 0.5) = 18.
-      const heroi = Heroi(
+      final heroi = _heroi(
         pvBase: 31,
         pv: 5,
         pocoes: 1,
@@ -598,7 +613,7 @@ void main() {
     EstadoCombate jogarCombateCompleto(int semente) {
       final rng = Rng(semente);
       var estado = iniciarCombate(
-        heroi: const Heroi(pv: 30, pocoes: 1),
+        heroi: _heroi(pv: 30, pocoes: 1),
         monstro: criarMonstro(_conteudoMonstro(), 3),
         andar: 3,
         feiticosRestantes: 1,
@@ -635,7 +650,7 @@ void main() {
     });
 
     test('morte do herói marca derrota e emite morteHeroi', () {
-      const heroiFragil = Heroi(pv: 1);
+      final heroiFragil = _heroi(pv: 1);
       final monstro = criarMonstro(_conteudoMonstro(), 5);
       final estado = iniciarCombate(
         heroi: heroiFragil,

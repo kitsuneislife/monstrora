@@ -41,7 +41,6 @@ void main() {
       final armaAntiga = _item('arma-antiga', bonus: 2);
       final armaNova = _item('arma-nova', bonus: 5);
       final heroi = Heroi(
-        pv: Regras.pvInicial,
         equipamento: Equipamento(arma: armaAntiga),
         mochila: [armaNova],
       );
@@ -62,7 +61,6 @@ void main() {
       ];
       final alvo = mochilaCheia[2];
       final heroi = Heroi(
-        pv: Regras.pvInicial,
         equipamento: Equipamento(arma: armaEquipada),
         mochila: mochilaCheia,
       );
@@ -84,7 +82,6 @@ void main() {
       ];
       final armaNova = _item('arma-nova', bonus: 6);
       final heroi = Heroi(
-        pv: Regras.pvInicial,
         equipamento: Equipamento(arma: armaEquipada),
         mochila: mochilaCheia,
       );
@@ -120,10 +117,9 @@ void main() {
       final amuletoGrande = _item('am-1', slot: Slot.amuleto, bonus: 5);
       final amuletoMenor = _item('am-2', slot: Slot.amuleto, bonus: 1);
       final heroi = Heroi(
-        pv: Regras.pvInicial + 10,
         equipamento: Equipamento(amuleto: amuletoGrande),
         mochila: [amuletoMenor],
-      );
+      ).copyWith(pv: Regras.pvInicial + 10);
 
       final res = equiparItem(heroi, amuletoMenor);
 
