@@ -263,6 +263,8 @@ class Meta {
     this.ouro = 0,
     this.niveisMelhorias = const {},
     this.codex = const [],
+    this.especiesVistas = const {},
+    this.especiesDomadas = const {},
     this.recorde = const RecordeMeta(),
     this.config = const ConfigJogo(),
   });
@@ -284,6 +286,16 @@ class Meta {
       codex: List<EntradaCodex>.unmodifiable(
         (json['codex'] as List<dynamic>? ?? const []).map(
           (e) => EntradaCodex.fromJson(Map<String, dynamic>.from(e as Map)),
+        ),
+      ),
+      especiesVistas: Set<String>.unmodifiable(
+        (json['especiesVistas'] as List<dynamic>? ?? const []).map(
+          (e) => e as String,
+        ),
+      ),
+      especiesDomadas: Set<String>.unmodifiable(
+        (json['especiesDomadas'] as List<dynamic>? ?? const []).map(
+          (e) => e as String,
         ),
       ),
       recorde: json['recorde'] == null
@@ -308,6 +320,12 @@ class Meta {
   /// Itens lendários registrados no Codex.
   final List<EntradaCodex> codex;
 
+  /// Nomes das espécies de criaturas já vistas em combate.
+  final Set<String> especiesVistas;
+
+  /// Nomes das espécies de criaturas já domadas.
+  final Set<String> especiesDomadas;
+
   /// Estatísticas e recordes gerais.
   final RecordeMeta recorde;
 
@@ -322,6 +340,8 @@ class Meta {
     int? ouro,
     Map<Melhoria, int>? niveisMelhorias,
     List<EntradaCodex>? codex,
+    Set<String>? especiesVistas,
+    Set<String>? especiesDomadas,
     RecordeMeta? recorde,
     ConfigJogo? config,
   }) {
@@ -329,6 +349,8 @@ class Meta {
       ouro: ouro ?? this.ouro,
       niveisMelhorias: niveisMelhorias ?? this.niveisMelhorias,
       codex: codex ?? this.codex,
+      especiesVistas: especiesVistas ?? this.especiesVistas,
+      especiesDomadas: especiesDomadas ?? this.especiesDomadas,
       recorde: recorde ?? this.recorde,
       config: config ?? this.config,
     );
@@ -341,6 +363,8 @@ class Meta {
       for (final entry in niveisMelhorias.entries) entry.key.name: entry.value,
     },
     'codex': [for (final item in codex) item.toJson()],
+    'especiesVistas': especiesVistas.toList()..sort(),
+    'especiesDomadas': especiesDomadas.toList()..sort(),
     'recorde': recorde.toJson(),
     'config': config.toJson(),
   };
@@ -353,6 +377,8 @@ class Meta {
           ouro == other.ouro &&
           _mapasIguais(niveisMelhorias, other.niveisMelhorias) &&
           _listasIguais(codex, other.codex) &&
+          _conjuntosIguais(especiesVistas, other.especiesVistas) &&
+          _conjuntosIguais(especiesDomadas, other.especiesDomadas) &&
           recorde == other.recorde &&
           config == other.config;
 
@@ -364,9 +390,17 @@ class Meta {
         Object.hash(entry.key, entry.value),
     ]),
     Object.hashAll(codex),
+    Object.hashAllUnordered(especiesVistas),
+    Object.hashAllUnordered(especiesDomadas),
     recorde,
     config,
   );
+}
+
+bool _conjuntosIguais<T>(Set<T> a, Set<T> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  return a.containsAll(b);
 }
 
 bool _listasIguais<T>(List<T> a, List<T> b) {
