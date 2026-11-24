@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
@@ -9,10 +10,13 @@ import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 /// Dado d20 roxo giratório com brilhos enquanto a IA julga o feitiço livre.
 class DadoD20 extends StatefulWidget {
   /// Cria o indicador de espera com [tamanho] em pontos lógicos para o dado.
-  const DadoD20({super.key, this.tamanho = 72});
+  const DadoD20({super.key, this.tamanho = 72, this.reduzirMovimento});
 
   /// Diâmetro do ícone d20 central.
   final double tamanho;
+
+  /// Sobrescreve a preferência global de reduzir movimento quando informado.
+  final bool? reduzirMovimento;
 
   @override
   State<DadoD20> createState() => _DadoD20State();
@@ -31,7 +35,22 @@ class _DadoD20State extends State<DadoD20> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduzirMovimento = MediaQuery.disableAnimationsOf(context);
+    _sincronizarMovimento();
+  }
+
+  @override
+  void didUpdateWidget(covariant DadoD20 oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reduzirMovimento != widget.reduzirMovimento) {
+      _sincronizarMovimento();
+    }
+  }
+
+  void _sincronizarMovimento() {
+    _reduzirMovimento = reduzirMovimento(
+      context,
+      preferencia: widget.reduzirMovimento,
+    );
     if (_reduzirMovimento) {
       _controller.stop();
       _controller.value = 0;
@@ -49,6 +68,7 @@ class _DadoD20State extends State<DadoD20> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final area = widget.tamanho * 1.75;
+    final iconeDado = Icone(NomeIcone.d20, tamanho: widget.tamanho);
 
     return Semantics(
       container: true,
@@ -63,27 +83,29 @@ class _DadoD20State extends State<DadoD20> with SingleTickerProviderStateMixin {
             RepaintBoundary(
               child: SizedBox.square(
                 dimension: area,
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, icone) {
-                    final progresso = _reduzirMovimento
-                        ? 0.0
-                        : _controller.value;
-                    final angulo = progresso * math.pi * 2;
-                    return Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: _BrilhosDadoPainter(progresso: progresso),
-                          ),
-                        ),
-                        Transform.rotate(angle: angulo, child: icone),
-                      ],
-                    );
-                  },
-                  child: Icone(NomeIcone.d20, tamanho: widget.tamanho),
-                ),
+                child: _reduzirMovimento
+                    ? Center(child: iconeDado)
+                    : AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, icone) {
+                          final progresso = _controller.value;
+                          final angulo = progresso * math.pi * 2;
+                          return Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned.fill(
+                                child: CustomPaint(
+                                  painter: _BrilhosDadoPainter(
+                                    progresso: progresso,
+                                  ),
+                                ),
+                              ),
+                              Transform.rotate(angle: angulo, child: icone),
+                            ],
+                          );
+                        },
+                        child: iconeDado,
+                      ),
               ),
             ),
             const SizedBox(height: Espaco.s3),

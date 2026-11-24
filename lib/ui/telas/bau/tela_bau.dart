@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
-import 'package:masmorra_viva/estado/config_controller.dart';
 import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/ui/jogo/hud.dart';
@@ -50,7 +50,6 @@ class _TelaBauState extends ConsumerState<TelaBau>
 
   _EstadoBau _estado = _EstadoBau.fechado;
   Item? _itemRevelado;
-  bool _animacoesDesabilitadas = false;
   bool _revelacaoConcluida = false;
   bool _concluido = false;
 
@@ -69,15 +68,12 @@ class _TelaBauState extends ConsumerState<TelaBau>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _animacoesDesabilitadas =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _sincronizarTremida();
   }
 
-  void _sincronizarTremida() {
-    final reduzir = ref.read(configProvider).reduzirMovimento;
-    final deveTremer =
-        _estado == _EstadoBau.abrindo && !reduzir && !_animacoesDesabilitadas;
+  void _sincronizarTremida({bool? desativarAnimacao}) {
+    final reduzir = desativarAnimacao ?? reduzirMovimento(context);
+    final deveTremer = _estado == _EstadoBau.abrindo && !reduzir;
     if (deveTremer) {
       if (!_tremidaController.isAnimating) {
         _tremidaController.repeat(reverse: true);
@@ -154,9 +150,8 @@ class _TelaBauState extends ConsumerState<TelaBau>
   @override
   Widget build(BuildContext context) {
     final partida = ref.watch(partidaProvider);
-    final config = ref.watch(configProvider);
-    final desativarAnimacao =
-        config.reduzirMovimento || _animacoesDesabilitadas;
+    final desativarAnimacao = reduzirMovimento(context, ref: ref);
+    _sincronizarTremida(desativarAnimacao: desativarAnimacao);
 
     if (partida == null) {
       return const Scaffold(body: FundoMasmorra());

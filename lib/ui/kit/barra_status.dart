@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
@@ -95,8 +96,7 @@ class _BarraStatusState extends State<BarraStatus>
       return;
     }
 
-    final animacoesDesligadas =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final animacoesDesligadas = reduzirMovimento(context);
     if (animacoesDesligadas) {
       _controlador.stop();
       _ehQueda = false;

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
-import 'package:masmorra_viva/estado/config_controller.dart';
 import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/ui/jogo/hud.dart';
 import 'package:masmorra_viva/ui/kit/barra_status.dart';
@@ -28,7 +28,6 @@ class _TelaFogueiraState extends ConsumerState<TelaFogueira>
   late final AnimationController _cintilarController;
   late final Animation<double> _escala;
   late final Animation<double> _opacidade;
-  bool _animacoesDesabilitadas = false;
   int _curado = 0;
 
   @override
@@ -63,14 +62,12 @@ class _TelaFogueiraState extends ConsumerState<TelaFogueira>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _animacoesDesabilitadas =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _sincronizarCintilar();
   }
 
-  void _sincronizarCintilar() {
-    final reduzir = ref.read(configProvider).reduzirMovimento;
-    if (reduzir || _animacoesDesabilitadas) {
+  void _sincronizarCintilar({bool? desativarAnimacao}) {
+    final reduzir = desativarAnimacao ?? reduzirMovimento(context);
+    if (reduzir) {
       _cintilarController.stop();
       _cintilarController.value = 1.0;
     } else if (!_cintilarController.isAnimating) {
@@ -92,16 +89,8 @@ class _TelaFogueiraState extends ConsumerState<TelaFogueira>
   @override
   Widget build(BuildContext context) {
     final partida = ref.watch(partidaProvider);
-    final config = ref.watch(configProvider);
-    final desativarAnimacao =
-        config.reduzirMovimento || _animacoesDesabilitadas;
-
-    if (desativarAnimacao && _cintilarController.isAnimating) {
-      _cintilarController.stop();
-      _cintilarController.value = 1.0;
-    } else if (!desativarAnimacao && !_cintilarController.isAnimating) {
-      _cintilarController.repeat(reverse: true);
-    }
+    final desativarAnimacao = reduzirMovimento(context, ref: ref);
+    _sincronizarCintilar(desativarAnimacao: desativarAnimacao);
 
     if (partida == null) {
       return const Scaffold(body: FundoMasmorra());

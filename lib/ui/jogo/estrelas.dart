@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 import 'package:masmorra_viva/game/regras.dart';
@@ -14,6 +15,7 @@ class Estrelas extends StatefulWidget {
     required this.criatividade,
     this.total = Regras.criatividadeMax,
     this.tamanho = 32,
+    this.reduzirMovimento,
   });
 
   /// Quantidade de estrelas acesas (limitada entre 0 e [total]).
@@ -24,6 +26,9 @@ class Estrelas extends StatefulWidget {
 
   /// Tamanho de cada ícone de estrela em pontos lógicos.
   final double tamanho;
+
+  /// Sobrescreve a preferência global de reduzir movimento quando informado.
+  final bool? reduzirMovimento;
 
   @override
   State<Estrelas> createState() => _EstrelasState();
@@ -43,7 +48,14 @@ class _EstrelasState extends State<Estrelas>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduzirMovimento = MediaQuery.disableAnimationsOf(context);
+    _sincronizarMovimento();
+  }
+
+  void _sincronizarMovimento() {
+    _reduzirMovimento = reduzirMovimento(
+      context,
+      preferencia: widget.reduzirMovimento,
+    );
     if (_reduzirMovimento) {
       _controller.stop();
       _controller.value = 1.0;
@@ -55,6 +67,9 @@ class _EstrelasState extends State<Estrelas>
   @override
   void didUpdateWidget(covariant Estrelas oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.reduzirMovimento != widget.reduzirMovimento) {
+      _sincronizarMovimento();
+    }
     if (oldWidget.criatividade != widget.criatividade ||
         oldWidget.total != widget.total) {
       if (_reduzirMovimento) {

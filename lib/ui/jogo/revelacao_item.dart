@@ -3,9 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart' hide Raios;
 import 'package:masmorra_viva/app/tempos.dart';
-import 'package:masmorra_viva/estado/config_controller.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/servicos/sons.dart';
 import 'package:masmorra_viva/ui/jogo/raios.dart';
@@ -124,11 +124,11 @@ class _RevelacaoItemState extends ConsumerState<RevelacaoItem>
   @override
   Widget build(BuildContext context) {
     final cor = corDaRaridade(widget.raridade);
-    final desabilitado = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final configReduzir = ref.watch(
-      configProvider.select((c) => c.reduzirMovimento),
+    final reduzir = reduzirMovimento(
+      context,
+      ref: ref,
+      preferencia: widget.reduzirMovimento,
     );
-    final reduzir = widget.reduzirMovimento ?? (desabilitado || configReduzir);
 
     final Widget cartao = reduzir
         ? widget.filho

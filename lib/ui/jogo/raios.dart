@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 
 /// Raios de luz rotativos desenhados com [CustomPainter] em [RepaintBoundary].
@@ -54,7 +55,7 @@ class _RaiosState extends State<Raios> with SingleTickerProviderStateMixin {
   }
 
   void _sincronizarAnimacao() {
-    final desabilitado = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final desabilitado = reduzirMovimento(context);
     final deveGirar = widget.girar && !desabilitado;
     if (deveGirar) {
       if (!_controller.isAnimating) {
@@ -196,7 +197,7 @@ class _BrilhosRevelacaoState extends State<BrilhosRevelacao>
   }
 
   void _sincronizarAnimacao() {
-    final desabilitado = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final desabilitado = reduzirMovimento(context);
     final deveAnimar = widget.animar && !desabilitado;
     if (deveAnimar) {
       if (!_controller.isAnimating) {

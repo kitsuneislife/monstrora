@@ -83,7 +83,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T6.06 · Reduzir movimento e acessibilidade
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 91%
 - Tamanho: M
 - Executor: agente

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 import 'package:masmorra_viva/game/entrada_feitico.dart';
@@ -193,8 +194,7 @@ class _FolhaFeiticoState extends State<FolhaFeitico>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _animacoesDesabilitadas =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _animacoesDesabilitadas = reduzirMovimento(context);
     if (_animacoesDesabilitadas) {
       _popController.value = 1.0;
     } else if (_popController.status == AnimationStatus.dismissed) {
@@ -299,10 +299,14 @@ class _FolhaFeiticoState extends State<FolhaFeitico>
           children: [
             const Icone(NomeIcone.feitico, tamanho: 22),
             const SizedBox(width: Espaco.s2),
-            TextoContornado(
-              'Feitiço ${widget.feiticoAtual} de ${widget.totalFeiticos}',
-              contorno: Matizes.purple.edge,
-              tamanho: 16,
+            Flexible(
+              child: TextoContornado(
+                'Feitiço ${widget.feiticoAtual} de ${widget.totalFeiticos}',
+                contorno: Matizes.purple.edge,
+                tamanho: 16,
+                maxLinhas: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -362,11 +366,16 @@ class _FolhaFeiticoState extends State<FolhaFeitico>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            TextoContornado(
-              'Vale qualquer ideia',
-              contorno: Matizes.purple.edge,
-              tamanho: 13,
+            Flexible(
+              child: TextoContornado(
+                'Vale qualquer ideia',
+                contorno: Matizes.purple.edge,
+                tamanho: 13,
+                maxLinhas: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
+            const SizedBox(width: Espaco.s2),
             TextoContornado(
               '$contagem/${Regras.limiteTextoFeitico}',
               contorno: Matizes.purple.edge,

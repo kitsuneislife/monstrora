@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/estado/meta_controller.dart';
@@ -71,6 +72,7 @@ class _TelaFimState extends ConsumerState<TelaFim> {
   @override
   Widget build(BuildContext context) {
     final meta = ref.watch(metaProvider);
+    final semMovimento = reduzirMovimento(context, ref: ref);
     final resumo =
         widget.resumoOverride ??
         _resumoCapturado ??
@@ -211,6 +213,7 @@ class _TelaFimState extends ConsumerState<TelaFim> {
                                         criatividade:
                                             melhorFeitico.criatividade,
                                         tamanho: 26,
+                                        reduzirMovimento: semMovimento,
                                       ),
                                     ),
                                   ],

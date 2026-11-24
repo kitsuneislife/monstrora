@@ -701,15 +701,20 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      'Andar ${combate.andar} de ${Regras.totalAndares}',
-                                      style: const TextStyle(
-                                        fontFamily: Fontes.texto,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: CoresJogo.branco,
+                                    Flexible(
+                                      child: Text(
+                                        'Andar ${combate.andar} de ${Regras.totalAndares}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontFamily: Fontes.texto,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: CoresJogo.branco,
+                                        ),
                                       ),
                                     ),
+                                    const SizedBox(width: Espaco.s2),
                                     PilulaMoeda(
                                       valor: meta.ouro,
                                       chaveAlvo: _chaveMoeda,
@@ -761,6 +766,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                         controlador: _controladorMonstro,
                                         tamanho: _tamanhoMonstro,
                                         semantica: monstro.conteudo.nome,
+                                        reduzirMovimento: semMovimento,
                                       ),
                                     ),
                                     if (_feedbackTexto != null &&
