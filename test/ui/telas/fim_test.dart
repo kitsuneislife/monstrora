@@ -193,7 +193,9 @@ void main() {
 
       final container = ProviderContainer(
         overrides: [
-          recursosProvider.overrideWithValue(const Recursos(feiticoLivre: true)),
+          recursosProvider.overrideWithValue(
+            const Recursos(feiticoLivre: true),
+          ),
         ],
       );
       addTearDown(container.dispose);
