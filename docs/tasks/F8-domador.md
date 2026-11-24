@@ -80,7 +80,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 - Aceite: o teste de integração atualizado passa com a `FonteLocal`.
 
 ### T8.06 · Tela de escolha da inicial
-- Estado: pendente · Tamanho: P · Executor: agente
+- Estado: feita · Tamanho: P · Executor: agente
 - Depende de: T8.05
 - Arquivos: `lib/ui/telas/inicio/` (nova `tela_inicial_escolha.dart`)
 - Fazer:
