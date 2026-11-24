@@ -1,8 +1,8 @@
 # Status
 
-> **Summary.** Masmorra Viva, entrega em 25/11/2026. F0 (menos a chamada real da T0.04, que espera a T0.03), F1 a F5 e F6a mescladas em `main`. Próximo: F6b no swarm; F7 espera passos humanos. IA por adaptador OpenAI-compatible, Firebase no T7.01 (D-15).
+> **Summary.** Masmorra Viva, entrega na sex 27/11/2026 (a confirmar). F0 a F6 mescladas em `main`. O playtest e o simulador mostraram um combate sem decisão; próximo é a F8, a virada para domador com equipe ([estudo](knowledge/estudo-domador.md), [plano](tasks/F8-domador.md)). IA por adaptador OpenAI-compatible, Firebase só se sobrar tempo.
 
-Atualizado: 23/11/2026.
+Atualizado: 24/11/2026.
 
 ## Estado
 
@@ -13,6 +13,7 @@ Atualizado: 23/11/2026.
 
 ## Próximo passo
 
+0. F8 bloco A (regras de equipe, tipos, intenção, simulador com 2 bots), na ordem de [F8-domador.md](tasks/F8-domador.md). Antes: confirmar a data e as decisões abertas do estudo.
 1. Humano: T0.03 (provedor OpenAI-compatible, `config/ia.local.json`) e rodar o spike para fechar a T0.04.
 2. Swarm: F6b; Claude faz o gate e mescla.
 3. Humano, em paralelo à F6b: com a T0.03 feita, rodar `dart run tool/bateria_feiticos.dart` (T7.02; o script já existe) e revisar o relatório; criar o projeto Firebase e rodar `flutterfire configure` para liberar a parte de agente do T7.01.
@@ -22,7 +23,8 @@ Atualizado: 23/11/2026.
 
 - Provedor e modelo do adaptador ainda não escolhidos (T0.03/T0.04); chave de dev fica no binário até o T7.01.
 - Atraso: calendário previa F5 hoje (23/11) e F4 ontem; F7 e apresentação em 24–25/11 deixam pouca folga. Corte do README vale (T5.09 recorde, depois T6.01–T6.05).
-- Números de balanceamento são provisórios até o playtest (T7.05).
+- Combate atual sem decisão [measured]: 2% de vitória na 1ª partida, 45% morrem no chefe, ~11 turnos por partida inteira. A F8 resolve; o balanço sai do simulador (`tool/simulacao/`).
+- F8 refaz `combate.dart` e o controller com 3,5 dias de prazo; corte pelo fim do plano.
 - Alinhamento das partes do monstro (plano B: `montagemLivre = false`).
 - Wi-Fi da apresentação (fallback local + vídeo de backup).
 

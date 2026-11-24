@@ -43,6 +43,7 @@ Progresso usa pesos P=1, M=2, G=3 sobre 133 pontos; o número é o acumulado ao 
 | F5 Partida completa | [F5-partida-completa.md](F5-partida-completa.md) | D5 seg 23/11 | 65–82% | Morrer, comprar melhoria e recomeçar funciona sem reiniciar o app |
 | F6 Suco e polimento | [F6-suco.md](F6-suco.md) | D6 ter 24/11 | 82–91% | Animações, revelação, Codex, sons, voz e acessibilidade |
 | F7 Entrega | [F7-entrega.md](F7-entrega.md) | D6–D7 qua 25/11 | 91–100% | APK release com Firebase AI Logic e App Check no celular real; demo cabe em 5 min duas vezes |
+| F8 Domador | [F8-domador.md](F8-domador.md) | ter 24/11 – sex 27/11 | fora da escala | Equipe, tipos, intenção, domar, evoluir e Comando livre offline jogáveis; metas do simulador batidas |
 
 Corte em atraso (PRD): primeiro Could (T5.09 parte de recorde), depois Should (T3.09 → plano B, T6.01–T6.05). O banco local (T3.04, T3.05) nunca é cortado.
 
