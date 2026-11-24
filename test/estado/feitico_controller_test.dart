@@ -178,8 +178,8 @@ void main() {
         async.elapse(Tempos.dadoMinimo);
 
         expect(fallback, isNotNull);
-        expect(fallback!.efeitoAplicado, EfeitoFeitico.nada);
-        expect(fallback!.valor, 0);
+        expect(fallback!.efeitoAplicado, EfeitoFeitico.atordoar);
+        expect(fallback!.veredito.elemento, Elemento.raio);
         expect(controller.combateAtual!.feiticosRestantes, 0);
       });
     });
