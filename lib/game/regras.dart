@@ -22,6 +22,21 @@ abstract final class Regras {
   static const double curaPocaoFracao = 0.5; // provisório D-03
   static const int ajusteDanoMonstro = 3; // provisório D-01
 
+  // Tipos e golpes (F8)
+  static const double multVantagem = 1.5;
+  static const double multNeutro = 1.0;
+  static const double multDesvantagem = 0.5;
+  static const int poderGolpeNeutro = 10;
+  static const int poderGolpeElemental = 12;
+  static const int poderGolpeForte = 18;
+  static const int divisorPoderGolpe = 10;
+  static const int recargaGolpeForte = 3;
+  static const int nivelGolpeForte = 3;
+  static const double chanceStatusElemental = 0.25;
+  static const double chanceStatusAtordoarElemental = 0.15;
+  static const double chanceStatusForte = 0.50;
+  static const double chanceStatusAtordoarForte = 0.35;
+
   // Fórmulas de monstro por andar
   static int pvMonstro(int andar) => 8 + 4 * andar;
   static int atqMonstro(int andar) => 2 + andar;

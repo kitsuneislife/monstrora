@@ -17,7 +17,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 ## Bloco A · Regras (puro Dart, `lib/game/`)
 
 ### T8.01 · Tabela de tipos e golpes
-- Estado: pendente · Tamanho: P · Executor: agente
+- Estado: feita · Tamanho: P · Executor: agente
 - Arquivos: `lib/game/tipos.dart` (novo), `lib/game/regras.dart`
 - Fazer:
   - Anel fogo > gelo > terra > raio > fogo; luz e sombra fortes uma contra a outra.
