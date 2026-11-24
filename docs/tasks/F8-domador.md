@@ -141,7 +141,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 - Aceite: os goldens novos estão verdes; conferência no web nas 3 telas.
 
 ### T8.11 · Comando livre com juiz local
-- Estado: pendente · Tamanho: M · Executor: agente
+- Estado: feita · Tamanho: M · Executor: agente
 - Depende de: T8.03
 - Arquivos: `lib/ia/fonte_local.dart`, nova `lib/game/juiz_local.dart`, `docs/knowledge/feitico-livre.md`
 - Fazer:

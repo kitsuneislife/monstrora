@@ -146,6 +146,7 @@ class ContextoFeitico {
     required this.pvHeroi,
     required this.pvMonstro,
     required this.andar,
+    this.elementoAtivo = Elemento.nenhum,
   });
 
   /// Texto do feitiço já higienizado pela camada de regras.
@@ -162,6 +163,9 @@ class ContextoFeitico {
 
   /// Número do andar atual da partida.
   final int andar;
+
+  /// Elemento da criatura ativa do jogador, usado no juiz local.
+  final Elemento elementoAtivo;
 }
 
 /// Resumo da trajetória do jogador usado para personalizar o chefe final.
