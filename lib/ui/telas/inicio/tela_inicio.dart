@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/recursos.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/estado/partida_controller.dart';
@@ -25,6 +26,7 @@ class TelaInicio extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final temPartidaSalva = ref.watch(temPartidaSalvaProvider);
+    final iaRemota = ref.watch(recursosProvider.select((r) => r.iaRemota));
 
     return Scaffold(
       body: FundoMasmorra(
@@ -47,7 +49,7 @@ class TelaInicio extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          if (kDebugMode) ...[
+                          if (kDebugMode && iaRemota) ...[
                             Chunk(
                               matiz: Matizes.navy,
                               semantica: 'Depuração',

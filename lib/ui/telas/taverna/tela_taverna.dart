@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/recursos.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/estado/meta_controller.dart';
@@ -47,6 +48,13 @@ class _TelaTavernaState extends ConsumerState<TelaTaverna> {
   @override
   Widget build(BuildContext context) {
     final meta = ref.watch(metaProvider);
+    final mostrarFeitico = ref.watch(
+      recursosProvider.select((r) => r.feiticoLivre),
+    );
+    final melhorias = [
+      for (final m in Melhoria.values)
+        if (mostrarFeitico || m != Melhoria.segundaFaisca) m,
+    ];
     final podeVoltar = Navigator.of(context).canPop();
 
     return Scaffold(
@@ -100,14 +108,14 @@ class _TelaTavernaState extends ConsumerState<TelaTaverna> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (var i = 0; i < Melhoria.values.length; i++) ...[
+                      for (var i = 0; i < melhorias.length; i++) ...[
                         if (i > 0) const SizedBox(height: Espaco.s3),
                         _CardMelhoria(
-                          melhoria: Melhoria.values[i],
+                          melhoria: melhorias[i],
                           meta: meta,
                           aoComprar: () => ref
                               .read(metaProvider.notifier)
-                              .comprarMelhoria(Melhoria.values[i]),
+                              .comprarMelhoria(melhorias[i]),
                         ),
                       ],
                     ],
