@@ -4,14 +4,16 @@ import 'package:masmorra_viva/game/modelos/partes_monstro.dart';
 import 'package:masmorra_viva/game/regras.dart';
 
 /// Sufixos PT-BR aplicados ao nome da criatura ao evoluir, por elemento.
+///
+/// Só palavras de dois gêneros, para combinar com qualquer nome.
 const Map<Elemento, List<String>> sufixosEvolucao = {
-  Elemento.fogo: ['Ardente', 'Solar', 'Incandescente'],
-  Elemento.gelo: ['Glacial', 'Ártico', 'Cristalino'],
-  Elemento.raio: ['Tempestuoso', 'Voltaico', 'Relampejante'],
-  Elemento.terra: ['Tectônico', 'Monolítico', 'Telúrico'],
-  Elemento.sombra: ['Abissal', 'Umbral', 'Noturno'],
-  Elemento.luz: ['Radiante', 'Celestial', 'Auroral'],
-  Elemento.nenhum: ['Ancião', 'Desperto', 'Supremo'],
+  Elemento.fogo: ['Ardente', 'Solar', 'Flamejante'],
+  Elemento.gelo: ['Glacial', 'Polar', 'Invernal'],
+  Elemento.raio: ['Trovejante', 'Fulgurante', 'Faiscante'],
+  Elemento.terra: ['Colossal', 'Imponente', 'Ancestral'],
+  Elemento.sombra: ['Abissal', 'Umbral', 'Crepuscular'],
+  Elemento.luz: ['Radiante', 'Celestial', 'Brilhante'],
+  Elemento.nenhum: ['Imortal', 'Sublime', 'Primordial'],
 };
 
 int _hashEstavel(String texto) {
