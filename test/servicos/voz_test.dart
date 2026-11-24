@@ -336,9 +336,9 @@ void main() {
             .definirMeta(
               const Meta(
                 niveisMelhorias: {
-                  Melhoria.coracaoDePedra: 8,
-                  Melhoria.bracoForte: 4,
-                  Melhoria.peleGrossa: 6,
+                  Melhoria.coracaoDePedra: 20,
+                  Melhoria.bracoForte: 10,
+                  Melhoria.peleGrossa: 10,
                 },
               ),
             );
@@ -372,7 +372,7 @@ void main() {
         expect(motorChefe.falas, [chefe.monstro.falaEntrada.trim()]);
 
         final botaoAtacar = find.byWidgetPredicate(
-          (w) => w is Chunk && w.semantica == 'Atacar',
+          (w) => w is Chunk && w.semantica == 'Investida',
         );
         var passos = 0;
         while (controller.combateAtual?.resultado ==

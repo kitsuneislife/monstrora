@@ -17,7 +17,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 ## Bloco A · Regras (puro Dart, `lib/game/`)
 
 ### T8.01 · Tabela de tipos e golpes
-- Estado: pendente · Tamanho: P · Executor: agente
+- Estado: feita · Tamanho: P · Executor: agente
 - Arquivos: `lib/game/tipos.dart` (novo), `lib/game/regras.dart`
 - Fazer:
   - Anel fogo > gelo > terra > raio > fogo; luz e sombra fortes uma contra a outra.
@@ -27,7 +27,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 - Aceite: um teste cobre cada par da tabela; `fraquezaDe(elemento)` bate com o anel.
 
 ### T8.02 · Modelo `Criatura` e equipe na `Partida`
-- Estado: pendente · Tamanho: M · Executor: agente
+- Estado: feita · Tamanho: M · Executor: agente
 - Depende de: T8.01
 - Arquivos: `lib/game/modelos/criatura.dart` (novo), `lib/game/modelos/partida.dart`, `lib/game/modelos/heroi.dart`
 - Fazer:
@@ -38,7 +38,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 - Aceite: o JSON faz ida e volta; o teste do save antigo devolve null sem exceção.
 
 ### T8.03 · Combate de equipe com intenção
-- Estado: pendente · Tamanho: G · Executor: agente
+- Estado: feita · Tamanho: G · Executor: agente
 - Depende de: T8.02
 - Arquivos: `lib/game/combate.dart`
 - Fazer:
@@ -56,7 +56,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
   - os testes antigos de combate foram reescritos ou removidos, cada um com o motivo no commit.
 
 ### T8.04 · Simulador com bot burro e esperto
-- Estado: pendente · Tamanho: M · Executor: agente
+- Estado: feita · Tamanho: M · Executor: agente
 - Depende de: T8.03
 - Arquivos: `tool/simulacao/balanceamento_test.dart`
 - Fazer:
@@ -68,7 +68,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 ## Bloco B · Combate jogável
 
 ### T8.05 · Controller com equipe e escolha inicial
-- Estado: pendente · Tamanho: M · Executor: agente
+- Estado: feita · Tamanho: M · Executor: agente
 - Depende de: T8.03
 - Arquivos: `lib/estado/partida_controller.dart`, `assets/fallback.json` (3 iniciais fixas)
 - Fazer:

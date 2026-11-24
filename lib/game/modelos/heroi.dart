@@ -1,12 +1,14 @@
 import 'dart:math';
 
+import 'package:masmorra_viva/game/iniciais.dart';
+import 'package:masmorra_viva/game/modelos/criatura.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/status.dart';
 import 'package:masmorra_viva/game/regras.dart';
 
 const Object _ausente = Object();
 
-/// Conjunto de itens equipados pelo herói em seus três slots.
+/// Conjunto de relíquias equipadas pelo domador em seus três slots.
 class Equipamento {
   /// Cria um conjunto de equipamento com slots opcionais.
   const Equipamento({this.arma, this.armadura, this.amuleto});
@@ -26,13 +28,13 @@ class Equipamento {
     );
   }
 
-  /// Arma equipada, que soma bônus ao ATQ.
+  /// Arma equipada, que soma bônus ao ATQ de toda a equipe.
   final Item? arma;
 
-  /// Armadura equipada, que soma bônus à DEF.
+  /// Armadura equipada, que soma bônus à DEF de toda a equipe.
   final Item? armadura;
 
-  /// Amuleto equipado, que multiplica bônus ao PV máximo.
+  /// Amuleto equipado, que multiplica bônus ao PV máximo de toda a equipe.
   final Item? amuleto;
 
   /// Retorna uma cópia permitindo limpar qualquer slot passando `null`.
@@ -70,14 +72,16 @@ class Equipamento {
   int get hashCode => Object.hash(arma, armadura, amuleto);
 }
 
-/// Estado imutável do herói durante uma partida.
+/// Estado imutável do domador e sua equipe durante uma partida.
 class Heroi {
-  /// Cria um herói com atributos base (incluindo Taverna), equipamentos e status.
+  /// Cria um domador com [equipe] (1 a 3 criaturas), relíquias, bônus da Taverna e status.
   const Heroi({
-    this.pvBase = Regras.pvInicial,
-    this.atqBase = Regras.atqInicial,
-    this.defBase = Regras.defInicial,
-    required this.pv,
+    this.equipe = const [criaturaInicialFogo],
+    this.ativa = 0,
+    this.iscas = Regras.iscasIniciais,
+    this.bonusPv = 0,
+    this.bonusAtq = 0,
+    this.bonusDef = 0,
     this.equipamento = const Equipamento(),
     this.pocoes = Regras.pocoesIniciais,
     this.mochila = const [],
@@ -85,18 +89,36 @@ class Heroi {
     this.maldicaoAtq = 0,
     this.maldicaoDef = 0,
     this.segundaChanceUsada = false,
-  });
+  }) : assert(ativa >= 0, 'Índice da criatura ativa não pode ser negativo.');
 
-  /// Cria o herói com os valores iniciais padrão de [Regras].
-  const Heroi.inicial() : this(pv: Regras.pvInicial);
+  /// Cria o domador com a criatura inicial padrão de fogo e valores base de [Regras].
+  const Heroi.inicial() : this();
 
-  /// Reconstrói [Heroi] a partir de JSON.
+  /// Reconstrói [Heroi] a partir de JSON; falha com [FormatException] em saves antigos sem `equipe`.
   factory Heroi.fromJson(Map<String, dynamic> json) {
+    final rawEquipe = json['equipe'];
+    if (rawEquipe is! List || rawEquipe.isEmpty) {
+      throw const FormatException('Formato antigo sem equipe de criaturas.');
+    }
+    if (rawEquipe.length > Regras.maxEquipe) {
+      throw const FormatException('Equipe excede o limite permitido.');
+    }
+    final equipe = List<Criatura>.unmodifiable(
+      rawEquipe.map(
+        (e) => Criatura.fromJson(Map<String, dynamic>.from(e as Map)),
+      ),
+    );
+    final ativa = (json['ativa'] as num?)?.toInt() ?? 0;
+    if (ativa < 0 || ativa >= equipe.length) {
+      throw const FormatException('Índice de criatura ativa inválido.');
+    }
     return Heroi(
-      pvBase: (json['pvBase'] as num).toInt(),
-      atqBase: (json['atqBase'] as num).toInt(),
-      defBase: (json['defBase'] as num).toInt(),
-      pv: (json['pv'] as num).toInt(),
+      equipe: equipe,
+      ativa: ativa,
+      iscas: (json['iscas'] as num?)?.toInt() ?? Regras.iscasIniciais,
+      bonusPv: (json['bonusPv'] as num?)?.toInt() ?? 0,
+      bonusAtq: (json['bonusAtq'] as num?)?.toInt() ?? 0,
+      bonusDef: (json['bonusDef'] as num?)?.toInt() ?? 0,
       equipamento: Equipamento.fromJson(
         Map<String, dynamic>.from(json['equipamento'] as Map),
       ),
@@ -117,19 +139,25 @@ class Heroi {
     );
   }
 
-  /// PV máximo base (inicial + bônus da Taverna, antes do amuleto).
-  final int pvBase;
+  /// Criaturas na equipe do domador (entre 1 e [Regras.maxEquipe]).
+  final List<Criatura> equipe;
 
-  /// Ataque base (inicial + bônus da Taverna, antes de arma e maldições).
-  final int atqBase;
+  /// Índice da criatura atualmente em campo em [equipe].
+  final int ativa;
 
-  /// Defesa base (inicial + bônus da Taverna, antes de armadura e maldições).
-  final int defBase;
+  /// Quantidade de iscas carregadas pelo domador.
+  final int iscas;
 
-  /// Pontos de vida atuais do herói.
-  final int pv;
+  /// Bônus de PV máximo vindo da Taverna, aplicado a toda a equipe.
+  final int bonusPv;
 
-  /// Itens atualmente equipados nos slots do herói.
+  /// Bônus de ATQ vindo da Taverna, aplicado a toda a equipe.
+  final int bonusAtq;
+
+  /// Bônus de DEF vindo da Taverna, aplicado a toda a equipe.
+  final int bonusDef;
+
+  /// Relíquias atualmente equipadas nos slots do domador.
   final Equipamento equipamento;
 
   /// Quantidade de poções carregadas.
@@ -138,7 +166,7 @@ class Heroi {
   /// Itens guardados na mochila.
   final List<Item> mochila;
 
-  /// Status temporários ativos no herói.
+  /// Status temporários ativos no lado do jogador.
   final List<StatusAtivo> status;
 
   /// Penalidade acumulada de ATQ causada por maldições.
@@ -150,21 +178,66 @@ class Heroi {
   /// Indica se o efeito Segunda Chance já foi ativado nesta partida.
   final bool segundaChanceUsada;
 
-  /// PV máximo efetivo considerando o multiplicador do amuleto equipado.
-  int get pvMax =>
-      pvBase + (equipamento.amuleto?.bonus ?? 0) * Regras.multiplicadorAmuleto;
+  /// Criatura atualmente em campo.
+  Criatura get criaturaAtiva => equipe[ativa];
 
-  /// Ataque efetivo somando arma e descontando maldições, limitado a [Regras.atqMinimo].
+  /// Bônus total de PV máximo (Taverna + amuleto) aplicado a cada criatura.
+  int get bonusPvEquipe =>
+      bonusPv + (equipamento.amuleto?.bonus ?? 0) * Regras.multiplicadorAmuleto;
+
+  /// PV máximo efetivo de uma [criatura] considerando bônus da Taverna e amuleto.
+  int pvMaxDe(Criatura criatura) => criatura.pvMax + bonusPvEquipe;
+
+  /// Pontos de vida atuais da criatura ativa.
+  int get pv => criaturaAtiva.pv;
+
+  /// PV máximo efetivo da criatura ativa.
+  int get pvMax => pvMaxDe(criaturaAtiva);
+
+  /// Ataque efetivo da criatura ativa somando Taverna e arma, limitado a [Regras.atqMinimo].
   int get atqEfetivo => max(
     Regras.atqMinimo,
-    atqBase + (equipamento.arma?.bonus ?? 0) - maldicaoAtq,
+    criaturaAtiva.atq + bonusAtq + (equipamento.arma?.bonus ?? 0) - maldicaoAtq,
   );
 
-  /// Defesa efetiva somando armadura e descontando maldições, limitada a [Regras.defMinimo].
+  /// Defesa efetiva da criatura ativa somando Taverna e armadura, limitada a [Regras.defMinimo].
   int get defEfetiva => max(
     Regras.defMinimo,
-    defBase + (equipamento.armadura?.bonus ?? 0) - maldicaoDef,
+    criaturaAtiva.def +
+        bonusDef +
+        (equipamento.armadura?.bonus ?? 0) -
+        maldicaoDef,
   );
+
+  /// Verdadeiro quando todas as criaturas da equipe estão desmaiadas.
+  bool get todaEquipeDesmaiada => equipe.every((c) => c.desmaiada);
+
+  /// Índice da primeira criatura viva diferente de [ativa], ou `null` se não houver.
+  int? get proximaVivaIndex {
+    for (var i = 0; i < equipe.length; i++) {
+      if (i != ativa && equipe[i].viva) {
+        return i;
+      }
+    }
+    return null;
+  }
+
+  /// Aplica XP de vitória no [andar]: 100% para a ativa viva, 50% para as demais vivas.
+  Heroi aplicarXpVitoria(int andar) {
+    final xpCheio = Regras.xpVitoria(andar);
+    final xpBanco = xpCheio ~/ Regras.divisorXpBanco;
+    final bonus = bonusPvEquipe;
+    final novaEquipe = List<Criatura>.unmodifiable([
+      for (var i = 0; i < equipe.length; i++)
+        equipe[i].viva
+            ? equipe[i].ganharXp(
+                i == ativa ? xpCheio : xpBanco,
+                bonusPvMax: bonus,
+              )
+            : equipe[i],
+    ]);
+    return copyWith(equipe: novaEquipe);
+  }
 
   /// Verifica se algum dos itens equipados possui o [efeito] especial informado.
   bool temEfeito(EfeitoItem efeito) {
@@ -186,10 +259,15 @@ class Heroi {
   }
 
   /// Retorna uma cópia com os campos informados alterados.
+  ///
+  /// Passar [pv] atualiza diretamente os pontos de vida da criatura ativa.
   Heroi copyWith({
-    int? pvBase,
-    int? atqBase,
-    int? defBase,
+    List<Criatura>? equipe,
+    int? ativa,
+    int? iscas,
+    int? bonusPv,
+    int? bonusAtq,
+    int? bonusDef,
     int? pv,
     Equipamento? equipamento,
     int? pocoes,
@@ -199,11 +277,21 @@ class Heroi {
     int? maldicaoDef,
     bool? segundaChanceUsada,
   }) {
+    final novaAtiva = ativa ?? this.ativa;
+    var novaEquipe = equipe ?? this.equipe;
+    if (pv != null) {
+      novaEquipe = List<Criatura>.unmodifiable([
+        for (var i = 0; i < novaEquipe.length; i++)
+          i == novaAtiva ? novaEquipe[i].copyWith(pv: pv) : novaEquipe[i],
+      ]);
+    }
     return Heroi(
-      pvBase: pvBase ?? this.pvBase,
-      atqBase: atqBase ?? this.atqBase,
-      defBase: defBase ?? this.defBase,
-      pv: pv ?? this.pv,
+      equipe: novaEquipe,
+      ativa: novaAtiva,
+      iscas: iscas ?? this.iscas,
+      bonusPv: bonusPv ?? this.bonusPv,
+      bonusAtq: bonusAtq ?? this.bonusAtq,
+      bonusDef: bonusDef ?? this.bonusDef,
       equipamento: equipamento ?? this.equipamento,
       pocoes: pocoes ?? this.pocoes,
       mochila: mochila ?? this.mochila,
@@ -214,12 +302,14 @@ class Heroi {
     );
   }
 
-  /// Converte este herói para um mapa JSON.
+  /// Converte este domador para um mapa JSON.
   Map<String, dynamic> toJson() => {
-    'pvBase': pvBase,
-    'atqBase': atqBase,
-    'defBase': defBase,
-    'pv': pv,
+    'equipe': [for (final c in equipe) c.toJson()],
+    'ativa': ativa,
+    'iscas': iscas,
+    'bonusPv': bonusPv,
+    'bonusAtq': bonusAtq,
+    'bonusDef': bonusDef,
     'equipamento': equipamento.toJson(),
     'pocoes': pocoes,
     'mochila': [for (final item in mochila) item.toJson()],
@@ -234,10 +324,12 @@ class Heroi {
       identical(this, other) ||
       other is Heroi &&
           runtimeType == other.runtimeType &&
-          pvBase == other.pvBase &&
-          atqBase == other.atqBase &&
-          defBase == other.defBase &&
-          pv == other.pv &&
+          _listasIguais(equipe, other.equipe) &&
+          ativa == other.ativa &&
+          iscas == other.iscas &&
+          bonusPv == other.bonusPv &&
+          bonusAtq == other.bonusAtq &&
+          bonusDef == other.bonusDef &&
           equipamento == other.equipamento &&
           pocoes == other.pocoes &&
           _listasIguais(mochila, other.mochila) &&
@@ -248,10 +340,12 @@ class Heroi {
 
   @override
   int get hashCode => Object.hash(
-    pvBase,
-    atqBase,
-    defBase,
-    pv,
+    Object.hashAll(equipe),
+    ativa,
+    iscas,
+    bonusPv,
+    bonusAtq,
+    bonusDef,
     equipamento,
     pocoes,
     Object.hashAll(mochila),

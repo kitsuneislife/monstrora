@@ -18,6 +18,7 @@ import 'package:masmorra_viva/game/modelos/partida.dart';
 import 'package:masmorra_viva/game/modelos/sala.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
+import 'package:masmorra_viva/game/tipos.dart';
 import 'package:masmorra_viva/ia/config_ia.dart';
 import 'package:masmorra_viva/ia/fonte_conteudo.dart';
 import 'package:masmorra_viva/ia/fonte_local.dart';
@@ -149,7 +150,7 @@ void main() {
             if (heroi.pv <= heroi.pvMax * 0.5 && heroi.pocoes > 0) {
               controlador.usarPocao();
             } else {
-              controlador.atacar();
+              controlador.golpear(0);
             }
             turnos++;
           }
@@ -249,7 +250,7 @@ void main() {
           find.byWidgetPredicate(
             (w) =>
                 w is Selo &&
-                w.texto == 'Fraca a ${monstroGerado.fraqueza.name}',
+                w.texto == 'Fraca a ${fraquezaDe(monstroGerado.elemento).name}',
           ),
           findsOneWidget,
         );
@@ -262,7 +263,9 @@ void main() {
         final golpesAntes = monstroWidget.controlador!.contadorGolpes;
 
         await tester.tap(
-          find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Atacar'),
+          find.byWidgetPredicate(
+            (w) => w is Chunk && w.semantica == 'Investida',
+          ),
         );
         await tester.pump();
 

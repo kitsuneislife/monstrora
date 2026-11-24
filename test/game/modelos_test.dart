@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masmorra_viva/game/iniciais.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
+import 'package:masmorra_viva/game/modelos/criatura.dart';
 import 'package:masmorra_viva/game/modelos/heroi.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/meta.dart';
@@ -233,12 +235,33 @@ void main() {
       }
     });
 
-    test('Heroi, Equipamento e Monstro fazem ida e volta JSON', () {
-      const heroi = Heroi(
-        pvBase: 40,
-        atqBase: 7,
-        defBase: 3,
+    test('Criatura, Heroi, Equipamento e Monstro fazem ida e volta JSON', () {
+      const criatura1 = Criatura(
+        conteudo: inicialFogo,
+        nivel: 3,
+        xp: 12,
         pv: 28,
+        recargaForte: 2,
+      );
+      const criatura2 = Criatura(
+        conteudo: inicialGelo,
+        nivel: 2,
+        xp: 5,
+        pv: 20,
+      );
+      final criaturaRestaurada = Criatura.fromJson(
+        _redecodificar(criatura1.toJson()),
+      );
+      expect(criaturaRestaurada, criatura1);
+      expect(criaturaRestaurada.hashCode, criatura1.hashCode);
+
+      const heroi = Heroi(
+        equipe: [criatura1, criatura2],
+        ativa: 1,
+        iscas: 4,
+        bonusPv: 10,
+        bonusAtq: 2,
+        bonusDef: 2,
         equipamento: Equipamento(
           arma: arma,
           armadura: armadura,
@@ -372,7 +395,10 @@ void main() {
         mapa: Mapa(salas: [sala1]),
         salaAtualAndar: 1,
         salaAtualColuna: 1,
-        heroi: Heroi(pv: 25, equipamento: Equipamento(arma: arma)),
+        heroi: Heroi(
+          equipe: [Criatura(conteudo: inicialFogo, pv: 25)],
+          equipamento: Equipamento(arma: arma),
+        ),
         ouroGanho: 34,
         feiticosMarcantes: ['Espinho de gelo vivo'],
         monstrosDerrotados: ['Goblin de Pedra'],
@@ -393,10 +419,9 @@ void main() {
       'calcula pvMax, atqEfetivo e defEfetiva com Taverna e equipamento',
       () {
         const heroi = Heroi(
-          pvBase: Regras.pvInicial + 3 * Regras.bonusPvCoracaoDePedra,
-          atqBase: Regras.atqInicial + 2 * Regras.bonusAtqBracoForte,
-          defBase: Regras.defInicial + 1 * Regras.bonusDefPeleGrossa,
-          pv: 30,
+          bonusPv: 3 * Regras.bonusPvCoracaoDePedra,
+          bonusAtq: 2 * Regras.bonusAtqBracoForte,
+          bonusDef: 1 * Regras.bonusDefPeleGrossa,
           equipamento: Equipamento(
             arma: arma,
             armadura: armadura,
@@ -413,14 +438,7 @@ void main() {
     );
 
     test('maldições respeitam pisos de atqMinimo e defMinimo', () {
-      const heroi = Heroi(
-        pvBase: 30,
-        atqBase: 5,
-        defBase: 1,
-        pv: 20,
-        maldicaoAtq: 50,
-        maldicaoDef: 50,
-      );
+      const heroi = Heroi(maldicaoAtq: 50, maldicaoDef: 50);
 
       expect(heroi.atqEfetivo, Regras.atqMinimo);
       expect(heroi.defEfetiva, Regras.defMinimo);
@@ -430,7 +448,6 @@ void main() {
       'temEfeito verifica apenas itens equipados e ignora EfeitoItem.nenhum',
       () {
         const heroi = Heroi(
-          pv: 30,
           equipamento: Equipamento(
             arma: arma,
             armadura: armadura,
@@ -449,7 +466,6 @@ void main() {
 
     test('escudoAtual soma apenas os escudos ativos em status', () {
       const heroi = Heroi(
-        pv: 30,
         status: [
           StatusAtivo(tipo: TipoStatus.escudo, valor: 4, turnosRestantes: 1),
           StatusAtivo(tipo: TipoStatus.queimando, valor: 3, turnosRestantes: 2),
@@ -463,6 +479,29 @@ void main() {
       );
 
       expect(heroi.escudoAtual, 9);
+    });
+
+    test('XP e subida de nível elevam pvMax, atq, def e curam diferença', () {
+      const c = Criatura(conteudo: inicialFogo, nivel: 1, xp: 0, pv: 20);
+      final up = c.ganharXp(Regras.xpParaNivel(1) + 5);
+      expect(up.nivel, 2);
+      expect(up.xp, 5);
+      expect(up.pvMax, Regras.pvCriatura(2));
+      expect(up.pv, 20 + (Regras.pvCriatura(2) - Regras.pvCriatura(1)));
+      expect(up.atq, Regras.atqCriatura(2));
+      expect(up.def, Regras.defCriatura(2));
+
+      final domador = Heroi(
+        equipe: [
+          const Criatura(conteudo: inicialFogo, pv: 25),
+          const Criatura(conteudo: inicialGelo, pv: 20),
+          const Criatura(conteudo: inicialTerra, pv: 0),
+        ],
+      );
+      final posXp = domador.aplicarXpVitoria(2);
+      expect(posXp.equipe[0].nivel, 2);
+      expect(posXp.equipe[1].xp, Regras.xpVitoria(2) ~/ Regras.divisorXpBanco);
+      expect(posXp.equipe[2].xp, 0);
     });
   });
 

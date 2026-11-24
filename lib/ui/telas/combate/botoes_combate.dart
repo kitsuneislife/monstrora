@@ -1,12 +1,13 @@
 import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
+import 'package:masmorra_viva/game/tipos.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Conjunto dos 4 botões de ação do combate (Atacar, Defender, Item e Feitiço Livre).
+/// Conjunto dos botões de ação do combate (golpes da ativa, Defender, Item e Feitiço Livre).
 class BotoesCombate extends StatefulWidget {
   /// Cria os controles de ação do combate ativo.
   const BotoesCombate({
@@ -20,6 +21,9 @@ class BotoesCombate extends StatefulWidget {
     required this.onDefender,
     required this.onUsarPocao,
     required this.onAbrirFeitico,
+    this.golpes = const [],
+    this.recargaForte = 0,
+    this.onGolpear,
   });
 
   /// Quantidade de poções disponíveis para o botão **Item**.
@@ -37,7 +41,7 @@ class BotoesCombate extends StatefulWidget {
   /// Desativa o pulso contínuo do botão **Feitiço Livre** quando verdadeiro.
   final bool reduzirMovimento;
 
-  /// Ação disparada ao tocar em **Atacar**.
+  /// Ação disparada ao tocar em **Atacar** (fallback quando [golpes] está vazio).
   final VoidCallback onAtacar;
 
   /// Ação disparada ao tocar em **Defender**.
@@ -48,6 +52,15 @@ class BotoesCombate extends StatefulWidget {
 
   /// Ação disparada ao tocar em **Feitiço Livre**.
   final VoidCallback onAbrirFeitico;
+
+  /// Golpes disponíveis da criatura ativa.
+  final List<Golpe> golpes;
+
+  /// Turnos restantes de recarga do golpe forte da ativa.
+  final int recargaForte;
+
+  /// Ação disparada ao tocar no botão do golpe [indice].
+  final void Function(int indice)? onGolpear;
 
   @override
   State<BotoesCombate> createState() => _BotoesCombateState();
@@ -185,36 +198,76 @@ class _BotoesCombateState extends State<BotoesCombate>
 
     final semAnimacao = widget.reduzirMovimento || _animacoesDesabilitadas;
 
+    final usaGolpes = widget.golpes.isNotEmpty && widget.onGolpear != null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            _botaoBasico(
-              rotulo: 'Atacar',
-              icone: NomeIcone.atacar,
-              matiz: Matizes.sky,
-              habilitado: widget.habilitado,
-              onTap: widget.onAtacar,
-            ),
-            const SizedBox(width: Espaco.s2),
-            _botaoBasico(
-              rotulo: 'Defender',
-              icone: NomeIcone.defender,
-              matiz: Matizes.cloud,
-              habilitado: widget.habilitado,
-              onTap: widget.onDefender,
-            ),
-            const SizedBox(width: Espaco.s2),
-            _botaoBasico(
-              rotulo: 'Item (${widget.pocoes})',
-              icone: NomeIcone.item,
-              matiz: Matizes.green,
-              habilitado: widget.habilitado && widget.pocoes > 0,
-              onTap: widget.onUsarPocao,
-            ),
-          ],
-        ),
+        if (usaGolpes) ...[
+          Row(
+            children: [
+              for (var i = 0; i < widget.golpes.length; i++) ...[
+                if (i > 0) const SizedBox(width: Espaco.s2),
+                _botaoBasico(
+                  rotulo: widget.golpes[i].nome,
+                  icone: NomeIcone.atacar,
+                  matiz: i == 0 ? Matizes.sky : Matizes.orange,
+                  habilitado:
+                      widget.habilitado &&
+                      !(widget.golpes[i].ehForte && widget.recargaForte > 0),
+                  onTap: () => widget.onGolpear!(i),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: Espaco.s2),
+          Row(
+            children: [
+              _botaoBasico(
+                rotulo: 'Defender',
+                icone: NomeIcone.defender,
+                matiz: Matizes.cloud,
+                habilitado: widget.habilitado,
+                onTap: widget.onDefender,
+              ),
+              const SizedBox(width: Espaco.s2),
+              _botaoBasico(
+                rotulo: 'Item (${widget.pocoes})',
+                icone: NomeIcone.item,
+                matiz: Matizes.green,
+                habilitado: widget.habilitado && widget.pocoes > 0,
+                onTap: widget.onUsarPocao,
+              ),
+            ],
+          ),
+        ] else
+          Row(
+            children: [
+              _botaoBasico(
+                rotulo: 'Atacar',
+                icone: NomeIcone.atacar,
+                matiz: Matizes.sky,
+                habilitado: widget.habilitado,
+                onTap: widget.onAtacar,
+              ),
+              const SizedBox(width: Espaco.s2),
+              _botaoBasico(
+                rotulo: 'Defender',
+                icone: NomeIcone.defender,
+                matiz: Matizes.cloud,
+                habilitado: widget.habilitado,
+                onTap: widget.onDefender,
+              ),
+              const SizedBox(width: Espaco.s2),
+              _botaoBasico(
+                rotulo: 'Item (${widget.pocoes})',
+                icone: NomeIcone.item,
+                matiz: Matizes.green,
+                habilitado: widget.habilitado && widget.pocoes > 0,
+                onTap: widget.onUsarPocao,
+              ),
+            ],
+          ),
         const SizedBox(height: Espaco.s2),
         AnimatedBuilder(
           animation: _pulsoController,

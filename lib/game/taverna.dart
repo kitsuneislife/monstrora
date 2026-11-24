@@ -1,5 +1,8 @@
 import 'dart:math';
 
+import 'package:masmorra_viva/game/iniciais.dart';
+import 'package:masmorra_viva/game/modelos/conteudo.dart';
+import 'package:masmorra_viva/game/modelos/criatura.dart';
 import 'package:masmorra_viva/game/modelos/heroi.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/meta.dart';
@@ -128,25 +131,24 @@ Meta comprar(Meta meta, Melhoria melhoria) {
   );
 }
 
-/// Constrói o [Heroi] inicial de uma partida aplicando as melhorias de [meta].
-Heroi heroiInicial(Meta meta) {
-  final pvMax =
-      Regras.pvInicial +
+/// Constrói o [Heroi] (domador) inicial aplicando as melhorias de [meta] e a criatura [inicial].
+Heroi heroiInicial(Meta meta, {Elemento inicial = Elemento.fogo}) {
+  final bonusPv =
       meta.nivelDe(Melhoria.coracaoDePedra) * Regras.bonusPvCoracaoDePedra;
-  final atq =
-      Regras.atqInicial +
+  final bonusAtq =
       meta.nivelDe(Melhoria.bracoForte) * Regras.bonusAtqBracoForte;
-  final def =
-      Regras.defInicial +
+  final bonusDef =
       meta.nivelDe(Melhoria.peleGrossa) * Regras.bonusDefPeleGrossa;
   final pocoes =
       Regras.pocoesIniciais +
       meta.nivelDe(Melhoria.mochilaVelha) * Regras.bonusPocaoMochilaVelha;
+  final criatura = Criatura.inicial(inicialDe(inicial), bonusPv: bonusPv);
   return Heroi(
-    pvBase: pvMax,
-    atqBase: atq,
-    defBase: def,
-    pv: pvMax,
+    equipe: List<Criatura>.unmodifiable([criatura]),
+    iscas: Regras.iscasIniciais,
+    bonusPv: bonusPv,
+    bonusAtq: bonusAtq,
+    bonusDef: bonusDef,
     pocoes: pocoes,
   );
 }

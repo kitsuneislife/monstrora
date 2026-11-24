@@ -3,7 +3,7 @@
 /// Todos os números de jogo vivem aqui para manter `lib/game/` centralizado e
 /// facilitar o ajuste no playtest.
 abstract final class Regras {
-  // Herói inicial
+  // Herói inicial / Domador e criaturas
   static const int pvInicial = 30;
   static const int atqInicial = 5;
   static const int defInicial = 1;
@@ -15,6 +15,23 @@ abstract final class Regras {
   static const int atqMinimo = 1; // provisório D-07
   static const int defMinimo = 0;
 
+  // Equipe, criaturas e progressão (F8)
+  static const int maxEquipe = 3;
+  static const int iscasIniciais = 2;
+  static const int nivelInicialCriatura = 1;
+  static const int pvPorNivelCriatura = 10;
+  static const int atqPorNivelCriatura = 3;
+  static const int divisorNivelDefCriatura = 2;
+  static int pvCriatura(int nivel) =>
+      pvInicial + (nivel - 1) * pvPorNivelCriatura;
+  static int atqCriatura(int nivel) =>
+      atqInicial + (nivel - 1) * atqPorNivelCriatura;
+  static int defCriatura(int nivel) =>
+      defInicial + (nivel - 1) ~/ divisorNivelDefCriatura;
+  static int xpVitoria(int andar) => 15 + 5 * andar;
+  static const int divisorXpBanco = 2;
+  static int xpParaNivel(int nivel) => 20 * nivel;
+
   // Combate
   static const int danoMinimo = 1;
   static const int divisorDefender = 2;
@@ -22,10 +39,35 @@ abstract final class Regras {
   static const double curaPocaoFracao = 0.5; // provisório D-03
   static const int ajusteDanoMonstro = 3; // provisório D-01
 
+  // Tipos e golpes (F8)
+  static const double multVantagem = 1.5;
+  static const double multNeutro = 1.0;
+  static const double multDesvantagem = 0.5;
+  static const int poderGolpeNeutro = 10;
+  static const int poderGolpeElemental = 12;
+  static const int poderGolpeForte = 18;
+  static const int divisorPoderGolpe = 10;
+  static const int recargaGolpeForte = 3;
+  static const int nivelGolpeForte = 3;
+  static const double chanceStatusElemental = 0.25;
+  static const double chanceStatusAtordoarElemental = 0.15;
+  static const double chanceStatusForte = 0.50;
+  static const double chanceStatusAtordoarForte = 0.35;
+
   // Fórmulas de monstro por andar
-  static int pvMonstro(int andar) => 8 + 4 * andar;
+  static const double multPvMonstro = 1.6;
+  static int pvMonstro(int andar) => ((8 + 4 * andar) * multPvMonstro).round();
   static int atqMonstro(int andar) => 2 + andar;
   static int defMonstro(int andar) => andar ~/ 3; // provisório D-01
+
+  // Intenção do inimigo (F8)
+  static const int pesoIntencaoAtaque = 55;
+  static const int pesoIntencaoCarregar = 25;
+  static const int pesoIntencaoDefender = 10;
+  static const int pesoIntencaoCura = 10;
+  static const double limiarIntencaoCura = 0.5;
+  static const double fracaoCuraMonstro = 0.20;
+  static const int mediaD6Intencao = 3;
 
   // Chefe (andar 8)
   static const int andarChefe = 8;
