@@ -31,6 +31,7 @@ abstract final class Regras {
   static int xpVitoria(int andar) => 15 + 5 * andar;
   static const int divisorXpBanco = 2;
   static int xpParaNivel(int nivel) => 20 * nivel;
+  static const int nivelEvolucao = 4;
 
   // Domar (F8)
   static const double chanceDomarBase = 0.15;
