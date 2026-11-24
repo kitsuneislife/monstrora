@@ -16,6 +16,7 @@ import 'package:masmorra_viva/ia/fonte_local.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
 import 'package:masmorra_viva/ui/telas/codex/tela_codex.dart';
+import 'package:masmorra_viva/ui/telas/inicio/tela_escolha_inicial.dart';
 import 'package:masmorra_viva/ui/telas/mapa/tela_mapa.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -149,6 +150,16 @@ void main() {
         await tester.tap(
           find.byWidgetPredicate(
             (w) => w is Chunk && w.semantica == 'Descer à masmorra',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TelaEscolhaInicial), findsOneWidget);
+
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Chunk && w.semantica == 'Escolher Brasinha, elemento Fogo',
           ),
         );
         await tester.pumpAndSettle();

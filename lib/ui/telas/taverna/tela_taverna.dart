@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/estado/meta_controller.dart';
-import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/game/modelos/meta.dart';
 import 'package:masmorra_viva/game/taverna.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
@@ -42,10 +41,7 @@ class _TelaTavernaState extends ConsumerState<TelaTaverna> {
   }
 
   void _descerMasmorra() {
-    ref
-        .read(partidaProvider.notifier)
-        .novaPartida(DateTime.now().microsecondsSinceEpoch);
-    irParaMapa(context);
+    irParaEscolhaInicial(context);
   }
 
   @override
