@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-24
 - Branch: agy/f8f-congelar-ia (base: main @ a6230e0)
 - Worktree: `.worktrees/agy-f8f-congelar-ia`
-- Status: open
+- Status: merged
 
 ## Goal
 Entregáveis, um commit cada, nesta ordem:
@@ -55,3 +55,28 @@ Entregáveis, um commit cada, nesta ordem:
 - Commits em Conventional Commits, em inglês, sem linhas de coautoria.
 
 ## Result (Gemini fills this in)
+- `lib/app/recursos.dart`: criada a classe imutável `Recursos(feiticoLivre: false, iaRemota: false)` e `recursosProvider`.
+- `lib/estado/providers_ia.dart`: `fonteConteudoProvider` só retorna `FonteRemota` quando `recursosProvider.iaRemota` também é verdadeiro.
+- `lib/ui/telas/combate/botoes_combate.dart`: adicionado `mostrarFeitico = true` para omitir o botão de Feitiço Livre e o `SizedBox` anterior quando falso.
+- `lib/ui/telas/combate/tela_combate.dart`: passado `mostrarFeitico: ref.watch(recursosProvider.select((r) => r.feiticoLivre))` em `BotoesCombate`.
+- `lib/ui/telas/fim/tela_fim.dart`: ocultado o bloco `Melhor feitiço` quando `feiticoLivre` é falso.
+- `lib/ui/telas/taverna/tela_taverna.dart`: filtrada `Melhoria.segundaFaisca` na UI quando `feiticoLivre` é falso.
+- `lib/ui/telas/inicio/tela_inicio.dart`: ocultado o botão `Debug` (`irParaDebug`) quando `iaRemota` é falso.
+- `test/ia/fonte_remota_test.dart`, `test/ui/tela_combate_feitico_test.dart`, `test/ui/telas/chefe_test.dart`, `test/ui/telas/combate_test.dart`, `test/ui/telas/fim_test.dart`, `test/ui/acessibilidade_test.dart`: adicionados overrides de `recursosProvider` nos testes que exercitam a UI congelada ou `FonteRemota`.
+- `test/ui/telas/combate_test.dart` e `test/ui/telas/taverna_test.dart`: adicionados 2 testes novos verificando que, sem override, o combate não mostra "Feitiço Livre" e a Taverna não mostra "Segunda Faísca".
+- `docs/knowledge/feitico-livre.md`: adicionada a nota de congelamento abaixo do Summary.
+
+### Verificação
+- `bash tool/check.sh`: verde (`Formatted 167 files (0 changed)`, `No issues found!`, `+426: All tests passed!`).
+- `grep -rn "Feitiço Livre" lib/ui`: strings de UI aparecem apenas em `botoes_combate.dart` (atrás de `mostrarFeitico`) e em `folha_feitico.dart` / `resultado_feitico.dart` (inalcançáveis com a flag desligada), além de doc comments.
+- `flutter build web --release`: compilou com sucesso (`✓ Built build/web`).
+
+### Desvios e riscos
+- Além dos arquivos listados explicitamente no item 4 do brief, `test/ia/fonte_remota_test.dart` e `test/ui/telas/chefe_test.dart` também precisaram de override de `recursosProvider` por testarem `fonteConteudoProvider` com `FonteRemota` e fuga via Feitiço Livre no chefe.
+- A tela de debug em `lib/app/rotas.dart` permanece registrada na rota `Rotas.debug`, mas sem ponto de entrada na UI quando `iaRemota == false`.
+
+## Review
+- Claude, 2026-11-24. Gate: `check.sh` verde no worktree e no main depois do merge (426 testes, +2). Escopo conferido com `git diff --name-only`.
+- Correção de Claude: `8f5172b fix(ui): stop the spell pulse while the button is hidden`. O `AnimationController` do pulso continuava em loop com o botão oculto.
+- Nota de processo: o Result foi escrito no checkout principal, e não no worktree. Sem efeito no código.
+- Merge `2d1f0fb`.
