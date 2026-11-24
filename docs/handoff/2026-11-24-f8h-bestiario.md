@@ -2,7 +2,7 @@
 > **Summary.** Colecionar criaturas passa a ser uma meta entre partidas. A `Meta` guarda as espécies vistas e domadas, e o Codex ganha a aba Bestiário, com silhueta, visto e domado. Marcos de coleção dão ouro e uma isca inicial extra. Executa a T8.12 de `docs/tasks/F8-domador.md` ampliada.
 
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-24
-- Branch: agy/f8h-bestiario (base: main @ BASE)
+- Branch: agy/f8h-bestiario (base: main @ 297b528)
 - Worktree: `.worktrees/agy-f8h-bestiario`
 - Status: open
 
