@@ -863,6 +863,137 @@ void main() {
       );
     });
   });
+
+  group('domar', () {
+    test('chanceDomar calcula base, ferido, atordoado e teto', () {
+      final cheio = criarMonstro(_conteudoMonstro(), 1);
+      expect(chanceDomar(cheio), closeTo(0.15, 0.0001));
+
+      final umPv = cheio.copyWith(pv: 1);
+      final esperadoUmPv = 0.15 + 0.70 * (1.0 - 1 / cheio.pvMax);
+      expect(chanceDomar(umPv), closeTo(esperadoUmPv, 0.0001));
+
+      final atordoado = umPv.copyWith(
+        status: const [
+          StatusAtivo(tipo: TipoStatus.atordoado, turnosRestantes: 1),
+        ],
+      );
+      expect(chanceDomar(atordoado), closeTo(Regras.chanceDomarMax, 0.0001));
+    });
+
+    test('chanceDomar é 0 para chefe', () {
+      final chefe = criarMonstro(_conteudoMonstro(), 8).copyWith(ehChefe: true);
+      expect(chanceDomar(chefe), 0.0);
+    });
+
+    test('sem isca ou contra chefe não faz nada', () {
+      final monstro = criarMonstro(_conteudoMonstro(), 1);
+      final semIsca = iniciarCombate(
+        heroi: const Heroi.inicial().copyWith(iscas: 0),
+        monstro: monstro,
+        andar: 1,
+        feiticosRestantes: 1,
+      );
+      final resSemIsca = domar(semIsca, Rng(1));
+      expect(resSemIsca.estado, semIsca);
+      expect(resSemIsca.eventos, isEmpty);
+
+      final comChefe = iniciarCombate(
+        heroi: const Heroi.inicial(),
+        monstro: criarMonstro(_conteudoMonstro(), 8).copyWith(ehChefe: true),
+        andar: 8,
+        feiticosRestantes: 1,
+      );
+      final resChefe = domar(comChefe, Rng(1));
+      expect(resChefe.estado, comChefe);
+      expect(resChefe.eventos, isEmpty);
+    });
+
+    test('sucesso com vaga adiciona na equipe e encerra com vitória', () {
+      final monstro = criarMonstro(_conteudoMonstro(), 3).copyWith(pv: 1);
+      final atordoado = monstro.copyWith(
+        status: const [
+          StatusAtivo(tipo: TipoStatus.atordoado, turnosRestantes: 1),
+        ],
+      );
+      // Semente onde Rng.chance(0.95) é true
+      var semente = 0;
+      while (!Rng(semente).chance(chanceDomar(atordoado))) {
+        semente++;
+      }
+
+      final estado = iniciarCombate(
+        heroi: const Heroi.inicial(),
+        monstro: atordoado,
+        andar: 3,
+        feiticosRestantes: 1,
+      );
+      final res = domar(estado, Rng(semente));
+
+      expect(res.estado.resultado, ResultadoCombate.vitoria);
+      expect(res.estado.heroi.iscas, Regras.iscasIniciais - 1);
+      expect(res.estado.heroi.equipe.length, 2);
+      final domada = res.estado.heroi.equipe.last;
+      expect(domada.conteudo, atordoado.conteudo);
+      expect(domada.nivel, Regras.nivelDomado(3));
+      expect(domada.pv, Regras.pvCriatura(domada.nivel) ~/ 2);
+      expect(res.estado.domadaPendente, isNull);
+      expect(
+        res.eventos.map((e) => e.tipo),
+        contains(TipoEventoCombate.domado),
+      );
+    });
+
+    test('sucesso com equipe cheia deixa em domadaPendente', () {
+      final monstro = criarMonstro(_conteudoMonstro(), 1).copyWith(pv: 1);
+      var semente = 0;
+      while (!Rng(semente).chance(chanceDomar(monstro))) {
+        semente++;
+      }
+
+      final equipeCheia = [
+        criaturaInicialFogo,
+        Criatura.inicial(inicialRaioTeste),
+        Criatura.inicial(_conteudoMonstro(nome: 'Terceiro')),
+      ];
+      final estado = iniciarCombate(
+        heroi: Heroi(equipe: equipeCheia),
+        monstro: monstro,
+        andar: 1,
+        feiticosRestantes: 1,
+      );
+      final res = domar(estado, Rng(semente));
+
+      expect(res.estado.resultado, ResultadoCombate.vitoria);
+      expect(res.estado.heroi.equipe.length, 3);
+      expect(res.estado.domadaPendente, isNotNull);
+      expect(res.estado.domadaPendente!.conteudo, monstro.conteudo);
+    });
+
+    test('falha gasta isca e dispara turno do monstro', () {
+      final monstro = criarMonstro(_conteudoMonstro(), 1);
+      var semente = 0;
+      while (Rng(semente).chance(chanceDomar(monstro))) {
+        semente++;
+      }
+
+      final estado = iniciarCombate(
+        heroi: const Heroi.inicial(),
+        monstro: monstro,
+        andar: 1,
+        feiticosRestantes: 1,
+      );
+      final res = domar(estado, Rng(semente));
+
+      expect(res.estado.resultado, ResultadoCombate.emAndamento);
+      expect(res.estado.heroi.iscas, Regras.iscasIniciais - 1);
+      expect(res.estado.heroi.equipe.length, 1);
+      expect(res.estado.domadaPendente, isNull);
+      expect(res.estado.turno, 2);
+      expect(res.eventos.first.tipo, TipoEventoCombate.domarFalhou);
+      expect(res.eventos.length, greaterThan(1));
+    });
+  });
 }
 
 const ConteudoMonstro inicialRaioTeste = ConteudoMonstro(

@@ -32,6 +32,13 @@ abstract final class Regras {
   static const int divisorXpBanco = 2;
   static int xpParaNivel(int nivel) => 20 * nivel;
 
+  // Domar (F8)
+  static const double chanceDomarBase = 0.15;
+  static const double chanceDomarFerido = 0.70;
+  static const double bonusDomarAtordoado = 0.15;
+  static const double chanceDomarMax = 0.95;
+  static int nivelDomado(int andar) => 1 + (andar - 1) ~/ 2;
+
   // Combate
   static const int danoMinimo = 1;
   static const int divisorDefender = 2;

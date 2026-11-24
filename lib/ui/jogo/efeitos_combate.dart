@@ -383,6 +383,8 @@ class _CamadaEfeitosCombateState extends State<CamadaEfeitosCombate> {
         case TipoEventoCombate.troca:
         case TipoEventoCombate.intencao:
         case TipoEventoCombate.desmaio:
+        case TipoEventoCombate.domado:
+        case TipoEventoCombate.domarFalhou:
           break;
       }
     }

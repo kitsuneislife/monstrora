@@ -79,6 +79,8 @@ enum TipoEventoCombate {
   troca,
   intencao,
   desmaio,
+  domado,
+  domarFalhou,
 }
 
 /// Evento imutável produzido durante a resolução de uma ação de combate.
@@ -196,6 +198,14 @@ class EventoCombate {
   const EventoCombate.desmaio({String? descricao})
     : this(tipo: TipoEventoCombate.desmaio, descricao: descricao);
 
+  /// Evento indicando que o monstro foi domado com sucesso.
+  const EventoCombate.domado({String? descricao})
+    : this(tipo: TipoEventoCombate.domado, descricao: descricao);
+
+  /// Evento indicando que a tentativa de domar falhou.
+  const EventoCombate.domarFalhou({String? descricao})
+    : this(tipo: TipoEventoCombate.domarFalhou, descricao: descricao);
+
   /// Categoria do evento ocorrido.
   final TipoEventoCombate tipo;
 
@@ -226,6 +236,8 @@ class EventoCombate {
   int get hashCode => Object.hash(tipo, valor, status, fase, descricao);
 }
 
+const Object _ausente = Object();
+
 /// Estado imutável completo de um combate em andamento ou encerrado.
 class EstadoCombate {
   /// Cria um estado de combate com todos os participantes e histórico.
@@ -241,6 +253,7 @@ class EstadoCombate {
     this.intencao = const Intencao(tipo: TipoIntencao.ataque),
     this.monstroCarregando = false,
     this.monstroDefendendo = false,
+    this.domadaPendente,
   }) : log = List<EventoCombate>.unmodifiable(log);
 
   /// Estado atual do domador e sua equipe no combate.
@@ -276,6 +289,9 @@ class EstadoCombate {
   /// Verdadeiro quando o monstro assumiu postura defensiva no turno anterior.
   final bool monstroDefendendo;
 
+  /// Criatura recém-domada aguardando decisão quando a equipe já está cheia.
+  final Criatura? domadaPendente;
+
   /// Retorna uma cópia imutável com os campos informados alterados.
   EstadoCombate copyWith({
     Heroi? heroi,
@@ -289,6 +305,7 @@ class EstadoCombate {
     Intencao? intencao,
     bool? monstroCarregando,
     bool? monstroDefendendo,
+    Object? domadaPendente = _ausente,
   }) {
     return EstadoCombate(
       heroi: heroi ?? this.heroi,
@@ -302,6 +319,9 @@ class EstadoCombate {
       intencao: intencao ?? this.intencao,
       monstroCarregando: monstroCarregando ?? this.monstroCarregando,
       monstroDefendendo: monstroDefendendo ?? this.monstroDefendendo,
+      domadaPendente: identical(domadaPendente, _ausente)
+          ? this.domadaPendente
+          : domadaPendente as Criatura?,
     );
   }
 
@@ -320,7 +340,8 @@ class EstadoCombate {
           feiticosRestantes == other.feiticosRestantes &&
           intencao == other.intencao &&
           monstroCarregando == other.monstroCarregando &&
-          monstroDefendendo == other.monstroDefendendo;
+          monstroDefendendo == other.monstroDefendendo &&
+          domadaPendente == other.domadaPendente;
 
   @override
   int get hashCode => Object.hash(
@@ -335,6 +356,7 @@ class EstadoCombate {
     intencao,
     monstroCarregando,
     monstroDefendendo,
+    domadaPendente,
   );
 }
 
@@ -785,6 +807,80 @@ ResultadoAcao trocar(EstadoCombate estado, int indiceCriatura, Rng rng) {
     log: [...estado.log, evento],
   );
   final resposta = turnoMonstro(estadoAposTroca, rng);
+  return ResultadoAcao(
+    estado: resposta.estado,
+    eventos: [evento, ...resposta.eventos],
+  );
+}
+
+/// Calcula a probabilidade de domar [m] em `[0.0, Regras.chanceDomarMax]`.
+///
+/// Chefes nunca podem ser domados (retorna `0.0`).
+double chanceDomar(Monstro m) {
+  if (m.ehChefe) return 0.0;
+  final fracaoPv = m.pvMax > 0 ? (m.pv / m.pvMax).clamp(0.0, 1.0) : 1.0;
+  final atordoado = _buscarStatus(m.status, TipoStatus.atordoado) != null;
+  final chance =
+      Regras.chanceDomarBase +
+      Regras.chanceDomarFerido * (1.0 - fracaoPv) +
+      (atordoado ? Regras.bonusDomarAtordoado : 0.0);
+  return chance.clamp(0.0, Regras.chanceDomarMax);
+}
+
+/// Tenta domar o monstro atual gastando 1 isca.
+///
+/// Em sucesso, encerra o combate com vitória e adiciona a criatura à equipe
+/// (ou a deixa em `EstadoCombate.domadaPendente` se a equipe estiver cheia).
+/// Em falha, o monstro age em seguida.
+ResultadoAcao domar(EstadoCombate e, Rng rng) {
+  if (e.resultado != ResultadoCombate.emAndamento ||
+      e.monstro.ehChefe ||
+      e.heroi.iscas <= 0) {
+    return ResultadoAcao(estado: e);
+  }
+
+  final heroiComIscaGasta = e.heroi.copyWith(iscas: e.heroi.iscas - 1);
+  final chance = chanceDomar(e.monstro);
+
+  if (rng.chance(chance)) {
+    final nivel = Regras.nivelDomado(e.andar);
+    final pvInicial = max(
+      1,
+      (Regras.pvCriatura(nivel) + heroiComIscaGasta.bonusPvEquipe) ~/ 2,
+    );
+    final novaCriatura = Criatura(
+      conteudo: e.monstro.conteudo,
+      nivel: nivel,
+      pv: pvInicial,
+    );
+    final temVaga = heroiComIscaGasta.equipe.length < Regras.maxEquipe;
+    final heroiAtualizado = temVaga
+        ? heroiComIscaGasta.copyWith(
+            equipe: [...heroiComIscaGasta.equipe, novaCriatura],
+          )
+        : heroiComIscaGasta;
+    final evento = EventoCombate.domado(
+      descricao: '${e.monstro.conteudo.nome} foi domado!',
+    );
+    return ResultadoAcao(
+      estado: e.copyWith(
+        heroi: heroiAtualizado,
+        resultado: ResultadoCombate.vitoria,
+        log: [...e.log, evento],
+        domadaPendente: temVaga ? null : novaCriatura,
+      ),
+      eventos: [evento],
+    );
+  }
+
+  final evento = EventoCombate.domarFalhou(
+    descricao: '${e.monstro.conteudo.nome} resistiu à isca!',
+  );
+  final estadoAposFalha = e.copyWith(
+    heroi: heroiComIscaGasta,
+    log: [...e.log, evento],
+  );
+  final resposta = turnoMonstro(estadoAposFalha, rng);
   return ResultadoAcao(
     estado: resposta.estado,
     eventos: [evento, ...resposta.eventos],
