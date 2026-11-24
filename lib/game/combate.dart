@@ -1,15 +1,64 @@
 import 'dart:math';
 
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
+import 'package:masmorra_viva/game/modelos/criatura.dart';
 import 'package:masmorra_viva/game/modelos/heroi.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/monstro.dart';
 import 'package:masmorra_viva/game/modelos/status.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
+import 'package:masmorra_viva/game/tipos.dart';
 
 /// Resultado geral de um combate em andamento ou finalizado.
 enum ResultadoCombate { emAndamento, vitoria, derrota, fuga }
+
+/// Tipo da ação planejada pelo monstro para o seu próximo turno.
+enum TipoIntencao { ataque, carregar, defender, cura }
+
+/// Intenção anunciada do monstro, visível ao jogador antes de agir.
+class Intencao {
+  /// Cria uma intenção imutável com [tipo], [valorPrevisto] e [elemento].
+  const Intencao({
+    required this.tipo,
+    this.valorPrevisto = 0,
+    this.elemento = Elemento.nenhum,
+  });
+
+  /// Ação que o monstro executará no próximo turno.
+  final TipoIntencao tipo;
+
+  /// Valor estimado exibido na UI (dano previsto ou cura prevista).
+  final int valorPrevisto;
+
+  /// Elemento do golpe quando [tipo] for [TipoIntencao.carregar].
+  final Elemento elemento;
+
+  /// Retorna uma cópia com os campos informados alterados.
+  Intencao copyWith({
+    TipoIntencao? tipo,
+    int? valorPrevisto,
+    Elemento? elemento,
+  }) {
+    return Intencao(
+      tipo: tipo ?? this.tipo,
+      valorPrevisto: valorPrevisto ?? this.valorPrevisto,
+      elemento: elemento ?? this.elemento,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Intencao &&
+          runtimeType == other.runtimeType &&
+          tipo == other.tipo &&
+          valorPrevisto == other.valorPrevisto &&
+          elemento == other.elemento;
+
+  @override
+  int get hashCode => Object.hash(tipo, valorPrevisto, elemento);
+}
 
 /// Categorias de eventos gerados pelo motor de combate para log e animação.
 enum TipoEventoCombate {
@@ -27,6 +76,9 @@ enum TipoEventoCombate {
   morteMonstro,
   morteHeroi,
   fuga,
+  troca,
+  intencao,
+  desmaio,
 }
 
 /// Evento imutável produzido durante a resolução de uma ação de combate.
@@ -40,7 +92,7 @@ class EventoCombate {
     this.descricao,
   });
 
-  /// Evento de dano causado pelo herói ou por efeito ao monstro.
+  /// Evento de dano causado pela criatura ou por efeito ao monstro.
   const EventoCombate.danoNoMonstro(int valor, {String? descricao})
     : this(
         tipo: TipoEventoCombate.danoNoMonstro,
@@ -48,7 +100,7 @@ class EventoCombate {
         descricao: descricao,
       );
 
-  /// Evento de dano sofrido pelo herói na vida.
+  /// Evento de dano sofrido pela criatura ativa na vida.
   const EventoCombate.danoNoHeroi(int valor, {String? descricao})
     : this(
         tipo: TipoEventoCombate.danoNoHeroi,
@@ -56,15 +108,15 @@ class EventoCombate {
         descricao: descricao,
       );
 
-  /// Evento marcando um acerto crítico.
+  /// Evento marcando um acerto crítico ou vantagem elemental.
   const EventoCombate.critico({int? valor, String? descricao})
     : this(tipo: TipoEventoCombate.critico, valor: valor, descricao: descricao);
 
-  /// Evento de recuperação de vida do herói.
+  /// Evento de recuperação de vida.
   const EventoCombate.cura(int valor, {String? descricao})
     : this(tipo: TipoEventoCombate.cura, valor: valor, descricao: descricao);
 
-  /// Evento indicando que o herói assumiu postura defensiva.
+  /// Evento indicando postura defensiva assumida.
   const EventoCombate.defesa({String? descricao})
     : this(tipo: TipoEventoCombate.defesa, descricao: descricao);
 
@@ -108,7 +160,7 @@ class EventoCombate {
   const EventoCombate.trocaFase(int fase, {String? descricao})
     : this(tipo: TipoEventoCombate.trocaFase, fase: fase, descricao: descricao);
 
-  /// Evento de ativação de Segunda Chance salvando o herói da derrota.
+  /// Evento de ativação de Segunda Chance salvando a criatura da queda.
   const EventoCombate.segundaChance(int valor, {String? descricao})
     : this(
         tipo: TipoEventoCombate.segundaChance,
@@ -120,7 +172,7 @@ class EventoCombate {
   const EventoCombate.morteMonstro({String? descricao})
     : this(tipo: TipoEventoCombate.morteMonstro, descricao: descricao);
 
-  /// Evento indicando que o herói chegou a 0 PV.
+  /// Evento indicando que toda a equipe foi derrotada.
   const EventoCombate.morteHeroi({String? descricao})
     : this(tipo: TipoEventoCombate.morteHeroi, descricao: descricao);
 
@@ -128,10 +180,26 @@ class EventoCombate {
   const EventoCombate.fuga({String? descricao})
     : this(tipo: TipoEventoCombate.fuga, descricao: descricao);
 
+  /// Evento indicando troca de criatura ativa (manual ou automática após desmaio).
+  const EventoCombate.troca({int? valor, String? descricao})
+    : this(tipo: TipoEventoCombate.troca, valor: valor, descricao: descricao);
+
+  /// Evento indicando intenção anunciada pelo monstro (ex.: carregando golpe).
+  const EventoCombate.intencao({int? valor, String? descricao})
+    : this(
+        tipo: TipoEventoCombate.intencao,
+        valor: valor,
+        descricao: descricao,
+      );
+
+  /// Evento indicando que a criatura ativa chegou a 0 PV e desmaiou.
+  const EventoCombate.desmaio({String? descricao})
+    : this(tipo: TipoEventoCombate.desmaio, descricao: descricao);
+
   /// Categoria do evento ocorrido.
   final TipoEventoCombate tipo;
 
-  /// Valor numérico associado (dano, cura, escudo ou duração).
+  /// Valor numérico associado (dano, cura, escudo, índice ou duração).
   final int? valor;
 
   /// Tipo de status envolvido, quando aplicável.
@@ -170,9 +238,12 @@ class EstadoCombate {
     this.resultado = ResultadoCombate.emAndamento,
     this.defendendo = false,
     this.feiticosRestantes = Regras.feiticosBase,
+    this.intencao = const Intencao(tipo: TipoIntencao.ataque),
+    this.monstroCarregando = false,
+    this.monstroDefendendo = false,
   }) : log = List<EventoCombate>.unmodifiable(log);
 
-  /// Estado atual do herói no combate.
+  /// Estado atual do domador e sua equipe no combate.
   final Heroi heroi;
 
   /// Estado atual do monstro ou chefe enfrentado.
@@ -190,11 +261,20 @@ class EstadoCombate {
   /// Situação atual do combate.
   final ResultadoCombate resultado;
 
-  /// Indica se o próximo golpe recebido pelo herói será reduzido pela metade.
+  /// Indica se o próximo golpe recebido pela criatura ativa será reduzido pela metade.
   final bool defendendo;
 
   /// Quantidade de Feitiços Livres ainda disponíveis neste combate.
   final int feiticosRestantes;
+
+  /// Intenção atual do monstro para o próximo turno.
+  final Intencao intencao;
+
+  /// Verdadeiro quando o monstro já anunciou carga e soltará o golpe elemental neste turno.
+  final bool monstroCarregando;
+
+  /// Verdadeiro quando o monstro assumiu postura defensiva no turno anterior.
+  final bool monstroDefendendo;
 
   /// Retorna uma cópia imutável com os campos informados alterados.
   EstadoCombate copyWith({
@@ -206,6 +286,9 @@ class EstadoCombate {
     ResultadoCombate? resultado,
     bool? defendendo,
     int? feiticosRestantes,
+    Intencao? intencao,
+    bool? monstroCarregando,
+    bool? monstroDefendendo,
   }) {
     return EstadoCombate(
       heroi: heroi ?? this.heroi,
@@ -216,6 +299,9 @@ class EstadoCombate {
       resultado: resultado ?? this.resultado,
       defendendo: defendendo ?? this.defendendo,
       feiticosRestantes: feiticosRestantes ?? this.feiticosRestantes,
+      intencao: intencao ?? this.intencao,
+      monstroCarregando: monstroCarregando ?? this.monstroCarregando,
+      monstroDefendendo: monstroDefendendo ?? this.monstroDefendendo,
     );
   }
 
@@ -231,7 +317,10 @@ class EstadoCombate {
           _listasIguais(log, other.log) &&
           resultado == other.resultado &&
           defendendo == other.defendendo &&
-          feiticosRestantes == other.feiticosRestantes;
+          feiticosRestantes == other.feiticosRestantes &&
+          intencao == other.intencao &&
+          monstroCarregando == other.monstroCarregando &&
+          monstroDefendendo == other.monstroDefendendo;
 
   @override
   int get hashCode => Object.hash(
@@ -243,6 +332,9 @@ class EstadoCombate {
     resultado,
     defendendo,
     feiticosRestantes,
+    intencao,
+    monstroCarregando,
+    monstroDefendendo,
   );
 }
 
@@ -270,6 +362,88 @@ class ResultadoAcao {
   int get hashCode => Object.hash(estado, Object.hashAll(eventos));
 }
 
+/// Calcula o dano de um golpe com fórmula `max(1, round(atq * poder / 10) + d6 - def)` × tipo.
+int calcularDanoGolpe({
+  required int atq,
+  required int poder,
+  required int d6,
+  required int def,
+  required Elemento elementoGolpe,
+  required Elemento elementoDefensor,
+}) {
+  final base = max(
+    Regras.danoMinimo,
+    (atq * poder / Regras.divisorPoderGolpe).round() + d6 - def,
+  );
+  final mult = multiplicadorTipo(elementoGolpe, elementoDefensor);
+  return max(Regras.danoMinimo, (base * mult).round());
+}
+
+/// Estima o valor previsto exibido na intenção do monstro.
+int calcularValorPrevisto(TipoIntencao tipo, Monstro monstro, Heroi heroi) {
+  final enfraquecido = _buscarStatus(monstro.status, TipoStatus.enfraquecido);
+  final atqEfetivo = enfraquecido != null
+      ? (monstro.atq * Regras.fatorEnfraquecido).round()
+      : monstro.atq;
+  return switch (tipo) {
+    TipoIntencao.ataque => calcularDanoGolpe(
+      atq: atqEfetivo,
+      poder: Regras.poderGolpeNeutro,
+      d6: Regras.mediaD6Intencao,
+      def: heroi.defEfetiva,
+      elementoGolpe: Elemento.nenhum,
+      elementoDefensor: heroi.criaturaAtiva.elemento,
+    ),
+    TipoIntencao.carregar => calcularDanoGolpe(
+      atq: atqEfetivo,
+      poder: Regras.poderGolpeForte,
+      d6: Regras.mediaD6Intencao,
+      def: heroi.defEfetiva,
+      elementoGolpe: monstro.elemento,
+      elementoDefensor: heroi.criaturaAtiva.elemento,
+    ),
+    TipoIntencao.defender => 0,
+    TipoIntencao.cura => (monstro.pvMax * Regras.fracaoCuraMonstro).round(),
+  };
+}
+
+/// Sorteia a próxima intenção do [monstro] usando os pesos de [Regras] e [rng].
+///
+/// A opção [TipoIntencao.cura] só entra no sorteio abaixo de 50% de PV.
+Intencao sortearIntencao(Monstro monstro, Heroi heroi, Rng rng) {
+  final podeCurar = monstro.pv < monstro.pvMax * Regras.limiarIntencaoCura;
+  final pesoCura = podeCurar ? Regras.pesoIntencaoCura : 0;
+  final total =
+      Regras.pesoIntencaoAtaque +
+      Regras.pesoIntencaoCarregar +
+      Regras.pesoIntencaoDefender +
+      pesoCura;
+  final rolagem = rng.inteiro(1, total);
+
+  final TipoIntencao tipo;
+  if (rolagem <= Regras.pesoIntencaoAtaque) {
+    tipo = TipoIntencao.ataque;
+  } else if (rolagem <=
+      Regras.pesoIntencaoAtaque + Regras.pesoIntencaoCarregar) {
+    tipo = TipoIntencao.carregar;
+  } else if (rolagem <=
+      Regras.pesoIntencaoAtaque +
+          Regras.pesoIntencaoCarregar +
+          Regras.pesoIntencaoDefender) {
+    tipo = TipoIntencao.defender;
+  } else {
+    tipo = TipoIntencao.cura;
+  }
+
+  return Intencao(
+    tipo: tipo,
+    valorPrevisto: calcularValorPrevisto(tipo, monstro, heroi),
+    elemento: tipo == TipoIntencao.carregar
+        ? monstro.elemento
+        : Elemento.nenhum,
+  );
+}
+
 /// Instancia um [Monstro] calculando seus atributos a partir do [andar].
 Monstro criarMonstro(ConteudoMonstro conteudo, int andar) {
   final pv = Regras.pvMonstro(andar);
@@ -279,6 +453,7 @@ Monstro criarMonstro(ConteudoMonstro conteudo, int andar) {
     pvMax: pv,
     atq: Regras.atqMonstro(andar),
     def: Regras.defMonstro(andar),
+    elementoAtual: conteudo.elemento,
   );
 }
 
@@ -291,6 +466,7 @@ Monstro criarChefe(ConteudoChefe conteudo, [int andar = Regras.andarChefe]) {
     pvMax: pv,
     atq: Regras.atqMonstro(andar) + Regras.bonusAtqChefe,
     def: Regras.defMonstro(andar),
+    elementoAtual: conteudo.monstro.elemento,
     ehChefe: true,
     fase: Regras.faseInicial,
     falasChefe: List<String>.unmodifiable(conteudo.falasFases),
@@ -299,8 +475,7 @@ Monstro criarChefe(ConteudoChefe conteudo, [int andar = Regras.andarChefe]) {
 
 /// Verifica e aplica transições de fase do chefe após redução de vida.
 ///
-/// Transições são monotônicas e avaliadas em ordem (fase 2 -> fase 3),
-/// permitindo emitir ambas no mesmo golpe se cruzar os dois limiares.
+/// Em cada nova fase, o chefe aumenta seu ATQ e avança 1 passo no anel elemental.
 ({Monstro monstro, List<EventoCombate> eventos}) verificarTrocaFaseChefe(
   Monstro monstro,
 ) {
@@ -316,6 +491,7 @@ Monstro criarChefe(ConteudoChefe conteudo, [int andar = Regras.andarChefe]) {
     atual = atual.copyWith(
       fase: Regras.fase2,
       atq: atual.atq + Regras.bonusAtqFase2,
+      elemento: proximoElementoNoAnel(atual.elemento),
     );
     eventos.add(
       EventoCombate.trocaFase(
@@ -330,6 +506,7 @@ Monstro criarChefe(ConteudoChefe conteudo, [int andar = Regras.andarChefe]) {
     atual = atual.copyWith(
       fase: Regras.fase3,
       atq: atual.atq + (Regras.bonusAtqFase3 - Regras.bonusAtqFase2),
+      elemento: proximoElementoNoAnel(atual.elemento),
     );
     eventos.add(
       EventoCombate.trocaFase(
@@ -348,12 +525,27 @@ EstadoCombate iniciarCombate({
   required Monstro monstro,
   required int andar,
   required int feiticosRestantes,
+  Rng? rng,
+  Intencao? intencao,
 }) {
+  final intencaoInicial =
+      intencao ??
+      (rng != null
+          ? sortearIntencao(monstro, heroi, rng)
+          : Intencao(
+              tipo: TipoIntencao.ataque,
+              valorPrevisto: calcularValorPrevisto(
+                TipoIntencao.ataque,
+                monstro,
+                heroi,
+              ),
+            ));
   return EstadoCombate(
     heroi: heroi,
     monstro: monstro,
     andar: andar,
     feiticosRestantes: feiticosRestantes,
+    intencao: intencaoInicial,
   );
 }
 
@@ -405,27 +597,55 @@ ResultadoAcao aplicarStatus(
   return ResultadoAcao(estado: novoEstado, eventos: [evento]);
 }
 
-/// Executa o ataque básico do herói e, se o monstro sobreviver, o turno do monstro.
-ResultadoAcao atacar(EstadoCombate estado, Rng rng) {
+/// Executa o golpe [indiceGolpe] da criatura ativa e, se o monstro sobreviver, o turno do monstro.
+ResultadoAcao golpear(EstadoCombate estado, int indiceGolpe, Rng rng) {
   if (estado.resultado != ResultadoCombate.emAndamento) {
     return ResultadoAcao(estado: estado);
   }
 
   var heroiAtual = estado.heroi;
+  final criatura = heroiAtual.criaturaAtiva;
+  final golpes = criatura.golpes;
+  if (indiceGolpe < 0 || indiceGolpe >= golpes.length) {
+    return ResultadoAcao(estado: estado);
+  }
+
+  final golpe = golpes[indiceGolpe];
+  if (golpe.ehForte && criatura.recargaForte > 0) {
+    return ResultadoAcao(estado: estado);
+  }
+
+  final novaRecarga = golpe.ehForte
+      ? golpe.recarga
+      : max(0, criatura.recargaForte - 1);
+  heroiAtual = _atualizarAtiva(
+    heroiAtual,
+    (c) => c.copyWith(recargaForte: novaRecarga),
+  );
+
   final bonusSorte = heroiAtual.temEfeito(EfeitoItem.sorte)
       ? Regras.bonusD6Sorte
       : 0;
-  final dano = max(
-    Regras.danoMinimo,
-    heroiAtual.atqEfetivo + rng.d6() + bonusSorte - estado.monstro.def,
+  final danoTipo = calcularDanoGolpe(
+    atq: heroiAtual.atqEfetivo,
+    poder: golpe.poder,
+    d6: rng.d6() + bonusSorte,
+    def: estado.monstro.def,
+    elementoGolpe: golpe.elemento,
+    elementoDefensor: estado.monstro.elemento,
   );
+  final dano = estado.monstroDefendendo
+      ? max(Regras.danoMinimo, danoTipo ~/ Regras.divisorDefender)
+      : danoTipo;
+
   final novoPvMonstro = max(0, estado.monstro.pv - dano);
   final monstroAtualizado = estado.monstro.copyWith(pv: novoPvMonstro);
 
   final eventosHeroi = <EventoCombate>[
     EventoCombate.danoNoMonstro(
       dano,
-      descricao: 'Você atacou e causou $dano de dano.',
+      descricao:
+          '${criatura.conteudo.nome} usou ${golpe.nome} e causou $dano de dano.',
     ),
   ];
 
@@ -456,6 +676,7 @@ ResultadoAcao atacar(EstadoCombate estado, Rng rng) {
     final estadoVitoria = estado.copyWith(
       heroi: heroiAtual,
       monstro: monstroAtualizado,
+      monstroDefendendo: false,
       resultado: ResultadoCombate.vitoria,
       log: [...estado.log, ...eventosHeroi],
     );
@@ -466,6 +687,7 @@ ResultadoAcao atacar(EstadoCombate estado, Rng rng) {
   var monstroPosHeroi = posFase.monstro;
   eventosHeroi.addAll(posFase.eventos);
 
+  // Efeitos de item equipados (mantidos do combate original).
   if (heroiAtual.temEfeito(EfeitoItem.queimar) &&
       rng.chance(Regras.chanceItemQueimar)) {
     const statusQueimar = StatusAtivo(
@@ -503,9 +725,29 @@ ResultadoAcao atacar(EstadoCombate estado, Rng rng) {
     );
   }
 
+  // Efeito de status opcional do próprio golpe.
+  if (golpe.status != null &&
+      golpe.chanceStatus > 0 &&
+      rng.chance(golpe.chanceStatus)) {
+    final statusGolpe = _statusDoGolpe(golpe.status!);
+    monstroPosHeroi = monstroPosHeroi.copyWith(
+      status: mesclarStatus(monstroPosHeroi.status, statusGolpe),
+    );
+    eventosHeroi.add(
+      EventoCombate.statusAplicado(
+        statusGolpe.tipo,
+        valor: statusGolpe.valor > 0
+            ? statusGolpe.valor
+            : statusGolpe.turnosRestantes,
+        descricao: _descricaoStatusAplicado(statusGolpe, noMonstro: true),
+      ),
+    );
+  }
+
   final estadoPosHeroi = estado.copyWith(
     heroi: heroiAtual,
     monstro: monstroPosHeroi,
+    monstroDefendendo: false,
     log: [...estado.log, ...eventosHeroi],
   );
   final resposta = turnoMonstro(estadoPosHeroi, rng);
@@ -515,7 +757,41 @@ ResultadoAcao atacar(EstadoCombate estado, Rng rng) {
   );
 }
 
-/// Aplica apenas a postura defensiva do herói (sem rodar o turno do monstro).
+/// Atalho para executar o golpe neutro (índice 0) da criatura ativa.
+ResultadoAcao atacar(EstadoCombate estado, Rng rng) => golpear(estado, 0, rng);
+
+/// Troca a criatura ativa para [indiceCriatura], gastando o turno contra a ação do monstro.
+ResultadoAcao trocar(EstadoCombate estado, int indiceCriatura, Rng rng) {
+  if (estado.resultado != ResultadoCombate.emAndamento) {
+    return ResultadoAcao(estado: estado);
+  }
+  final heroi = estado.heroi;
+  if (indiceCriatura < 0 ||
+      indiceCriatura >= heroi.equipe.length ||
+      indiceCriatura == heroi.ativa ||
+      heroi.equipe[indiceCriatura].desmaiada) {
+    return ResultadoAcao(estado: estado);
+  }
+
+  final novoHeroi = heroi.copyWith(ativa: indiceCriatura);
+  final nova = novoHeroi.criaturaAtiva;
+  final evento = EventoCombate.troca(
+    valor: indiceCriatura,
+    descricao: '${nova.conteudo.nome} entrou em campo!',
+  );
+
+  final estadoAposTroca = estado.copyWith(
+    heroi: novoHeroi,
+    log: [...estado.log, evento],
+  );
+  final resposta = turnoMonstro(estadoAposTroca, rng);
+  return ResultadoAcao(
+    estado: resposta.estado,
+    eventos: [evento, ...resposta.eventos],
+  );
+}
+
+/// Aplica apenas a postura defensiva da criatura ativa (sem rodar o turno do monstro).
 ResultadoAcao defender(EstadoCombate estado) {
   if (estado.resultado != ResultadoCombate.emAndamento) {
     return ResultadoAcao(estado: estado);
@@ -523,7 +799,13 @@ ResultadoAcao defender(EstadoCombate estado) {
 
   final novoPv = min(estado.heroi.pvMax, estado.heroi.pv + Regras.curaDefender);
   final curado = novoPv - estado.heroi.pv;
-  final heroiAtualizado = estado.heroi.copyWith(pv: novoPv);
+  var heroiAtualizado = estado.heroi.copyWith(pv: novoPv);
+  if (heroiAtualizado.criaturaAtiva.recargaForte > 0) {
+    heroiAtualizado = _atualizarAtiva(
+      heroiAtualizado,
+      (c) => c.copyWith(recargaForte: max(0, c.recargaForte - 1)),
+    );
+  }
 
   final eventos = <EventoCombate>[
     const EventoCombate.defesa(descricao: 'Você assumiu postura defensiva.'),
@@ -542,7 +824,7 @@ ResultadoAcao defender(EstadoCombate estado) {
   return ResultadoAcao(estado: novoEstado, eventos: eventos);
 }
 
-/// Executa a ação completa de defender: postura do herói seguida do turno do monstro.
+/// Executa a ação completa de defender: postura da ativa seguida do turno do monstro.
 ResultadoAcao executarDefender(EstadoCombate estado, Rng rng) {
   if (estado.resultado != ResultadoCombate.emAndamento) {
     return ResultadoAcao(estado: estado);
@@ -555,7 +837,7 @@ ResultadoAcao executarDefender(EstadoCombate estado, Rng rng) {
   );
 }
 
-/// Usa uma poção do herói (sem rodar o turno do monstro); ignora se não houver poções.
+/// Usa uma poção na criatura ativa (sem rodar o turno do monstro); ignora se não houver poções.
 ResultadoAcao usarPocao(EstadoCombate estado) {
   if (estado.resultado != ResultadoCombate.emAndamento ||
       estado.heroi.pocoes <= 0) {
@@ -596,7 +878,7 @@ ResultadoAcao executarUsarPocao(EstadoCombate estado, Rng rng) {
   );
 }
 
-/// Resolve o turno do monstro: tick de queimando, checagem de atordoamento e ataque.
+/// Resolve o turno do monstro: tick de queimando, atordoamento, ação da intenção e próxima intenção.
 ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
   if (estado.resultado != ResultadoCombate.emAndamento) {
     return ResultadoAcao(estado: estado);
@@ -648,7 +930,7 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
     eventos.addAll(posFase.eventos);
   }
 
-  // 2. Se atordoado, perde o ataque e consome 1 turno de atordoado e enfraquecido.
+  // 2. Se atordoado, perde o turno, interrompe carga e sorteia a próxima intenção.
   final atordoado = _buscarStatus(monstroAtual.status, TipoStatus.atordoado);
   if (atordoado != null) {
     eventos.add(
@@ -673,52 +955,132 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
     }
     monstroAtual = monstroAtual.copyWith(status: posEnfraquecido.status);
 
+    final proximaIntencao = sortearIntencao(monstroAtual, heroiAtual, rng);
     final estadoPosPulo = estado.copyWith(
       monstro: monstroAtual,
+      monstroCarregando: false,
+      monstroDefendendo: false,
+      intencao: proximaIntencao,
       turno: estado.turno + 1,
       log: [...estado.log, ...eventos],
     );
     return ResultadoAcao(estado: estadoPosPulo, eventos: eventos);
   }
 
-  // 3. Ataque do monstro considerando enfraquecido, postura defensiva e escudo.
-  final enfraquecido = _buscarStatus(
-    monstroAtual.status,
-    TipoStatus.enfraquecido,
-  );
-  final atqEfetivo = enfraquecido != null
-      ? (monstroAtual.atq * Regras.fatorEnfraquecido).round()
-      : monstroAtual.atq;
+  // 3. Executa a intenção atual (ou solta o golpe carregado no turno anterior).
+  var monstroDefendendoProximo = false;
+  var executouAtaque = false;
 
-  final danoBruto = max(
-    Regras.danoMinimo,
-    atqEfetivo +
-        _rolarD6Monstro(monstroAtual, rng) -
-        Regras.ajusteDanoMonstro -
-        heroiAtual.defEfetiva,
-  );
-  final danoAposDefesa = estado.defendendo
-      ? danoBruto ~/ Regras.divisorDefender
-      : danoBruto;
+  if (!estado.monstroCarregando &&
+      estado.intencao.tipo == TipoIntencao.carregar) {
+    final posEnfraquecido = _decrementarStatus(
+      monstroAtual.status,
+      TipoStatus.enfraquecido,
+    );
+    if (posEnfraquecido.expirado != null) {
+      eventos.add(posEnfraquecido.expirado!);
+    }
+    monstroAtual = monstroAtual.copyWith(status: posEnfraquecido.status);
 
-  final posEscudo = _absorverComEscudo(heroiAtual.status, danoAposDefesa);
-  final danoNaVida = posEscudo.danoRestante;
-  final novoPvHeroi = max(0, heroiAtual.pv - danoNaVida);
-
-  heroiAtual = heroiAtual.copyWith(pv: novoPvHeroi, status: posEscudo.status);
-  eventos.add(
-    EventoCombate.danoNoHeroi(
-      danoNaVida,
-      descricao: '${monstroAtual.conteudo.nome} causou $danoNaVida de dano.',
-    ),
-  );
-  if (posEscudo.quebrouEscudo) {
+    final valorCarregado = calcularValorPrevisto(
+      TipoIntencao.carregar,
+      monstroAtual,
+      heroiAtual,
+    );
+    final intencaoCarregada = Intencao(
+      tipo: TipoIntencao.carregar,
+      valorPrevisto: valorCarregado,
+      elemento: monstroAtual.elemento,
+    );
     eventos.add(
-      EventoCombate.statusExpirou(
-        TipoStatus.escudo,
-        descricao: _descricaoStatusExpirou(TipoStatus.escudo),
+      EventoCombate.intencao(
+        valor: valorCarregado,
+        descricao:
+            '${monstroAtual.conteudo.nome} está carregando um golpe de ${monstroAtual.elemento.name}!',
       ),
     );
+    final estadoCarregando = estado.copyWith(
+      heroi: heroiAtual,
+      monstro: monstroAtual,
+      defendendo: false,
+      monstroCarregando: true,
+      monstroDefendendo: false,
+      intencao: intencaoCarregada,
+      turno: estado.turno + 1,
+      log: [...estado.log, ...eventos],
+    );
+    return ResultadoAcao(estado: estadoCarregando, eventos: eventos);
+  }
+
+  if (!estado.monstroCarregando &&
+      estado.intencao.tipo == TipoIntencao.defender) {
+    monstroDefendendoProximo = true;
+    eventos.add(
+      EventoCombate.defesa(
+        descricao: '${monstroAtual.conteudo.nome} assumiu postura defensiva.',
+      ),
+    );
+  } else if (!estado.monstroCarregando &&
+      estado.intencao.tipo == TipoIntencao.cura) {
+    final curaBruta = (monstroAtual.pvMax * Regras.fracaoCuraMonstro).round();
+    final novoPv = min(monstroAtual.pvMax, monstroAtual.pv + curaBruta);
+    final curado = novoPv - monstroAtual.pv;
+    monstroAtual = monstroAtual.copyWith(pv: novoPv);
+    eventos.add(
+      EventoCombate.cura(
+        curado,
+        descricao: '${monstroAtual.conteudo.nome} recuperou $curado de vida.',
+      ),
+    );
+  } else {
+    executouAtaque = true;
+    final ehCarregado = estado.monstroCarregando;
+    final enfraquecido = _buscarStatus(
+      monstroAtual.status,
+      TipoStatus.enfraquecido,
+    );
+    final atqEfetivo = enfraquecido != null
+        ? (monstroAtual.atq * Regras.fatorEnfraquecido).round()
+        : monstroAtual.atq;
+
+    final poder = ehCarregado
+        ? Regras.poderGolpeForte
+        : Regras.poderGolpeNeutro;
+    final elementoGolpe = ehCarregado ? monstroAtual.elemento : Elemento.nenhum;
+
+    final danoBruto = calcularDanoGolpe(
+      atq: atqEfetivo,
+      poder: poder,
+      d6: _rolarD6Monstro(monstroAtual, rng),
+      def: heroiAtual.defEfetiva,
+      elementoGolpe: elementoGolpe,
+      elementoDefensor: heroiAtual.criaturaAtiva.elemento,
+    );
+    final danoAposDefesa = estado.defendendo
+        ? danoBruto ~/ Regras.divisorDefender
+        : danoBruto;
+
+    final posEscudo = _absorverComEscudo(heroiAtual.status, danoAposDefesa);
+    final danoNaVida = posEscudo.danoRestante;
+    final novoPvHeroi = max(0, heroiAtual.pv - danoNaVida);
+
+    heroiAtual = heroiAtual.copyWith(pv: novoPvHeroi, status: posEscudo.status);
+    eventos.add(
+      EventoCombate.danoNoHeroi(
+        danoNaVida,
+        descricao: ehCarregado
+            ? '${monstroAtual.conteudo.nome} soltou golpe de ${monstroAtual.elemento.name} e causou $danoNaVida de dano!'
+            : '${monstroAtual.conteudo.nome} causou $danoNaVida de dano.',
+      ),
+    );
+    if (posEscudo.quebrouEscudo) {
+      eventos.add(
+        EventoCombate.statusExpirou(
+          TipoStatus.escudo,
+          descricao: _descricaoStatusExpirou(TipoStatus.escudo),
+        ),
+      );
+    }
   }
 
   final posEnfraquecido = _decrementarStatus(
@@ -730,7 +1092,8 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
   }
   monstroAtual = monstroAtual.copyWith(status: posEnfraquecido.status);
 
-  if (novoPvHeroi <= 0 &&
+  if (executouAtaque &&
+      heroiAtual.pv <= 0 &&
       heroiAtual.temEfeito(EfeitoItem.segundaChance) &&
       !heroiAtual.segundaChanceUsada) {
     final pvRecuperado = max(
@@ -749,21 +1112,40 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
     );
   }
 
-  if (heroiAtual.pv <= 0) {
-    eventos.add(
-      const EventoCombate.morteHeroi(descricao: 'Você foi derrotado.'),
-    );
-    final estadoDerrota = estado.copyWith(
-      heroi: heroiAtual,
-      monstro: monstroAtual,
-      defendendo: false,
-      resultado: ResultadoCombate.derrota,
-      log: [...estado.log, ...eventos],
-    );
-    return ResultadoAcao(estado: estadoDerrota, eventos: eventos);
+  // Desmaio da criatura ativa: troca automática sem custo de turno ou derrota.
+  if (executouAtaque && heroiAtual.pv <= 0) {
+    final nomeCaida = heroiAtual.criaturaAtiva.conteudo.nome;
+    eventos.add(EventoCombate.desmaio(descricao: '$nomeCaida desmaiou!'));
+    final proxima = heroiAtual.proximaVivaIndex;
+    if (proxima != null) {
+      heroiAtual = heroiAtual.copyWith(ativa: proxima);
+      eventos.add(
+        EventoCombate.troca(
+          valor: proxima,
+          descricao:
+              '${heroiAtual.criaturaAtiva.conteudo.nome} entrou em campo!',
+        ),
+      );
+    } else {
+      eventos.add(
+        const EventoCombate.morteHeroi(
+          descricao: 'Toda a equipe desmaiou. Você foi derrotado.',
+        ),
+      );
+      final estadoDerrota = estado.copyWith(
+        heroi: heroiAtual,
+        monstro: monstroAtual,
+        defendendo: false,
+        monstroCarregando: false,
+        monstroDefendendo: false,
+        resultado: ResultadoCombate.derrota,
+        log: [...estado.log, ...eventos],
+      );
+      return ResultadoAcao(estado: estadoDerrota, eventos: eventos);
+    }
   }
 
-  if (heroiAtual.temEfeito(EfeitoItem.espinhos)) {
+  if (executouAtaque && heroiAtual.temEfeito(EfeitoItem.espinhos)) {
     final novoPvMonstro = max(0, monstroAtual.pv - Regras.danoEspinhos);
     monstroAtual = monstroAtual.copyWith(pv: novoPvMonstro);
     eventos.add(
@@ -783,6 +1165,8 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
         heroi: heroiAtual,
         monstro: monstroAtual,
         defendendo: false,
+        monstroCarregando: false,
+        monstroDefendendo: false,
         resultado: ResultadoCombate.vitoria,
         log: [...estado.log, ...eventos],
       );
@@ -793,14 +1177,49 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
     eventos.addAll(posFase.eventos);
   }
 
+  final proximaIntencao = sortearIntencao(monstroAtual, heroiAtual, rng);
   final proximoEstado = estado.copyWith(
     heroi: heroiAtual,
     monstro: monstroAtual,
     defendendo: false,
+    monstroCarregando: false,
+    monstroDefendendo: monstroDefendendoProximo,
+    intencao: proximaIntencao,
     turno: estado.turno + 1,
     log: [...estado.log, ...eventos],
   );
   return ResultadoAcao(estado: proximoEstado, eventos: eventos);
+}
+
+Heroi _atualizarAtiva(Heroi heroi, Criatura Function(Criatura) transformar) {
+  final novaEquipe = List<Criatura>.unmodifiable([
+    for (var i = 0; i < heroi.equipe.length; i++)
+      i == heroi.ativa ? transformar(heroi.equipe[i]) : heroi.equipe[i],
+  ]);
+  return heroi.copyWith(equipe: novaEquipe);
+}
+
+StatusAtivo _statusDoGolpe(TipoStatus tipo) {
+  return switch (tipo) {
+    TipoStatus.queimando => const StatusAtivo(
+      tipo: TipoStatus.queimando,
+      valor: Regras.danoItemQueimar,
+      turnosRestantes: Regras.turnosQueimando,
+    ),
+    TipoStatus.atordoado => const StatusAtivo(
+      tipo: TipoStatus.atordoado,
+      turnosRestantes: Regras.turnosAtordoado,
+    ),
+    TipoStatus.enfraquecido => const StatusAtivo(
+      tipo: TipoStatus.enfraquecido,
+      turnosRestantes: Regras.turnosEnfraquecido,
+    ),
+    TipoStatus.escudo => const StatusAtivo(
+      tipo: TipoStatus.escudo,
+      valor: Regras.danoMinimo,
+      turnosRestantes: 0,
+    ),
+  };
 }
 
 int _rolarD6Monstro(Monstro monstro, Rng rng) {

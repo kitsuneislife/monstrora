@@ -367,7 +367,7 @@ void main() {
       final resultado = turnoMonstro(estado, Rng(semente));
 
       expect(resultado.estado.resultado, ResultadoCombate.emAndamento);
-      expect(resultado.estado.monstro.pv, 16 - Regras.danoEspinhos);
+      expect(resultado.estado.monstro.pv, monstro.pvMax - Regras.danoEspinhos);
       expect(
         resultado.eventos.any(
           (e) =>

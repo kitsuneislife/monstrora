@@ -5,6 +5,7 @@ import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/status.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
+import 'package:masmorra_viva/game/tipos.dart';
 
 /// Narração exibida quando o jogador tenta fugir da sala do chefe.
 const String narracaoFugaBloqueada =
@@ -158,7 +159,7 @@ ResultadoFeitico aplicarFeitico(
   final critico =
       temValorOuAlvo &&
       veredito.elemento != Elemento.nenhum &&
-      veredito.elemento == estado.monstro.conteudo.fraqueza;
+      veredito.elemento == fraquezaDe(estado.monstro.elemento);
   final valor = temValorOuAlvo
       ? calcularValorFeitico(
           andar: andar,

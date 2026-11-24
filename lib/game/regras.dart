@@ -55,9 +55,19 @@ abstract final class Regras {
   static const double chanceStatusAtordoarForte = 0.35;
 
   // Fórmulas de monstro por andar
-  static int pvMonstro(int andar) => 8 + 4 * andar;
+  static const double multPvMonstro = 1.6;
+  static int pvMonstro(int andar) => ((8 + 4 * andar) * multPvMonstro).round();
   static int atqMonstro(int andar) => 2 + andar;
   static int defMonstro(int andar) => andar ~/ 3; // provisório D-01
+
+  // Intenção do inimigo (F8)
+  static const int pesoIntencaoAtaque = 55;
+  static const int pesoIntencaoCarregar = 25;
+  static const int pesoIntencaoDefender = 10;
+  static const int pesoIntencaoCura = 10;
+  static const double limiarIntencaoCura = 0.5;
+  static const double fracaoCuraMonstro = 0.20;
+  static const int mediaD6Intencao = 3;
 
   // Chefe (andar 8)
   static const int andarChefe = 8;

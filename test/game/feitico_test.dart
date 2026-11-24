@@ -223,7 +223,7 @@ void main() {
 
         final comCritico = aplicarFeitico(
           estado,
-          _veredito(elemento: Elemento.gelo, potencia: Potencia.media),
+          _veredito(elemento: Elemento.raio, potencia: Potencia.media),
           4,
           rng: Rng(1),
         );
@@ -234,13 +234,11 @@ void main() {
           isTrue,
         );
 
-        final monstroFraquezaNenhum = estado.copyWith(
-          monstro: estado.monstro.copyWith(
-            conteudo: _monstroPadrao.copyWith(fraqueza: Elemento.nenhum),
-          ),
+        final monstroElementoNenhum = estado.copyWith(
+          monstro: estado.monstro.copyWith(elemento: Elemento.nenhum),
         );
         final elementoNenhum = aplicarFeitico(
-          monstroFraquezaNenhum,
+          monstroElementoNenhum,
           _veredito(elemento: Elemento.nenhum, potencia: Potencia.media),
           4,
           rng: Rng(1),
@@ -274,7 +272,7 @@ void main() {
         estadoChefe,
         _veredito(
           efeito: EfeitoFeitico.dano,
-          elemento: Elemento.gelo,
+          elemento: Elemento.raio,
           potencia: Potencia.forte,
         ),
         8,
@@ -293,7 +291,7 @@ void main() {
         estadoChefeVivo,
         _veredito(
           efeito: EfeitoFeitico.dano,
-          elemento: Elemento.gelo,
+          elemento: Elemento.raio,
           potencia: Potencia.forte,
         ),
         8,
@@ -355,7 +353,7 @@ void main() {
         estado,
         _veredito(
           efeito: EfeitoFeitico.congelar,
-          elemento: Elemento.gelo,
+          elemento: Elemento.raio,
           potencia: Potencia.media,
         ),
         4,
@@ -470,11 +468,11 @@ void main() {
         (s) => s.tipo == TipoStatus.enfraquecido,
       );
       expect(restante.turnosRestantes, 1);
-      // Sem enfraquecido seria ~10 + d6 - 3 - 1 >= 7; com × 0,6 vira 6 + d6 - 3 - 1.
+      // Sem enfraquecido seria 10 + d6 - 1 >= 10; com × 0,6 vira 6 + d6 - 1 <= 11.
       final eventoDano = resultado.eventos.firstWhere(
         (e) => e.tipo == TipoEventoCombate.danoNoHeroi,
       );
-      expect(eventoDano.valor, lessThanOrEqualTo(8));
+      expect(eventoDano.valor, lessThanOrEqualTo(11));
     });
 
     test('fugir encerra combate sem turnoMonstro; contra chefe vira nada com fugaBloqueada', () {

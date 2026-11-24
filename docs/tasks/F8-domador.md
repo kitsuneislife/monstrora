@@ -38,7 +38,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 - Aceite: o JSON faz ida e volta; o teste do save antigo devolve null sem exceção.
 
 ### T8.03 · Combate de equipe com intenção
-- Estado: pendente · Tamanho: G · Executor: agente
+- Estado: feita · Tamanho: G · Executor: agente
 - Depende de: T8.02
 - Arquivos: `lib/game/combate.dart`
 - Fazer:

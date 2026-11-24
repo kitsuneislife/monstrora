@@ -11,6 +11,7 @@ class Monstro {
     required this.pvMax,
     required this.atq,
     required this.def,
+    this.elementoAtual,
     this.status = const [],
     this.ehChefe = false,
     this.fase = Regras.faseInicial,
@@ -19,14 +20,18 @@ class Monstro {
 
   /// Reconstrói [Monstro] a partir de JSON.
   factory Monstro.fromJson(Map<String, dynamic> json) {
+    final conteudo = ConteudoMonstro.fromJson(
+      Map<String, dynamic>.from(json['conteudo'] as Map),
+    );
     return Monstro(
-      conteudo: ConteudoMonstro.fromJson(
-        Map<String, dynamic>.from(json['conteudo'] as Map),
-      ),
+      conteudo: conteudo,
       pv: (json['pv'] as num).toInt(),
       pvMax: (json['pvMax'] as num).toInt(),
       atq: (json['atq'] as num).toInt(),
       def: (json['def'] as num).toInt(),
+      elementoAtual: json['elemento'] == null
+          ? conteudo.elemento
+          : Elemento.values.byName(json['elemento'] as String),
       status: List<StatusAtivo>.unmodifiable(
         (json['status'] as List<dynamic>).map(
           (e) => StatusAtivo.fromJson(Map<String, dynamic>.from(e as Map)),
@@ -57,6 +62,12 @@ class Monstro {
   /// Defesa atual.
   final int def;
 
+  /// Sobrescrita do elemento atual (quando diferente de `conteudo.elemento`).
+  final Elemento? elementoAtual;
+
+  /// Elemento atual em combate (no chefe muda a cada fase).
+  Elemento get elemento => elementoAtual ?? conteudo.elemento;
+
   /// Status temporários ativos no monstro.
   final List<StatusAtivo> status;
 
@@ -76,6 +87,7 @@ class Monstro {
     int? pvMax,
     int? atq,
     int? def,
+    Elemento? elemento,
     List<StatusAtivo>? status,
     bool? ehChefe,
     int? fase,
@@ -87,6 +99,7 @@ class Monstro {
       pvMax: pvMax ?? this.pvMax,
       atq: atq ?? this.atq,
       def: def ?? this.def,
+      elementoAtual: elemento ?? this.elemento,
       status: status ?? this.status,
       ehChefe: ehChefe ?? this.ehChefe,
       fase: fase ?? this.fase,
@@ -101,6 +114,7 @@ class Monstro {
     'pvMax': pvMax,
     'atq': atq,
     'def': def,
+    'elemento': elemento.name,
     'status': [for (final s in status) s.toJson()],
     'ehChefe': ehChefe,
     'fase': fase,
@@ -117,6 +131,7 @@ class Monstro {
           pvMax == other.pvMax &&
           atq == other.atq &&
           def == other.def &&
+          elemento == other.elemento &&
           _listasIguais(status, other.status) &&
           ehChefe == other.ehChefe &&
           fase == other.fase &&
@@ -129,6 +144,7 @@ class Monstro {
     pvMax,
     atq,
     def,
+    elemento,
     Object.hashAll(status),
     ehChefe,
     fase,

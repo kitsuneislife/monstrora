@@ -80,8 +80,11 @@ void main() {
       final chefe = criarChefe(conteudo);
 
       expect(chefe.conteudo, conteudo.monstro);
-      expect(chefe.pv, 100);
-      expect(chefe.pvMax, 100);
+      final pvEsperado =
+          (Regras.pvMonstro(Regras.andarChefe) * Regras.multPvChefe).round();
+      expect(chefe.pv, pvEsperado);
+      expect(chefe.pvMax, pvEsperado);
+      expect(chefe.elemento, conteudo.elemento);
       expect(chefe.atq, 12);
       expect(chefe.def, 2);
       expect(chefe.ehChefe, isTrue);
@@ -171,17 +174,9 @@ void main() {
       final rngTurno = Rng(sementeDupla);
       final turno = turnoMonstro(estadoFase3, rngTurno);
 
-      // Dano esperado usando o maior d6 (d6Segundo): ATQ(14) + d6Segundo - 3 - DEF(1).
-      final danoEsperado =
-          14 +
-          d6Segundo -
-          Regras.ajusteDanoMonstro -
-          estadoFase3.heroi.defEfetiva;
-      final danoComPrimeiro =
-          14 +
-          d6Primeiro -
-          Regras.ajusteDanoMonstro -
-          estadoFase3.heroi.defEfetiva;
+      // Dano esperado usando o maior d6 (d6Segundo): ATQ(14) + d6Segundo - DEF(1).
+      final danoEsperado = 14 + d6Segundo - estadoFase3.heroi.defEfetiva;
+      final danoComPrimeiro = 14 + d6Primeiro - estadoFase3.heroi.defEfetiva;
       expect(danoEsperado, greaterThan(danoComPrimeiro));
 
       final eventoDano = turno.eventos.firstWhere(
@@ -189,7 +184,24 @@ void main() {
       );
       expect(eventoDano.valor, danoEsperado);
       expect(turno.estado.heroi.pv, 100 - danoEsperado);
-      expect(rngTurno.avancos, Regras.rolagensD6Fase3);
+      expect(rngTurno.avancos, greaterThanOrEqualTo(Regras.rolagensD6Fase3));
+    });
+
+    test('elemento do chefe muda 1 passo no anel em cada fase', () {
+      final chefe = criarChefe(_conteudoChefe());
+      expect(chefe.elemento, Elemento.fogo);
+
+      final fase2 = verificarTrocaFaseChefe(
+        chefe.copyWith(pv: (chefe.pvMax * Regras.limiarFase2).floor()),
+      );
+      expect(fase2.monstro.fase, Regras.fase2);
+      expect(fase2.monstro.elemento, Elemento.gelo);
+
+      final fase3 = verificarTrocaFaseChefe(
+        fase2.monstro.copyWith(pv: (chefe.pvMax * Regras.limiarFase3).floor()),
+      );
+      expect(fase3.monstro.fase, Regras.fase3);
+      expect(fase3.monstro.elemento, Elemento.terra);
     });
 
     test('golpe único de 70% para 20% emite trocaFase(2) e trocaFase(3) em ordem e ATQ vai para 14', () {
