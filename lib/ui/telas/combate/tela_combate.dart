@@ -220,22 +220,6 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
           ehChefe: ehChefe,
           reduzirMovimento: reduzirMovimento,
           loot: loot,
-          onAbrirBau: loot == null
-              ? null
-              : () {
-                  if (!mounted) {
-                    return;
-                  }
-                  Navigator.of(context).pop();
-                  irParaBau(
-                    context,
-                    argumentos: ArgumentosBau(
-                      itemSorteado: loot,
-                      resolverSalaAoSair: true,
-                    ),
-                    substituir: true,
-                  );
-                },
           onContinuar: () {
             if (!mounted) {
               return;
