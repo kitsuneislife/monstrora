@@ -73,7 +73,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Domadas 1 de 23'), findsOneWidget);
-        expect(find.text('Próximo marco: 3 domadas, +25 de ouro'), findsOneWidget);
+        expect(
+          find.text('Próximo marco: 3 domadas, +25 de ouro'),
+          findsOneWidget,
+        );
 
         // Domada: nome, SeloElemento e "Domado"
         expect(find.text(inicialFogo.nome), findsOneWidget);

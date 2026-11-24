@@ -53,35 +53,30 @@ void main() {
       expect(container.read(metaProvider).ouro, 25);
     });
 
-    test(
-      'PartidaController registra inicial em novaPartida e inimigo ao entrar em combate',
-      () async {
-        final json = File('assets/fallback.json').readAsStringSync();
-        final container = ProviderContainer(
-          overrides: [
-            fallbackJsonInicialProvider.overrideWithValue(json),
-            fonteLocalProvider.overrideWithValue(FonteLocal(json, Rng(11))),
-            fonteConteudoProvider.overrideWithValue(FonteLocal(json, Rng(11))),
-          ],
-        );
-        addTearDown(container.dispose);
+    test('PartidaController registra inicial em novaPartida e inimigo ao entrar em combate', () async {
+      final json = File('assets/fallback.json').readAsStringSync();
+      final container = ProviderContainer(
+        overrides: [
+          fallbackJsonInicialProvider.overrideWithValue(json),
+          fonteLocalProvider.overrideWithValue(FonteLocal(json, Rng(11))),
+          fonteConteudoProvider.overrideWithValue(FonteLocal(json, Rng(11))),
+        ],
+      );
+      addTearDown(container.dispose);
 
-        final controller = container.read(partidaProvider.notifier);
-        final partida = controller.novaPartida(11, inicial: Elemento.gelo);
+      final controller = container.read(partidaProvider.notifier);
+      final partida = controller.novaPartida(11, inicial: Elemento.gelo);
 
-        expect(container.read(metaProvider).especiesDomadas, {
-          inicialGelo.nome,
-        });
-        expect(container.read(metaProvider).especiesVistas, {inicialGelo.nome});
+      expect(container.read(metaProvider).especiesDomadas, {inicialGelo.nome});
+      expect(container.read(metaProvider).especiesVistas, {inicialGelo.nome});
 
-        final sala1 = salasAlcancaveis(partida.mapa, null).first;
-        await controller.entrarSalaComConteudo(sala1);
+      final sala1 = salasAlcancaveis(partida.mapa, null).first;
+      await controller.entrarSalaComConteudo(sala1);
 
-        final inimigo = controller.combateAtual?.monstro.conteudo.nome;
-        if (inimigo != null) {
-          expect(container.read(metaProvider).especiesVistas, contains(inimigo));
-        }
-      },
-    );
+      final inimigo = controller.combateAtual?.monstro.conteudo.nome;
+      if (inimigo != null) {
+        expect(container.read(metaProvider).especiesVistas, contains(inimigo));
+      }
+    });
   });
 }
