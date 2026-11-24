@@ -256,6 +256,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('Vitória'), findsOneWidget);
       expect(encontrarChunk('Continuar'), findsOneWidget);
       expect(encontrarChunk('Abrir baú'), findsNothing);
 

@@ -194,12 +194,23 @@ class _FolhaVitoriaState extends ConsumerState<FolhaVitoria>
           padding: const EdgeInsets.all(Espaco.s4),
           child: SingleChildScrollView(
             child: Painel(
-              titulo: 'Vitória',
-              matizTitulo: Matizes.gold,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'Vitória',
+                      style: TextStyle(
+                        fontFamily: Fontes.display,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 22,
+                        color: Matizes.gold.edge,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: Espaco.s3),
                   TextoMaquina(
                     widget.falaDerrota,
                     intervaloPorLetra: desativarAnimacao
