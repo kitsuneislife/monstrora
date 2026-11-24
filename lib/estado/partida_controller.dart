@@ -10,6 +10,7 @@ import 'package:masmorra_viva/game/combate.dart' as combate;
 import 'package:masmorra_viva/game/entrada_feitico.dart';
 import 'package:masmorra_viva/game/evento.dart' as evento_regras;
 import 'package:masmorra_viva/game/feitico.dart';
+import 'package:masmorra_viva/game/iniciais.dart';
 import 'package:masmorra_viva/game/inventario.dart' as inventario;
 import 'package:masmorra_viva/game/loot.dart' as loot;
 import 'package:masmorra_viva/game/mapa.dart';
@@ -168,6 +169,7 @@ class PartidaController extends Notifier<Partida?> {
 
   /// Inicia uma nova partida determinística a partir de [semente], [inicial] e da meta atual.
   Partida novaPartida(int semente, {Elemento inicial = Elemento.fogo}) {
+    ref.read(metaProvider.notifier).registrarDomada(inicialDe(inicial).nome);
     final meta = ref.read(metaProvider);
     final rng = Rng(semente);
     final mapa = gerarMapa(rng);
@@ -399,6 +401,7 @@ class PartidaController extends Notifier<Partida?> {
     ]);
     final novoHeroi = atual.heroi.copyWith(equipe: novaEquipe);
     _combateAtual = atual.copyWith(heroi: novoHeroi, domadaPendente: null);
+    ref.read(metaProvider.notifier).registrarDomada(pendente.conteudo.nome);
     _atualizarEstado(
       partida.copyWith(heroi: novoHeroi),
       forcarNotificacao: true,
@@ -840,6 +843,11 @@ class PartidaController extends Notifier<Partida?> {
     final foiDomado = estadoVitoria.log.any(
       (e) => e.tipo == combate.TipoEventoCombate.domado,
     );
+    if (foiDomado && estadoVitoria.domadaPendente == null) {
+      ref
+          .read(metaProvider.notifier)
+          .registrarDomada(estadoVitoria.monstro.conteudo.nome);
+    }
     if (!estadoVitoria.monstro.ehChefe && !foiDomado) {
       final temSorte = estadoVitoria.heroi.temEfeito(EfeitoItem.sorte);
       _ultimoLootCombate = loot.caiItem(rng, sorte: temSorte)
@@ -912,6 +920,7 @@ class PartidaController extends Notifier<Partida?> {
     switch (destino.tipo) {
       case TipoSala.combate:
         final conteudo = destino.monstro ?? monstroFixoConteudo;
+        ref.read(metaProvider.notifier).registrarVista(conteudo.nome);
         final monstro = combate.criarMonstro(conteudo, destino.andar);
         _combateAtual = combate.iniciarCombate(
           heroi: heroiAtualizado,
@@ -927,6 +936,9 @@ class PartidaController extends Notifier<Partida?> {
               monstro: destino.monstro ?? monstroFixoConteudo,
               falasFases: const [],
             );
+        ref
+            .read(metaProvider.notifier)
+            .registrarVista(conteudoChefe.monstro.nome);
         final chefe = combate.criarChefe(conteudoChefe, destino.andar);
         _combateAtual = combate.iniciarCombate(
           heroi: heroiAtualizado,

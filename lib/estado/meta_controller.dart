@@ -53,6 +53,43 @@ class MetaController extends Notifier<Meta> {
     _persistir(state);
   }
 
+  /// Registra [especie] como vista no Bestiário.
+  List<int> registrarVista(String especie) {
+    if (especie.isEmpty || state.especiesVistas.contains(especie)) {
+      return const [];
+    }
+    state = state.copyWith(
+      especiesVistas: Set<String>.unmodifiable({
+        ...state.especiesVistas,
+        especie,
+      }),
+    );
+    _persistir(state);
+    return const [];
+  }
+
+  /// Registra [especie] como domada (e vista) no Bestiário.
+  List<int> registrarDomada(String especie) {
+    if (especie.isEmpty) {
+      return const [];
+    }
+    final jaVista = state.especiesVistas.contains(especie);
+    final jaDomada = state.especiesDomadas.contains(especie);
+    if (jaVista && jaDomada) {
+      return const [];
+    }
+    state = state.copyWith(
+      especiesVistas: jaVista
+          ? state.especiesVistas
+          : Set<String>.unmodifiable({...state.especiesVistas, especie}),
+      especiesDomadas: jaDomada
+          ? state.especiesDomadas
+          : Set<String>.unmodifiable({...state.especiesDomadas, especie}),
+    );
+    _persistir(state);
+    return const [];
+  }
+
   /// Substitui o estado completo da meta (usado ao carregar save ou em testes).
   void definirMeta(Meta novaMeta) {
     state = novaMeta;
