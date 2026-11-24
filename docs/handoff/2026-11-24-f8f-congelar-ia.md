@@ -2,7 +2,7 @@
 > **Summary.** Tirar o Feitiço Livre (Comando livre) e a IA remota do jogo e da UI, sem apagar código, atrás de flags num provider. O foco passa a ser a gameplay de domador. Os textos de monstros e eventos continuam vindo de `assets/fallback.json` via `FonteLocal`.
 
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-24
-- Branch: agy/f8f-congelar-ia (base: main @ 014244d)
+- Branch: agy/f8f-congelar-ia (base: main @ a6230e0)
 - Worktree: `.worktrees/agy-f8f-congelar-ia`
 - Status: open
 

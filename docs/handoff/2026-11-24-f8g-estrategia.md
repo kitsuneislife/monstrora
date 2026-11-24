@@ -2,7 +2,7 @@
 > **Summary.** Deixar a luta mais estratégica e a partida mais difícil. Os monstros ganham traços (Blindado, Espinhoso, Regenera, Furioso e Oportunista) que mudam a melhor resposta. Entram salas de elite com risco e recompensa no mapa. O balanço sai do simulador, com metas mais duras.
 
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-24
-- Branch: agy/f8g-estrategia (base: main @ 014244d)
+- Branch: agy/f8g-estrategia (base: main @ a6230e0)
 - Worktree: `.worktrees/agy-f8g-estrategia`
 - Status: open
 
