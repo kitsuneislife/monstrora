@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-24
 - Branch: agy/f8e-mapa-vitoria (base: main @ e30a5d8)
 - Worktree: `.worktrees/agy-f8e-mapa-vitoria`
-- Status: open
+- Status: done
 
 ## Goal
 - **Mapa:**
@@ -60,3 +60,16 @@
 - Sem dependência nova. Identificadores em português.
 
 ## Result (Gemini fills this in)
+- **Commits:**
+  - `ab38a2c` — `feat(ui): enlarge map nodes and keep the boss readable (T8.10)`
+  - `a0508a5` — `feat(ui): reveal combat loot inside the victory sheet (T8.10)`
+  - `f912122` — `style(ui): make the victory title read as a label (T8.10)`
+- **O que mudou:**
+  - `lib/ui/telas/mapa/no_sala.dart`, `lib/ui/telas/mapa/tela_mapa.dart`: `NoSala.diametro = 76.0`, `NoSala.diametroChefe = 96.0`, `NoSala.tamanhoIcone = 34.0`, `NoSala.tamanhoIconeChefe = 44.0` e `_alturaAndar = 116.0` para evitar sobreposição a 360 e 430 de largura mantendo a rolagem centrada no andar atual.
+  - `lib/ui/telas/combate/folha_vitoria.dart`, `lib/ui/telas/combate/tela_combate.dart`: removido `onAbrirBau` e a chamada a `irParaBau`; com loot, a própria `FolhaVitoria` exibe o baú, chama `abrirBau(itemSorteado: loot)` ao tocar, revela com `RevelacaoItem` + `ItemCard` e conclui com **Equipar** / **Guardar** (toast de aviso quando houver, `resolverSala()`, fechando a folha). Título "Vitória" renderizado como rótulo de cabeçalho sem borda/sombra de botão.
+  - Testes: `test/ui/telas/mapa_test.dart` (tamanhos e não-sobreposição em 360/430), `test/ui/telas/combate_test.dart` (vitória com loot na folha) e novo `test/ui/telas/folha_vitoria_test.dart` (abrir loot, Equipar, Guardar com mochila cheia, e caso sem loot).
+  - `docs/tasks/F8-domador.md`: `Estado` da T8.10 atualizado para `parcial: mapa e vitória`.
+- **Verificações:**
+  - `bash tool/check.sh`: verde (formatação, `flutter analyze`, guardas e 394 testes).
+  - `flutter test test/ui/telas/`: verde.
+  - `grep -n "irParaBau" lib/ui/telas/combate/tela_combate.dart`: sem ocorrências.

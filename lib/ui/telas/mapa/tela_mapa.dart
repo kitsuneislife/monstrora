@@ -26,7 +26,7 @@ class TelaMapa extends ConsumerStatefulWidget {
 }
 
 class _TelaMapaState extends ConsumerState<TelaMapa> {
-  static const double _alturaAndar = 96.0;
+  static const double _alturaAndar = 116.0;
 
   final ScrollController _scrollController = ScrollController();
   bool _entrandoSala = false;

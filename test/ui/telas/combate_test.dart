@@ -304,7 +304,7 @@ void main() {
     );
 
     testWidgets(
-      'vitória com loot abre Baú e ao equipar retorna ao mapa com sala resolvida',
+      'vitória com loot abre baú na folha, revela item e ao equipar retorna ao mapa com sala resolvida',
       (tester) async {
         tester.view.physicalSize = const Size(450, 900);
         tester.view.devicePixelRatio = 1.0;
@@ -356,13 +356,11 @@ void main() {
         await tester.tap(botaoBau);
         await tester.pumpAndSettle();
 
-        expect(find.byType(TelaBau), findsOneWidget);
-        expect(find.byType(TelaCombate), findsNothing);
-
-        await tester.tap(encontrarChunk('Abrir baú'));
-        await tester.pumpAndSettle();
+        expect(find.byType(TelaBau), findsNothing);
+        expect(find.byType(FolhaVitoria), findsOneWidget);
         expect(find.byType(ItemCard), findsOneWidget);
 
+        await tester.ensureVisible(encontrarChunk('Equipar'));
         await tester.tap(encontrarChunk('Equipar'));
         await tester.pumpAndSettle();
 
