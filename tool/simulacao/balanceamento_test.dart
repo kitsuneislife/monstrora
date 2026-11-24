@@ -73,11 +73,12 @@ Future<_Partida> _jogar(ProviderContainer c, int semente) async {
           return _fim(c, sala.andar, true, turnos);
         }
         final loot = ctl.ultimoLootCombate;
-        if (loot != null)
-          _equiparSeMelhor(ctl, await ctl.abrirBau(itemSorteado: loot));
+        if (loot != null) {
+          _equiparSeMelhor(c, await ctl.abrirBau(itemSorteado: loot));
+        }
         ctl.resolverSala();
       case TipoSala.bau:
-        _equiparSeMelhor(ctl, await ctl.abrirBau());
+        _equiparSeMelhor(c, await ctl.abrirBau());
         ctl.resolverSala();
       case TipoSala.fogueira:
         ctl.descansar();
@@ -101,14 +102,16 @@ _Partida _fim(ProviderContainer c, int andar, bool vitoria, int turnos) {
   return _Partida(andar, vitoria, turnos, c.read(metaProvider).ouro);
 }
 
-void _equiparSeMelhor(PartidaController ctl, Item item) {
-  final eq = ctl.state!.heroi.equipamento;
+void _equiparSeMelhor(ProviderContainer c, Item item) {
+  final eq = c.read(partidaProvider)!.heroi.equipamento;
   final atual = switch (item.slot) {
     Slot.arma => eq.arma,
     Slot.armadura => eq.armadura,
     Slot.amuleto => eq.amuleto,
   };
-  if (atual == null || item.bonus > atual.bonus) ctl.equipar(item);
+  if (atual == null || item.bonus > atual.bonus) {
+    c.read(partidaProvider.notifier).equipar(item);
+  }
 }
 
 void _gastarOuro(ProviderContainer c) {
