@@ -16,6 +16,7 @@ import 'package:masmorra_viva/game/modelos/monstro.dart';
 import 'package:masmorra_viva/game/modelos/status.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/tipos.dart';
+import 'package:masmorra_viva/game/tracos.dart';
 import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/servicos/sons.dart';
 import 'package:masmorra_viva/servicos/vibracao.dart';
@@ -588,6 +589,21 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     return descricoes.join('\n');
   }
 
+  Widget _seloTraco(Traco traco) {
+    final nome = nomeTraco(traco);
+    final descricao = descricaoTraco(traco);
+    return Semantics(
+      container: true,
+      button: true,
+      label: '$nome: $descricao',
+      child: Tooltip(
+        message: descricao,
+        triggerMode: TooltipTriggerMode.tap,
+        child: ExcludeSemantics(child: Selo(nome, matiz: Matizes.sky)),
+      ),
+    );
+  }
+
   List<Widget> _selosStatusMonstro(List<StatusAtivo> lista) {
     return [
       for (final ativo in lista)
@@ -811,7 +827,9 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                         children: [
                                           TextoContornado(
                                             monstro.conteudo.nome,
-                                            contorno: Matizes.red.edge,
+                                            contorno: monstro.elite
+                                                ? Matizes.gold.edge
+                                                : Matizes.red.edge,
                                             tamanho: 22,
                                             maxLinhas: 2,
                                             overflow: TextOverflow.ellipsis,
@@ -821,6 +839,13 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                             spacing: Espaco.s1,
                                             runSpacing: Espaco.s1,
                                             children: [
+                                              if (monstro.elite)
+                                                const Selo(
+                                                  'Elite',
+                                                  matiz: Matizes.gold,
+                                                ),
+                                              if (monstro.traco != null)
+                                                _seloTraco(monstro.traco!),
                                               Selo(
                                                 'Fraca a ${fraquezaDe(monstro.elemento).name}',
                                                 matiz: Matizes.orange,

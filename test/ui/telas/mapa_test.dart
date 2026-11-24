@@ -210,5 +210,30 @@ void main() {
         tester.view.resetDevicePixelRatio();
       },
     );
+
+    testWidgets('NoSala exibe sala de elite com rótulo Elite e ícone espada', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: criarTemaMasmorra(),
+          home: Scaffold(
+            body: Center(
+              child: NoSala(
+                sala: const Sala(andar: 4, coluna: 1, tipo: TipoSala.elite),
+                estado: EstadoNoSala.alcancavel,
+                reduzirMovimento: true,
+                onTap: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel(RegExp('Elite')), findsOneWidget);
+      final icone = tester.widget<Icone>(find.byType(Icone));
+      expect(icone.nome, NomeIcone.espada);
+    });
   });
 }
