@@ -31,7 +31,7 @@ String promptAndar(ContextoAndar contexto) {
   final salasAlvo =
       contexto.tiposDasSalas.entries
           .where(
-            (e) => e.value == TipoSala.combate || e.value == TipoSala.evento,
+            (e) => e.value.temMonstro || e.value == TipoSala.evento,
           )
           .toList()
         ..sort((a, b) => a.key.compareTo(b.key));

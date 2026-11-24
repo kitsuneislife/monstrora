@@ -104,6 +104,7 @@ class _NoSalaState extends State<NoSala> with SingleTickerProviderStateMixin {
   (Matiz, NomeIcone, String) _aparenciaSala() {
     return switch (widget.sala.tipo) {
       TipoSala.combate => (Matizes.red, NomeIcone.combate, 'Combate'),
+      TipoSala.elite => (Matizes.gold, NomeIcone.espada, 'Elite'),
       TipoSala.evento => (Matizes.purple, NomeIcone.evento, 'Evento'),
       TipoSala.bau => (Matizes.orange, NomeIcone.bau, 'Baú'),
       TipoSala.fogueira => (Matizes.green, NomeIcone.fogueira, 'Fogueira'),

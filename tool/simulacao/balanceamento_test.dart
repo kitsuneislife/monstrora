@@ -141,7 +141,7 @@ Future<_Partida> _jogar(
     final sala = c.read(partidaProvider)!.salaAtual!;
 
     switch (sala.tipo) {
-      case TipoSala.combate || TipoSala.chefe:
+      case TipoSala.combate || TipoSala.elite || TipoSala.chefe:
         combates++;
         while (ctl.combateAtual!.resultado == ResultadoCombate.emAndamento &&
             turnos < 100000) {

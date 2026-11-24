@@ -50,13 +50,18 @@ Mapa gerarMapa(Rng rng) {
     final salasAnterior = salasPorAndar[andar - 1] ?? const <Sala>[];
 
     final doAndar = <Sala>[];
+    var temEliteNoAndar = false;
     for (final coluna in colunas) {
       final tipo = andar == Regras.andarInicial
           ? TipoSala.combate
           : _sortearTipoSala(
               rng,
               evitarFogueira: _temFogueiraAnterior(salasAnterior, coluna),
+              permitirElite: andar >= Regras.andarMinElite && !temEliteNoAndar,
             );
+      if (tipo == TipoSala.elite) {
+        temEliteNoAndar = true;
+      }
       doAndar.add(
         Sala(
           andar: andar,
@@ -213,9 +218,14 @@ bool _temFogueiraAnterior(List<Sala> salasAnterior, int coluna) {
   return false;
 }
 
-TipoSala _sortearTipoSala(Rng rng, {required bool evitarFogueira}) {
+TipoSala _sortearTipoSala(
+  Rng rng, {
+  required bool evitarFogueira,
+  bool permitirElite = false,
+}) {
   return rng.ponderado({
     TipoSala.combate: Regras.pesoSalaCombate,
+    if (permitirElite) TipoSala.elite: Regras.pesoSalaElite,
     TipoSala.evento: Regras.pesoSalaEvento,
     TipoSala.bau: Regras.pesoSalaBau,
     if (!evitarFogueira) TipoSala.fogueira: Regras.pesoSalaFogueira,

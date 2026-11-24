@@ -132,7 +132,7 @@ class FonteLocal implements FonteConteudo {
 
     for (final indice in indicesOrdenados) {
       final tipo = contexto.tiposDasSalas[indice];
-      if (tipo == TipoSala.combate) {
+      if (tipo != null && tipo.temMonstro) {
         final monstro = _sortearMonstro(
           bloqueadosExternos: contexto.monstrosUsados,
           usadosNoAndar: usadosNoAndar,

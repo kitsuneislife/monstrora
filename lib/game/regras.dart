@@ -37,6 +37,7 @@ abstract final class Regras {
   static const double chanceDomarBase = 0.15;
   static const double chanceDomarFerido = 0.70;
   static const double bonusDomarAtordoado = 0.15;
+  static const double penalidadeDomarElite = 0.15;
   static const double chanceDomarMax = 0.95;
   static int nivelDomado(int andar) => 1 + (andar - 1) ~/ 2;
   static const double chanceIscaBau = 0.20;
@@ -82,6 +83,9 @@ abstract final class Regras {
       (chanceTracoPorAndar * andar).clamp(0.0, chanceTracoMax);
   static const double multPvElite = 1.4;
   static const int bonusAtqElite = 2;
+  static const int multOuroElite = 2;
+  static const double multXpElite = 1.5;
+  static const int iscasBonusElite = 1;
 
   // Intenção do inimigo (F8)
   static const int pesoIntencaoAtaque = 55;
@@ -125,10 +129,12 @@ abstract final class Regras {
   static const int colunasMapa = 3;
   static const int colunaChefe = 1;
   static const int andarInicial = 1;
+  static const int andarMinElite = 3;
   static const int andarPreChefe = 7;
   static const int minSalasPorAndar = 2;
   static const int maxSalasPorAndar = 3;
   static const int pesoSalaCombate = 50;
+  static const int pesoSalaElite = 12;
   static const int pesoSalaEvento = 20;
   static const int pesoSalaBau = 15;
   static const int pesoSalaFogueira = 15;

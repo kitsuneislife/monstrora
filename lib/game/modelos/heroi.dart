@@ -223,8 +223,8 @@ class Heroi {
   }
 
   /// Aplica XP de vitória no [andar]: 100% para a ativa viva, 50% para as demais vivas.
-  Heroi aplicarXpVitoria(int andar) {
-    final xpCheio = Regras.xpVitoria(andar);
+  Heroi aplicarXpVitoria(int andar, {double multiplicador = 1.0}) {
+    final xpCheio = (Regras.xpVitoria(andar) * multiplicador).round();
     final xpBanco = xpCheio ~/ Regras.divisorXpBanco;
     final bonus = bonusPvEquipe;
     final novaEquipe = List<Criatura>.unmodifiable([

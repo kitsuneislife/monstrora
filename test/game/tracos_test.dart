@@ -321,5 +321,33 @@ void main() {
       expect(chefe.traco, isNull);
       expect(chefe.elite, isFalse);
     });
+
+    test('domar elite tem penalidade de chance e criatura domada entra com nível +1', () {
+      final comum = criarMonstro(_conteudo(), 4).copyWith(pv: 10, pvMax: 40);
+      final elite = comum.copyWith(elite: true);
+      expect(
+        chanceDomar(elite),
+        closeTo(chanceDomar(comum) - Regras.penalidadeDomarElite, 1e-9),
+      );
+
+      final estado = _estadoBase(
+        monstro: elite.copyWith(pv: 1),
+        heroi: const Heroi.inicial().copyWith(iscas: 3),
+      );
+      // Encontra semente que garanta sucesso na captura.
+      ResultadoAcao? sucesso;
+      for (var s = 1; s < 50; s++) {
+        final res = domar(estado, Rng(s));
+        if (res.estado.resultado == ResultadoCombate.vitoria) {
+          sucesso = res;
+          break;
+        }
+      }
+      expect(sucesso, isNotNull);
+      expect(
+        sucesso!.estado.heroi.equipe.last.nivel,
+        Regras.nivelDomado(4) + 1,
+      );
+    });
   });
 }

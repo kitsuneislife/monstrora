@@ -928,7 +928,8 @@ double chanceDomar(Monstro m) {
   final chance =
       Regras.chanceDomarBase +
       Regras.chanceDomarFerido * (1.0 - fracaoPv) +
-      (atordoado ? Regras.bonusDomarAtordoado : 0.0);
+      (atordoado ? Regras.bonusDomarAtordoado : 0.0) -
+      (m.elite ? Regras.penalidadeDomarElite : 0.0);
   return chance.clamp(0.0, Regras.chanceDomarMax);
 }
 
@@ -948,7 +949,7 @@ ResultadoAcao domar(EstadoCombate e, Rng rng) {
   final chance = chanceDomar(e.monstro);
 
   if (rng.chance(chance)) {
-    final nivel = Regras.nivelDomado(e.andar);
+    final nivel = Regras.nivelDomado(e.andar) + (e.monstro.elite ? 1 : 0);
     final pvInicial = max(
       1,
       (Regras.pvCriatura(nivel) + heroiComIscaGasta.bonusPvEquipe) ~/ 2,
