@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-24
 - Branch: agy/f8e-mapa-vitoria (base: main @ e30a5d8)
 - Worktree: `.worktrees/agy-f8e-mapa-vitoria`
-- Status: done
+- Status: merged
 
 ## Goal
 - **Mapa:**
@@ -73,3 +73,10 @@
   - `bash tool/check.sh`: verde (formatação, `flutter analyze`, guardas e 394 testes).
   - `flutter test test/ui/telas/`: verde.
   - `grep -n "irParaBau" lib/ui/telas/combate/tela_combate.dart`: sem ocorrências.
+
+## Review (Claude)
+- Gate em 24/11. `bash tool/check.sh` ficou verde: 394 testes. Nenhum arquivo fora do escopo.
+- `grep irParaBau` em `tela_combate.dart` não achou nada.
+- Ponto conhecido: `_finalizar` e `onContinuar` chamam `resolverSala` duas vezes. Isso é inofensivo, porque a função é idempotente; só salva duas vezes.
+- Falta conferir no web, o que fica para o playtest da T8.14.
+- Mesclado em `main` com `--no-ff`.
