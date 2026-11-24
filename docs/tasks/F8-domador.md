@@ -104,7 +104,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 ## Bloco C · Domar e evoluir
 
 ### T8.08 · Domar
-- Estado: pendente · Tamanho: M · Executor: agente
+- Estado: regra feita, falta botão · Tamanho: M · Executor: agente
 - Depende de: T8.07
 - Arquivos: `lib/game/combate.dart`, `lib/estado/partida_controller.dart`, `lib/ui/telas/combate/`
 - Fazer:
@@ -115,7 +115,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 - Aceite: testes da chance nos limites (PV cheio, 1 PV, chefe) e de equipe cheia; conferência no web.
 
 ### T8.09 · Nível e evolução
-- Estado: pendente · Tamanho: M · Executor: agente
+- Estado: feita · Tamanho: M · Executor: agente
 - Depende de: T8.05
 - Arquivos: `lib/game/modelos/criatura.dart`, `lib/ui/jogo/monstro_montado.dart`, `lib/ui/telas/combate/folha_vitoria.dart`
 - Fazer:
