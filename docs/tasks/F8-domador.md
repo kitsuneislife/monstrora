@@ -130,7 +130,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 ## Bloco D · UI e offline
 
 ### T8.10 · Top bar, mapa e baú
-- Estado: pendente · Tamanho: M · Executor: agente
+- Estado: parcial: mapa e vitória · Tamanho: M · Executor: agente
 - Depende de: T8.07
 - Arquivos: `lib/ui/kit/` (top bar), `lib/ui/telas/mapa/`, `lib/ui/telas/bau/`
 - Fazer:

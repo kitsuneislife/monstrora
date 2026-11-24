@@ -190,10 +190,7 @@ void main() {
             final icone = tester.widget<Icone>(
               find.descendant(of: finder, matching: find.byType(Icone)),
             );
-            expect(
-              icone.tamanho,
-              no.sala.tipo == TipoSala.chefe ? 44.0 : 34.0,
-            );
+            expect(icone.tamanho, no.sala.tipo == TipoSala.chefe ? 44.0 : 34.0);
             rects.add(rect);
           }
 
