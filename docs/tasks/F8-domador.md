@@ -89,7 +89,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 - Aceite: um teste de widget escolhe a 2ª carta e a partida começa com o elemento dela.
 
 ### T8.07 · Tela de combate da equipe
-- Estado: pendente · Tamanho: G · Executor: agente
+- Estado: feita · Tamanho: G · Executor: agente
 - Depende de: T8.05
 - Arquivos: `lib/ui/telas/combate/tela_combate.dart`, `botoes_combate.dart`, nova `faixa_equipe.dart`, nova `intencao_inimigo.dart`
 - Fazer:

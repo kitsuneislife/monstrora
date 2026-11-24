@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-24
 - Branch: agy/f8b-telas-equipe (base: main @ 6deefcf)
 - Worktree: `.worktrees/agy-f8b-telas-equipe`
-- Status: blocked
+- Status: done
 
 ## Goal
 1. **T8.06, a escolha da inicial.**
@@ -76,18 +76,12 @@
 - `test/ui/telas/escolha_inicial_test.dart`: teste de widget da T8.06 em 360×640 sem overflow escolhendo a 2ª carta (gelo).
 - `test/ui/telas/taverna_test.dart`: atualizado teste de "Descer à masmorra" para passar por `TelaEscolhaInicial` antes de abrir `TelaMapa`.
 - `test/ui/telas/combate_equipe_test.dart`: testes de widget da T8.07 cobrindo selos "Forte"/"Fraco", recarga desabilitada, `IntencaoInimigo`, troca pela `FolhaTroca`, toque completando texto digitando e layout em 360×640 sem overflow.
-- `docs/tasks/F8-domador.md`: `Estado` de T8.06 marcado como `feita`; T8.07 mantido `pendente` até resolver o bloqueio abaixo.
+- `test/estado/partida_integracao_test.dart`: ajustados os dois finders de `MonstroMontado` do inimigo (autorizado) para filtrar pela `aparencia` do monstro gerado e `controlador != null` no novo layout de equipe.
+- `docs/tasks/F8-domador.md`: `Estado` de T8.06 e T8.07 marcados como `feita`.
 
 ### Comandos executados e resultados
-- `flutter test test/ui/`: **144 passed, 0 failed** (todos os testes novos e existentes de UI verdes).
-- `bash tool/check.sh`:
-  - `dart format --output=none --set-exit-if-changed lib test tool`: **passou** (164 arquivos, 0 alterados).
-  - `flutter analyze`: **passou** (0 issues).
-  - `flutter test`: **409 passed, 2 failed** — apenas 2 testes em `test/estado/partida_integracao_test.dart` (fora do Scope).
-
-### Bloqueio / decisão para o revisor
-- `test/estado/partida_integracao_test.dart` (linhas 241, 258–260 e 332) ainda assume que `TelaCombate` renderiza um único `MonstroMontado` (`expect(find.byType(MonstroMontado), findsOneWidget)`). Com a T8.07, `TelaCombate` renderiza o `MonstroMontado` do inimigo, o da criatura ativa e os retratos da `FaixaEquipe`.
-- Como `test/estado/partida_integracao_test.dart` está fora do `Scope` (`test/ui/**`), não o editei. Para liberar `bash tool/check.sh`, basta ajustar esses dois testes em `test/estado/partida_integracao_test.dart` para localizar o `MonstroMontado` do inimigo (por exemplo filtrando por `w is MonstroMontado && w.controlador != null` ou `w.aparencia == monstroGerado.aparencia`) e marcar T8.07 como `feita`.
+- `flutter test test/ui/`: **144 passed, 0 failed**.
+- `bash tool/check.sh`: **passou** (código 0) — `dart format` (164 arquivos, 0 alterados), `flutter analyze` (0 issues), `flutter test` (**411 passed, 0 failed**) e guardas de import/cor verdes.
 
 ### Desvios do brief
 - `MonstroMontado` não tem parâmetro `espelhar` e está fora de escopo; espelhamento da criatura ativa foi feito com `Transform.flip(flipX: true, child: MonstroMontado(...))` em `tela_combate.dart`.
