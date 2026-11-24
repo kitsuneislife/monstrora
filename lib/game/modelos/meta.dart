@@ -9,6 +9,7 @@ enum Melhoria {
   peleGrossa,
   segundaFaisca,
   mochilaVelha,
+  bolsaDeIscas,
 }
 
 /// Registro no Codex de um item lendário descoberto pelo jogador.

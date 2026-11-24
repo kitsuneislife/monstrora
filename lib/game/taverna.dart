@@ -19,6 +19,7 @@ extension MelhoriaInfo on Melhoria {
     Melhoria.peleGrossa => 'Pele Grossa',
     Melhoria.segundaFaisca => 'Segunda Faísca',
     Melhoria.mochilaVelha => 'Mochila Velha',
+    Melhoria.bolsaDeIscas => 'Bolsa de Iscas',
   };
 
   /// Descrição resumida do bônus concedido por nível.
@@ -31,6 +32,8 @@ extension MelhoriaInfo on Melhoria {
       '+${Regras.bonusFeiticoSegundaFaisca} Feitiço Livre por combate',
     Melhoria.mochilaVelha =>
       '+${Regras.bonusPocaoMochilaVelha} poção no início da partida',
+    Melhoria.bolsaDeIscas =>
+      '+${Regras.bonusIscaBolsaDeIscas} isca inicial por nível',
   };
 
   /// Lista de custos em ouro para cada nível da melhoria.
@@ -40,6 +43,7 @@ extension MelhoriaInfo on Melhoria {
     Melhoria.peleGrossa => Regras.custosPeleGrossa,
     Melhoria.segundaFaisca => Regras.custosSegundaFaisca,
     Melhoria.mochilaVelha => Regras.custosMochilaVelha,
+    Melhoria.bolsaDeIscas => Regras.custosBolsaDeIscas,
   };
 
   /// Nível máximo que pode ser comprado para esta melhoria.
@@ -142,10 +146,13 @@ Heroi heroiInicial(Meta meta, {Elemento inicial = Elemento.fogo}) {
   final pocoes =
       Regras.pocoesIniciais +
       meta.nivelDe(Melhoria.mochilaVelha) * Regras.bonusPocaoMochilaVelha;
+  final iscas =
+      Regras.iscasIniciais +
+      meta.nivelDe(Melhoria.bolsaDeIscas) * Regras.bonusIscaBolsaDeIscas;
   final criatura = Criatura.inicial(inicialDe(inicial), bonusPv: bonusPv);
   return Heroi(
     equipe: List<Criatura>.unmodifiable([criatura]),
-    iscas: Regras.iscasIniciais,
+    iscas: iscas,
     bonusPv: bonusPv,
     bonusAtq: bonusAtq,
     bonusDef: bonusDef,

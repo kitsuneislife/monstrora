@@ -264,5 +264,46 @@ void main() {
       await tester.pump();
       expect(continuou, isTrue);
     });
+
+    testWidgets(
+      'com ganhoXp de evolução exibe Subiu para o nível 4 e Evoluiu!',
+      (tester) async {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: criarTemaMasmorra(),
+              home: Scaffold(
+                body: FolhaVitoria(
+                  falaDerrota: 'Vitória evolutiva.',
+                  ouroGanho: 12,
+                  ehChefe: false,
+                  reduzirMovimento: true,
+                  ganhoXp: const GanhoXp(
+                    nivelAntes: 3,
+                    xpAntes: 50,
+                    xpMaxAntes: 60,
+                    nivelDepois: 4,
+                    xpDepois: 10,
+                    xpMaxDepois: 80,
+                    evoluiu: true,
+                  ),
+                  onContinuar: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Subiu para o nível 4'), findsWidgets);
+        expect(find.text('Evoluiu!'), findsWidgets);
+        expect(find.text('Nível 4'), findsOneWidget);
+        expect(find.text('XP 10/80'), findsOneWidget);
+      },
+    );
   });
 }

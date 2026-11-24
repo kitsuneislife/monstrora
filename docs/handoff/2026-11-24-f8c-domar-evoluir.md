@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-24
 - Branch: agy/f8c-domar-evoluir (base: main @ 6deefcf)
 - Worktree: `.worktrees/agy-f8c-domar-evoluir`
-- Status: open
+- Status: done
 
 ## Goal
 ### Domar, só regra e controller
@@ -105,4 +105,62 @@
 - Textos em PT-BR, sentence case, sem emoji. Identificadores em português.
 - Sem dependência nova. Commits em inglês, sem linhas de atribuição.
 
-## Result (Gemini fills this in)
+## Result
+
+- **T8.08 (Domar — regra, controller, iscas e Taverna):**
+  - `lib/game/combate.dart`: `chanceDomar(Monstro)`, `domar(EstadoCombate, Rng)`, eventos `TipoEventoCombate.domado` e `TipoEventoCombate.domarFalhou`, e `EstadoCombate.domadaPendente`.
+  - `lib/game/regras.dart`: constantes `chanceDomarBase` (0.15), `chanceDomarFerido` (0.70), `bonusDomarAtordoado` (0.15), `chanceDomarMax` (0.95), `nivelDomado(andar)`, `chanceIscaBau` (0.20), `custosBolsaDeIscas` (`[40, 80]`), `bonusIscaBolsaDeIscas` (1) e `nivelEvolucao` (4).
+  - `lib/game/modelos/meta.dart` e `lib/game/taverna.dart`: melhoria `Melhoria.bolsaDeIscas` (+1 isca inicial por nível, até 2 níveis).
+  - `lib/estado/partida_controller.dart`: `domar()`, `chanceDomarAtual`, `domadaPendente`, `soltarParaDomar(int indice)`, `desistirDomada()`, vitória por domar sem loot, e `abrirBau` sorteando +1 isca com `Regras.chanceIscaBau` quando `itemSorteado == null`.
+  - `tool/simulacao/balanceamento_test.dart`: bot esperto doma quando `chanceDomarAtual >= 0.5`, há isca e a equipe tem vaga.
+
+- **T8.09 (Nível 4 e evolução):**
+  - `lib/game/evolucao.dart`: `evoluirCriatura(Criatura)` com hash FNV-1a determinístico sobre o nome (sem `Random`), sufixos PT-BR em `sufixosEvolucao` e substituição de `chifres == nenhum`, `bracos == a` e `pernas == a`.
+  - `lib/game/modelos/criatura.dart`: campo `bool evoluida` (padrão `false` no `fromJson`) e evolução automática em `ganharXp` ao atingir `Regras.nivelEvolucao`.
+  - `lib/ui/jogo/monstro_montado.dart`: parâmetro opcional `bool evoluida = false` desenhando a criatura 1,1× maior.
+  - `lib/estado/partida_controller.dart` e `lib/ui/telas/combate/folha_vitoria.dart`: `PartidaController.ultimoGanhoXp` (`GanhoXp`) e parâmetro opcional `ganhoXp` em `mostrarFolhaVitoria` / `FolhaVitoria` exibindo barra de XP animada (`Tempos.barraValor`, respeitando `reduzirMovimento`), selo `"Subiu para o nível N"` e selo `"Evoluiu!"`.
+  - **Para ligar `tela_combate.dart` após o merge:** passar `ganhoXp: controller.ultimoGanhoXp` ao chamar `mostrarFolhaVitoria(...)` / `FolhaVitoria(...)`, e `evoluida: criatura.evoluida` ao instanciar `MonstroMontado(...)` para criaturas da equipe.
+
+- **Simulador (`SIM_JOGADORES=200 SIM_PARTIDAS=10 flutter test tool/simulacao/balanceamento_test.dart`):**
+
+### Bot burro
+Jogadores: 200 · partidas por jogador: 10
+| Partida | Vitórias | Andar médio | Turnos/combate | Turnos/partida |
+|---|---|---|---|---|
+| 1 | 2.0% | 6.8 | 3.6 | 14 |
+| 2 | 3.0% | 7.0 | 3.7 | 15 |
+| 3 | 3.5% | 7.1 | 3.7 | 16 |
+| 4 | 14.0% | 7.5 | 3.7 | 16 |
+| 5 | 8.0% | 7.7 | 3.7 | 17 |
+| 6 | 11.5% | 7.8 | 3.8 | 18 |
+| 7 | 7.5% | 7.9 | 3.8 | 18 |
+| 8 | 8.0% | 7.8 | 3.8 | 18 |
+| 9 | 12.0% | 7.8 | 3.8 | 18 |
+| 10 | 11.0% | 7.8 | 3.8 | 19 |
+
+Venceram em até 10 partidas: 106/200
+Partidas até a 1ª vitória: mediana 6, p25 4, p75 8
+Andares: 8
+Andar de morte na 1ª partida: 3:4 4:15 5:31 6:30 7:13 8:107
+Andar de morte na 5ª partida: 4:1 5:8 6:14 7:8 8:169
+
+### Bot esperto
+Jogadores: 200 · partidas por jogador: 10
+| Partida | Vitórias | Andar médio | Turnos/combate | Turnos/partida |
+|---|---|---|---|---|
+| 1 | 59.5% | 7.9 | 4.3 | 20 |
+| 2 | 72.0% | 7.9 | 4.3 | 21 |
+| 3 | 79.0% | 8.0 | 4.0 | 20 |
+| 4 | 84.0% | 8.0 | 4.1 | 20 |
+| 5 | 88.0% | 8.0 | 4.2 | 20 |
+| 6 | 95.5% | 8.0 | 4.3 | 21 |
+| 7 | 95.5% | 8.0 | 4.3 | 20 |
+| 8 | 95.5% | 8.0 | 4.3 | 21 |
+| 9 | 96.5% | 8.0 | 4.1 | 20 |
+| 10 | 98.0% | 8.0 | 4.2 | 21 |
+
+Venceram em até 10 partidas: 200/200
+Partidas até a 1ª vitória: mediana 1, p25 1, p75 2
+Andares: 8
+Andar de morte na 1ª partida: 3:1 4:2 5:2 6:1 8:194
+Andar de morte na 5ª partida: 4:1 8:199

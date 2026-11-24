@@ -208,5 +208,51 @@ void main() {
       controller.definirMeta(const Meta.inicial());
       expect(container.read(metaProvider), const Meta.inicial());
     });
+
+    test('PartidaController expõe chanceDomarAtual, domar sem loot e abrirBau com isca', () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final ctl = container.read(partidaProvider.notifier);
+      ctl.novaPartida(42);
+      expect(ctl.chanceDomarAtual, isNull);
+
+      final salaCombate = salasAlcancaveis(
+        container.read(partidaProvider)!.mapa,
+        null,
+      ).firstWhere((s) => s.tipo == TipoSala.combate);
+      ctl.entrarSala(salaCombate);
+
+      expect(ctl.chanceDomarAtual, closeTo(Regras.chanceDomarBase, 0.0001));
+
+      // Golpeia até poder domar ou vencer; garante que domar vitória não dá loot.
+      for (var i = 0; i < 20; i++) {
+        final combate = ctl.combateAtual;
+        if (combate == null ||
+            combate.resultado != ResultadoCombate.emAndamento) {
+          break;
+        }
+        final eventos = ctl.domar();
+        if (eventos.any((e) => e.tipo == TipoEventoCombate.domado)) {
+          expect(ctl.ultimoLootCombate, isNull);
+          expect(ctl.chanceDomarAtual, isNull);
+          break;
+        }
+      }
+
+      // Testa queda de isca em baús ao longo de várias sementes.
+      var ganhouIscaEmAlgumBau = false;
+      for (var semente = 1; semente <= 30; semente++) {
+        ctl.novaPartida(semente);
+        final antes = container.read(partidaProvider)!.heroi.iscas;
+        await ctl.abrirBau();
+        final depois = container.read(partidaProvider)!.heroi.iscas;
+        if (depois == antes + 1) {
+          ganhouIscaEmAlgumBau = true;
+          break;
+        }
+      }
+      expect(ganhouIscaEmAlgumBau, isTrue);
+    });
   });
 }

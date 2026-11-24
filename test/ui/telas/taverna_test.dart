@@ -77,7 +77,7 @@ void main() {
         expect(metaAtualizada.ouro, 5);
         expect(metaAtualizada.nivelDe(Melhoria.coracaoDePedra), 1);
 
-        expect(find.text('Faltam 35 de ouro'), findsOneWidget);
+        expect(find.text('Faltam 35 de ouro'), findsWidgets);
         final botaoCoracaoSemOuro = find.byWidgetPredicate(
           (w) =>
               w is Chunk &&

@@ -31,6 +31,15 @@ abstract final class Regras {
   static int xpVitoria(int andar) => 15 + 5 * andar;
   static const int divisorXpBanco = 2;
   static int xpParaNivel(int nivel) => 20 * nivel;
+  static const int nivelEvolucao = 4;
+
+  // Domar (F8)
+  static const double chanceDomarBase = 0.15;
+  static const double chanceDomarFerido = 0.70;
+  static const double bonusDomarAtordoado = 0.15;
+  static const double chanceDomarMax = 0.95;
+  static int nivelDomado(int andar) => 1 + (andar - 1) ~/ 2;
+  static const double chanceIscaBau = 0.20;
 
   // Combate
   static const int danoMinimo = 1;
@@ -171,6 +180,8 @@ abstract final class Regras {
   static const int bonusFeiticoSegundaFaisca = 1;
   static const List<int> custosMochilaVelha = [50];
   static const int bonusPocaoMochilaVelha = 1;
+  static const List<int> custosBolsaDeIscas = [40, 80];
+  static const int bonusIscaBolsaDeIscas = 1;
 
   // Feitiço Livre
   static int poderBaseFeitico(int andar) => 6 + 2 * andar;

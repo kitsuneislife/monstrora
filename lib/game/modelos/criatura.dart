@@ -1,18 +1,20 @@
 import 'dart:math';
 
+import 'package:masmorra_viva/game/evolucao.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/tipos.dart';
 
 /// Estado imutável de uma criatura na equipe do domador.
 class Criatura {
-  /// Cria uma criatura com [conteudo], [nivel], [xp], [pv] e [recargaForte].
+  /// Cria uma criatura com [conteudo], [nivel], [xp], [pv], [recargaForte] e [evoluida].
   const Criatura({
     required this.conteudo,
     this.nivel = Regras.nivelInicialCriatura,
     this.xp = 0,
     required this.pv,
     this.recargaForte = 0,
+    this.evoluida = false,
   });
 
   /// Cria uma criatura saudável no [nivel] informado, somando [bonusPv] ao PV inicial.
@@ -38,6 +40,7 @@ class Criatura {
       xp: (json['xp'] as num).toInt(),
       pv: (json['pv'] as num).toInt(),
       recargaForte: (json['recargaForte'] as num?)?.toInt() ?? 0,
+      evoluida: json['evoluida'] as bool? ?? false,
     );
   }
 
@@ -55,6 +58,9 @@ class Criatura {
 
   /// Turnos restantes para o golpe forte ficar disponível novamente.
   final int recargaForte;
+
+  /// Indica se esta criatura já atingiu sua evolução de nível 4.
+  final bool evoluida;
 
   /// Elemento da criatura.
   Elemento get elemento => conteudo.elemento;
@@ -102,7 +108,11 @@ class Criatura {
       }
     }
 
-    return copyWith(nivel: novoNivel, xp: novoXp, pv: novoPv);
+    final atualizada = copyWith(nivel: novoNivel, xp: novoXp, pv: novoPv);
+    if (!atualizada.evoluida && atualizada.nivel >= Regras.nivelEvolucao) {
+      return evoluirCriatura(atualizada);
+    }
+    return atualizada;
   }
 
   /// Retorna uma cópia com os campos informados alterados.
@@ -112,6 +122,7 @@ class Criatura {
     int? xp,
     int? pv,
     int? recargaForte,
+    bool? evoluida,
   }) {
     return Criatura(
       conteudo: conteudo ?? this.conteudo,
@@ -119,6 +130,7 @@ class Criatura {
       xp: xp ?? this.xp,
       pv: pv ?? this.pv,
       recargaForte: recargaForte ?? this.recargaForte,
+      evoluida: evoluida ?? this.evoluida,
     );
   }
 
@@ -129,6 +141,7 @@ class Criatura {
     'xp': xp,
     'pv': pv,
     'recargaForte': recargaForte,
+    'evoluida': evoluida,
   };
 
   @override
@@ -140,8 +153,10 @@ class Criatura {
           nivel == other.nivel &&
           xp == other.xp &&
           pv == other.pv &&
-          recargaForte == other.recargaForte;
+          recargaForte == other.recargaForte &&
+          evoluida == other.evoluida;
 
   @override
-  int get hashCode => Object.hash(conteudo, nivel, xp, pv, recargaForte);
+  int get hashCode =>
+      Object.hash(conteudo, nivel, xp, pv, recargaForte, evoluida);
 }

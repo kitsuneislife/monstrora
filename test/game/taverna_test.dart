@@ -50,10 +50,24 @@ void main() {
       expect(Melhoria.mochilaVelha.custos, [50]);
       expect(Melhoria.mochilaVelha.nivelMaximo, 1);
 
+      expect(Melhoria.bolsaDeIscas.custos, Regras.custosBolsaDeIscas);
+      expect(Melhoria.bolsaDeIscas.nivelMaximo, 2);
+
       for (final melhoria in Melhoria.values) {
         expect(melhoria.nome, isNotEmpty);
         expect(melhoria.descricao, isNotEmpty);
       }
+    });
+
+    test('bolsaDeIscas aumenta as iscas iniciais por nível', () {
+      var meta = const Meta(ouro: 500);
+      expect(heroiInicial(meta).iscas, Regras.iscasIniciais);
+
+      meta = comprar(meta, Melhoria.bolsaDeIscas);
+      expect(heroiInicial(meta).iscas, Regras.iscasIniciais + 1);
+
+      meta = comprar(meta, Melhoria.bolsaDeIscas);
+      expect(heroiInicial(meta).iscas, Regras.iscasIniciais + 2);
     });
   });
 
