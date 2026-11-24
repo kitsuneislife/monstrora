@@ -88,7 +88,7 @@ void main() {
       },
     );
 
-    testWidgets('melhoria no nível máximo exibe Tem e Codex abre TelaCodex', (
+    testWidgets('melhoria no nível máximo exibe Tem e Bestiário abre TelaCodex', (
       tester,
     ) async {
       final container = ProviderContainer();
@@ -109,7 +109,7 @@ void main() {
       );
 
       await tester.tap(
-        find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Codex'),
+        find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Bestiário'),
       );
       await tester.pumpAndSettle();
 

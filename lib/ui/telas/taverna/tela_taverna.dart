@@ -128,7 +128,7 @@ class _TelaTavernaState extends ConsumerState<TelaTaverna> {
                   children: [
                     Chunk(
                       matiz: Matizes.navy,
-                      semantica: 'Codex',
+                      semantica: 'Bestiário',
                       onTap: () => irParaCodex(context),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -136,7 +136,7 @@ class _TelaTavernaState extends ConsumerState<TelaTaverna> {
                           const Icone(NomeIcone.codex, tamanho: 20),
                           const SizedBox(width: Espaco.s2),
                           TextoContornado(
-                            'Codex',
+                            'Bestiário',
                             contorno: Matizes.navy.edge,
                             tamanho: 16,
                           ),

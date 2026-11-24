@@ -305,5 +305,34 @@ void main() {
         expect(find.text('XP 10/80'), findsOneWidget);
       },
     );
+
+    testWidgets('com marcoColecaoOuro exibe Marco de coleção: +N de ouro', (
+      tester,
+    ) async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: criarTemaMasmorra(),
+            home: Scaffold(
+              body: FolhaVitoria(
+                falaDerrota: 'Domado com sucesso.',
+                ouroGanho: 8,
+                ehChefe: false,
+                reduzirMovimento: true,
+                marcoColecaoOuro: 50,
+                onContinuar: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Marco de coleção: +50 de ouro'), findsOneWidget);
+    });
   });
 }

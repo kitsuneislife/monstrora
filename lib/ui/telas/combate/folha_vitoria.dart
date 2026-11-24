@@ -29,6 +29,7 @@ Future<void> mostrarFolhaVitoria(
   required bool reduzirMovimento,
   ItemSorteado? loot,
   GanhoXp? ganhoXp,
+  int marcoColecaoOuro = 0,
   required VoidCallback onContinuar,
 }) {
   return showModalBottomSheet<void>(
@@ -46,6 +47,7 @@ Future<void> mostrarFolhaVitoria(
         reduzirMovimento: reduzirMovimento,
         loot: loot,
         ganhoXp: ganhoXp,
+        marcoColecaoOuro: marcoColecaoOuro,
         onContinuar: onContinuar,
       );
     },
@@ -63,6 +65,7 @@ class FolhaVitoria extends ConsumerStatefulWidget {
     required this.reduzirMovimento,
     this.loot,
     this.ganhoXp,
+    this.marcoColecaoOuro = 0,
     required this.onContinuar,
   });
 
@@ -83,6 +86,9 @@ class FolhaVitoria extends ConsumerStatefulWidget {
 
   /// Progresso de XP, subida de nível e evolução da criatura ativa.
   final GanhoXp? ganhoXp;
+
+  /// Ouro extra concedido por marco de coleção alcançado neste combate.
+  final int marcoColecaoOuro;
 
   /// Ação acionada ao concluir a folha (fechar e avançar).
   final VoidCallback onContinuar;
@@ -255,6 +261,19 @@ class _FolhaVitoriaState extends ConsumerState<FolhaVitoria>
                         const Selo('Evoluiu!', matiz: Matizes.orange),
                     ],
                   ),
+                  if (widget.marcoColecaoOuro > 0) ...[
+                    const SizedBox(height: Espaco.s2),
+                    Text(
+                      'Marco de coleção: +${widget.marcoColecaoOuro} de ouro',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: Fontes.display,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        color: Matizes.gold.edge,
+                      ),
+                    ),
+                  ],
                   if (widget.ganhoXp case final ganho?) ...[
                     const SizedBox(height: Espaco.s3),
                     _BarraXpVitoria(

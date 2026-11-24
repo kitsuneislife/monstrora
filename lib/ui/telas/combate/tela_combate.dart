@@ -245,6 +245,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
               : combate.monstro.conteudo.falaDerrota,
           ouroGanho: ouro,
           ganhoXp: controlador.ultimoGanhoXp,
+          marcoColecaoOuro: controlador.ultimoMarcoColecaoOuro,
           ehChefe: ehChefe,
           reduzirMovimento: reduzirMovimento,
           loot: loot,
