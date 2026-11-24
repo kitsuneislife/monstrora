@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masmorra_viva/app/recursos.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
@@ -87,6 +88,9 @@ void main() {
 
         final container = ProviderContainer(
           overrides: [
+            recursosProvider.overrideWithValue(
+              const Recursos(feiticoLivre: true),
+            ),
             fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
             fonteLocalProvider.overrideWithValue(
               FonteLocal(fallbackJson, Rng(42)),

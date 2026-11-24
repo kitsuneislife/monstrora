@@ -206,5 +206,18 @@ void main() {
       await tester.pump(Tempos.toastVisivel);
       await tester.pumpAndSettle();
     });
+
+    testWidgets('sem override de recursosProvider não mostra Segunda Faísca', (
+      tester,
+    ) async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(criarApp(container));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Segunda Faísca'), findsNothing);
+      expect(find.text('Coração de Pedra'), findsOneWidget);
+    });
   });
 }

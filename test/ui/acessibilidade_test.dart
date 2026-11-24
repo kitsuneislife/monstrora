@@ -3,6 +3,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masmorra_viva/app/recursos.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart' hide Raios;
 import 'package:masmorra_viva/app/tempos.dart';
@@ -260,7 +261,13 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       try {
-        final container = ProviderContainer();
+        final container = ProviderContainer(
+          overrides: [
+            recursosProvider.overrideWithValue(
+              const Recursos(feiticoLivre: true),
+            ),
+          ],
+        );
         addTearDown(container.dispose);
         container.read(configProvider.notifier).definirReduzirMovimento(true);
         container
