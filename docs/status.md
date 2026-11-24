@@ -13,6 +13,8 @@ Atualizado: 24/11/2026.
 
 ## Próximo passo
 
+- Agora (24/11 noite): replanejamento no fim de [F8-domador.md](tasks/F8-domador.md). Feitiço Livre e IA congelados (F8f); estratégia e dificuldade (F8g); Bestiário (F8h). F8b e F8c mescladas; `main` com 424 testes verdes.
+
 0. F8 bloco A (regras de equipe, tipos, intenção, simulador com 2 bots), na ordem de [F8-domador.md](tasks/F8-domador.md). Antes: confirmar a data e as decisões abertas do estudo.
 1. Humano: T0.03 (provedor OpenAI-compatible, `config/ia.local.json`) e rodar o spike para fechar a T0.04.
 2. Swarm: F6b; Claude faz o gate e mescla.

@@ -104,7 +104,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 ## Bloco C · Domar e evoluir
 
 ### T8.08 · Domar
-- Estado: regra feita, falta botão · Tamanho: M · Executor: agente
+- Estado: feita · Tamanho: M · Executor: agente
 - Depende de: T8.07
 - Arquivos: `lib/game/combate.dart`, `lib/estado/partida_controller.dart`, `lib/ui/telas/combate/`
 - Fazer:
@@ -141,7 +141,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 - Aceite: os goldens novos estão verdes; conferência no web nas 3 telas.
 
 ### T8.11 · Comando livre com juiz local
-- Estado: feita · Tamanho: M · Executor: agente
+- Estado: feita, congelada (F8f) · Tamanho: M · Executor: agente
 - Depende de: T8.03
 - Arquivos: `lib/ia/fonte_local.dart`, nova `lib/game/juiz_local.dart`, `docs/knowledge/feitico-livre.md`
 - Fazer:
@@ -153,7 +153,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 - Aceite: 15 frases de teste, incluindo 3 maliciosas, dão o efeito esperado offline.
 
 ### T8.12 · Bestiário e Taverna
-- Estado: pendente · Tamanho: P · Executor: agente
+- Estado: em andamento (F8h, ampliada) · Tamanho: P · Executor: agente
 - Depende de: T8.08
 - Arquivos: `lib/game/modelos/meta.dart`, `lib/game/taverna.dart`, `lib/ui/telas/codex/`, `lib/ui/telas/taverna/`
 - Fazer:
@@ -165,7 +165,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 ## Bloco E · Balanço e entrega
 
 ### T8.13 · Balanceamento pelo simulador
-- Estado: pendente · Tamanho: P · Executor: agente
+- Estado: em andamento (F8g, metas mais duras) · Tamanho: P · Executor: agente
 - Depende de: T8.04, T8.08, T8.09
 - Arquivos: `lib/game/regras.dart`, `docs/log/` (resultado)
 - Fazer:
@@ -199,3 +199,16 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 
 - A F7 segue valendo só em T7.03 (build), T7.05 (coberta pela T8.14) e T7.06 (coberta pela T8.15).
 - T7.01 (Firebase) e T7.02 (bateria de feitiços com IA) só entram se sobrar tempo; dependem da T0.03, que é humana.
+
+## Replanejamento de 24/11 à noite
+
+Decisão do Kit: congelar o Feitiço Livre (Comando livre) e a IA remota, sem apagar código, e focar a gameplay: um roguelite mais difícil, com mais estratégia na luta e coleção de criaturas além dos itens. Os textos locais de `assets/fallback.json` ficam.
+
+| Fatia | Modelo | O que faz | Brief |
+|---|---|---|---|
+| F8f | hydrogen | flags em `recursosProvider`; Feitiço e IA fora da UI | [brief](../handoff/2026-11-24-f8f-congelar-ia.md) |
+| F8g | neon | traços de monstro (Blindado, Espinhoso, Regenera, Furioso, Oportunista), salas de elite, metas mais duras no simulador | [brief](../handoff/2026-11-24-f8g-estrategia.md) |
+| F8h | hydrogen, depois da F8f | Bestiário: espécies vistas e domadas na `Meta`, marcos de coleção | brief a escrever |
+| T8.10 | depois | top bar de 1 linha | — |
+
+Metas novas da T8.13: combate comum em 4 a 6 turnos; esperto vence 15 a 25% na 1ª partida e tem a 1ª vitória até a 6ª; burro abaixo da metade; o esperto termina com 2 ou mais criaturas em 60% das partidas.

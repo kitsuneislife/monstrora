@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-24
 - Branch: agy/f8b-telas-equipe (base: main @ 6deefcf)
 - Worktree: `.worktrees/agy-f8b-telas-equipe`
-- Status: done
+- Status: merged
 
 ## Goal
 1. **T8.06, a escolha da inicial.**
@@ -90,3 +90,7 @@
 ### Como conferir no web
 1. Rodar `flutter build web` no worktree e servir `build/web` (ou `flutter run -d chrome`).
 2. Na Taverna, tocar em **Descer à masmorra** → escolher uma das 3 criaturas iniciais na nova tela → entrar no combate do andar 1 para conferir a `FaixaEquipe`, a `IntencaoInimigo` acima do inimigo no alto à direita, a criatura ativa espelhada embaixo à esquerda, os selos de tipo nos golpes e a folha **Trocar**.
+
+## Review
+
+Claude, 24/11: gate verde (check.sh), diff dentro do escopo, conferido no web a 360x640. Ajustes do Claude no main: sufixos de evolução de dois gêneros (a5fcd49), botão Domar, troca com equipe cheia e XP na vitória (151ab7f), rótulos secundários com FittedBox. Mesclada.

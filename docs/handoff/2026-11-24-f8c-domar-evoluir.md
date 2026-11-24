@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-24
 - Branch: agy/f8c-domar-evoluir (base: main @ 6deefcf)
 - Worktree: `.worktrees/agy-f8c-domar-evoluir`
-- Status: done
+- Status: merged
 
 ## Goal
 ### Domar, só regra e controller
@@ -164,3 +164,7 @@ Partidas até a 1ª vitória: mediana 1, p25 1, p75 2
 Andares: 8
 Andar de morte na 1ª partida: 3:1 4:2 5:2 6:1 8:194
 Andar de morte na 5ª partida: 4:1 8:199
+
+## Review
+
+Claude, 24/11: gate verde (check.sh), diff dentro do escopo, conferido no web a 360x640. Ajustes do Claude no main: sufixos de evolução de dois gêneros (a5fcd49), botão Domar, troca com equipe cheia e XP na vitória (151ab7f), rótulos secundários com FittedBox. Mesclada.
