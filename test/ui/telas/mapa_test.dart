@@ -12,6 +12,7 @@ import 'package:masmorra_viva/game/modelos/sala.dart';
 import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/ia/fonte_local.dart';
 import 'package:masmorra_viva/ui/jogo/hud.dart';
+import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:masmorra_viva/ui/telas/combate/tela_combate.dart';
 import 'package:masmorra_viva/ui/telas/mapa/no_sala.dart';
@@ -146,5 +147,71 @@ void main() {
         handle.dispose();
       }
     });
+
+    testWidgets(
+      'nós têm 76/96 de diâmetro, ícones 34/44 e não se sobrepõem a 360 nem a 430 de largura',
+      (tester) async {
+        expect(NoSala.diametro, 76.0);
+        expect(NoSala.diametroChefe, 96.0);
+        expect(NoSala.tamanhoIcone, 34.0);
+        expect(NoSala.tamanhoIconeChefe, 44.0);
+
+        for (final largura in [360.0, 430.0]) {
+          tester.view.physicalSize = Size(largura, 800);
+          tester.view.devicePixelRatio = 1.0;
+
+          final container = criarContainer(42);
+          container.read(configProvider.notifier).definirReduzirMovimento(true);
+          container.read(partidaProvider.notifier).novaPartida(42);
+
+          await tester.pumpWidget(
+            UncontrolledProviderScope(
+              container: container,
+              child: MaterialApp(
+                theme: criarTemaMasmorra(),
+                initialRoute: Rotas.mapa,
+                onGenerateRoute: gerarRota,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final nos = tester.widgetList<NoSala>(find.byType(NoSala)).toList();
+          final rects = <Rect>[];
+          for (final no in nos) {
+            final finder = find.byWidget(no);
+            final rect = tester.getRect(finder);
+            final esperado = no.sala.tipo == TipoSala.chefe
+                ? NoSala.diametroChefe
+                : NoSala.diametro;
+            expect(rect.width, esperado);
+            expect(rect.height, esperado);
+
+            final icone = tester.widget<Icone>(
+              find.descendant(of: finder, matching: find.byType(Icone)),
+            );
+            expect(
+              icone.tamanho,
+              no.sala.tipo == TipoSala.chefe ? 44.0 : 34.0,
+            );
+            rects.add(rect);
+          }
+
+          for (var i = 0; i < rects.length; i++) {
+            for (var j = i + 1; j < rects.length; j++) {
+              expect(
+                rects[i].overlaps(rects[j]),
+                isFalse,
+                reason: 'Nós $i e $j se sobrepõem na largura $largura',
+              );
+            }
+          }
+
+          container.dispose();
+        }
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      },
+    );
   });
 }

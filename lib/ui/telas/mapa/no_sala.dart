@@ -20,10 +20,16 @@ class NoSala extends StatefulWidget {
   });
 
   /// Diâmetro padrão dos nós de sala comuns.
-  static const double diametro = 60.0;
+  static const double diametro = 76.0;
 
   /// Diâmetro ampliado para o nó da sala do chefe.
-  static const double diametroChefe = 72.0;
+  static const double diametroChefe = 96.0;
+
+  /// Tamanho do ícone para nós de sala comuns.
+  static const double tamanhoIcone = 34.0;
+
+  /// Tamanho do ícone para o nó da sala do chefe.
+  static const double tamanhoIconeChefe = 44.0;
 
   /// Dados da sala representada por este nó.
   final Sala sala;
@@ -124,7 +130,9 @@ class _NoSalaState extends State<NoSala> with SingleTickerProviderStateMixin {
         : matizBase;
     final ehChefe = widget.sala.tipo == TipoSala.chefe;
     final diametro = ehChefe ? NoSala.diametroChefe : NoSala.diametro;
-    final tamanhoIcone = ehChefe ? 32.0 : 26.0;
+    final tamanhoIcone = ehChefe
+        ? NoSala.tamanhoIconeChefe
+        : NoSala.tamanhoIcone;
 
     final double opacidade = switch (widget.estado) {
       EstadoNoSala.feita => 0.45,
