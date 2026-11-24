@@ -124,6 +124,24 @@ class FonteLocal implements FonteConteudo {
   final Set<String> _monstrosUsados = <String>{};
   final Set<String> _eventosUsados = <String>{};
 
+  /// Todos os monstros comuns do fallback na ordem original, sem repetições.
+  List<ConteudoMonstro> get catalogoMonstros {
+    final vistos = <String>{};
+    return List<ConteudoMonstro>.unmodifiable([
+      for (final monstro in _monstros)
+        if (vistos.add(monstro.nome)) monstro,
+    ]);
+  }
+
+  /// Todos os chefes do fallback na ordem original, sem repetições.
+  List<ConteudoMonstro> get catalogoChefes {
+    final vistos = <String>{};
+    return List<ConteudoMonstro>.unmodifiable([
+      for (final chefe in _chefes)
+        if (vistos.add(chefe.monstro.nome)) chefe.monstro,
+    ]);
+  }
+
   @override
   Future<Andar> gerarAndar(ContextoAndar contexto) async {
     final indicesOrdenados = contexto.tiposDasSalas.keys.toList()..sort();

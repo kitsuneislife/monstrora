@@ -1,3 +1,5 @@
+import 'package:masmorra_viva/game/iniciais.dart';
+import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/meta.dart';
 import 'package:masmorra_viva/game/regras.dart';
 
@@ -57,3 +59,40 @@ int bonusIscaColecao(Meta meta) =>
     meta.especiesDomadas.length >= Regras.metaIscaMarcoColecao
     ? Regras.bonusIscaMarcoColecao
     : 0;
+
+/// Entrada do catálogo do Bestiário indicando se a espécie é chefe.
+class EntradaBestiario {
+  /// Cria uma entrada de catálogo para [monstro].
+  const EntradaBestiario({required this.monstro, this.ehChefe = false});
+
+  /// Dados visuais e narrativos da espécie.
+  final ConteudoMonstro monstro;
+
+  /// Verdadeiro para chefes (contam como vistos, mas não como domáveis).
+  final bool ehChefe;
+}
+
+/// Monta o catálogo do Bestiário: iniciais, depois [monstros], depois [chefes].
+List<EntradaBestiario> montarCatalogoBestiario({
+  required List<ConteudoMonstro> monstros,
+  required List<ConteudoMonstro> chefes,
+}) {
+  final vistos = <String>{};
+  final catalogo = <EntradaBestiario>[];
+  for (final inicial in criaturasIniciais) {
+    if (vistos.add(inicial.nome)) {
+      catalogo.add(EntradaBestiario(monstro: inicial));
+    }
+  }
+  for (final monstro in monstros) {
+    if (vistos.add(monstro.nome)) {
+      catalogo.add(EntradaBestiario(monstro: monstro));
+    }
+  }
+  for (final chefe in chefes) {
+    if (vistos.add(chefe.nome)) {
+      catalogo.add(EntradaBestiario(monstro: chefe, ehChefe: true));
+    }
+  }
+  return List<EntradaBestiario>.unmodifiable(catalogo);
+}

@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masmorra_viva/game/colecao.dart';
+import 'package:masmorra_viva/game/iniciais.dart';
+import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/meta.dart';
+import 'package:masmorra_viva/game/modelos/partes_monstro.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/taverna.dart';
 
@@ -46,5 +49,60 @@ void main() {
         Regras.iscasIniciais + Regras.bonusIscaMarcoColecao,
       );
     });
+
+    test(
+      'montarCatalogoBestiario ordena iniciais, monstros e chefes sem repetir',
+      () {
+        const monstro = ConteudoMonstro(
+          nome: 'Goblin da Planilha',
+          descricao: 'Organizado.',
+          personalidade: 'Metódico',
+          aparencia: AparenciaMonstro(
+            corpo: CorpoMonstro.a,
+            cor: CorMonstro.verde,
+            olhos: OlhosMonstro.cuteDark,
+            boca: BocaMonstro.closedHappy,
+            bracos: BracosMonstro.a,
+            pernas: PernasMonstro.a,
+          ),
+          elemento: Elemento.terra,
+          fraqueza: Elemento.gelo,
+          falaEntrada: 'Oi',
+          falaDerrota: 'Tchau',
+        );
+        const chefe = ConteudoMonstro(
+          nome: 'Rei Burocrata',
+          descricao: 'Chefe.',
+          personalidade: 'Rígido',
+          aparencia: AparenciaMonstro(
+            corpo: CorpoMonstro.b,
+            cor: CorMonstro.amarelo,
+            olhos: OlhosMonstro.angryRed,
+            boca: BocaMonstro.closedFangs,
+            bracos: BracosMonstro.b,
+            pernas: PernasMonstro.b,
+          ),
+          elemento: Elemento.sombra,
+          fraqueza: Elemento.luz,
+          falaEntrada: 'Pare',
+          falaDerrota: 'Fui',
+        );
+
+        final catalogo = montarCatalogoBestiario(
+          monstros: [inicialFogo, monstro, monstro],
+          chefes: [chefe],
+        );
+
+        expect(catalogo.map((e) => e.monstro.nome).toList(), [
+          inicialFogo.nome,
+          inicialGelo.nome,
+          inicialTerra.nome,
+          'Goblin da Planilha',
+          'Rei Burocrata',
+        ]);
+        expect(catalogo.where((e) => !e.ehChefe), hasLength(4));
+        expect(catalogo.where((e) => e.ehChefe).single.monstro.nome, 'Rei Burocrata');
+      },
+    );
   });
 }
