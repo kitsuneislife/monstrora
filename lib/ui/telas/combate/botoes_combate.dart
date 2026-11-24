@@ -99,7 +99,10 @@ class _BotoesCombateState extends State<BotoesCombate>
   late final Animation<double> _escalaPulso;
   bool _animacoesDesabilitadas = false;
 
-  bool get _feiticoAtivo => widget.habilitado && widget.feiticosRestantes > 0;
+  bool get _feiticoAtivo =>
+      widget.mostrarFeitico &&
+      widget.habilitado &&
+      widget.feiticosRestantes > 0;
 
   @override
   void initState() {
@@ -125,7 +128,8 @@ class _BotoesCombateState extends State<BotoesCombate>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.habilitado != widget.habilitado ||
         oldWidget.feiticosRestantes != widget.feiticosRestantes ||
-        oldWidget.reduzirMovimento != widget.reduzirMovimento) {
+        oldWidget.reduzirMovimento != widget.reduzirMovimento ||
+        oldWidget.mostrarFeitico != widget.mostrarFeitico) {
       _sincronizarPulso();
     }
   }
