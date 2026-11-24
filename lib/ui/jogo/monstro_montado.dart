@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
@@ -46,6 +47,7 @@ class MonstroMontado extends StatefulWidget {
     this.tamanho = 160,
     this.montagemLivreOverride,
     this.semantica,
+    this.reduzirMovimento,
   });
 
   /// Peças e cor que compõem o monstro.
@@ -62,6 +64,9 @@ class MonstroMontado extends StatefulWidget {
 
   /// Rótulo de acessibilidade opcional para leitores de tela.
   final String? semantica;
+
+  /// Sobrescreve a preferência global de reduzir movimento quando informado.
+  final bool? reduzirMovimento;
 
   @override
   State<MonstroMontado> createState() => _MonstroMontadoState();
@@ -156,8 +161,10 @@ class _MonstroMontadoState extends State<MonstroMontado>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduzir = MediaQuery.disableAnimationsOf(context);
-    _reduzirMovimento = reduzir;
+    _reduzirMovimento = reduzirMovimento(
+      context,
+      preferencia: widget.reduzirMovimento,
+    );
     _sincronizarAnimacoesOciosas();
   }
 
@@ -167,6 +174,13 @@ class _MonstroMontadoState extends State<MonstroMontado>
     if (oldWidget.controlador != widget.controlador) {
       oldWidget.controlador?.removeListener(_aoReceberGolpe);
       widget.controlador?.addListener(_aoReceberGolpe);
+    }
+    if (oldWidget.reduzirMovimento != widget.reduzirMovimento) {
+      _reduzirMovimento = reduzirMovimento(
+        context,
+        preferencia: widget.reduzirMovimento,
+      );
+      _sincronizarAnimacoesOciosas();
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
@@ -75,8 +76,7 @@ class _BotoesCombateState extends State<BotoesCombate>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _animacoesDesabilitadas =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _animacoesDesabilitadas = reduzirMovimento(context);
     _sincronizarPulso();
   }
 

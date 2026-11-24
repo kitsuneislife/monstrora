@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 
@@ -54,7 +55,7 @@ class _TextoMaquinaState extends State<TextoMaquina> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduzir = MediaQuery.disableAnimationsOf(context);
+    final reduzir = reduzirMovimento(context);
     if (!_inicializado) {
       _inicializado = true;
       _reduzirMovimento = reduzir;

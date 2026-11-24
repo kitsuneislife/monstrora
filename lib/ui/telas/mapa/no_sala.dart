@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 import 'package:masmorra_viva/game/modelos/sala.dart';
@@ -60,8 +61,7 @@ class _NoSalaState extends State<NoSala> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _animacoesDesabilitadas =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _animacoesDesabilitadas = reduzirMovimento(context);
     _sincronizarPulso();
   }
 

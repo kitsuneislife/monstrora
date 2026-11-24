@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
@@ -97,7 +98,7 @@ class _ConteudoToastState extends State<_ConteudoToast>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    if (reduzirMovimento(context)) {
       _controlador.value = 1.0;
     }
   }

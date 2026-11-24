@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/tema.dart';
 import '../../app/tempos.dart';
+import '../../servicos/sons.dart';
 
 /// Botão e superfície tátil no estilo Stud UI com gradiente, brilho e lip rígido.
 class Chunk extends StatefulWidget {
@@ -85,7 +88,21 @@ class _ChunkState extends State<Chunk> {
 
   void _aoTocar() {
     if (!_interativo) return;
-    Chunk.onPressFeedback?.call();
+    final feedback = Chunk.onPressFeedback;
+    if (feedback != null) {
+      feedback();
+    } else {
+      try {
+        unawaited(
+          ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(sonsProvider).tocar(EfeitoSonoro.clique),
+        );
+      } on Object {
+        // Ignora quando não há ProviderScope acima (ex.: testes isolados/golden).
+      }
+    }
     widget.onTap?.call();
   }
 

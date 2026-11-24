@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
-import 'package:masmorra_viva/estado/config_controller.dart';
 import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/game/mapa.dart';
 import 'package:masmorra_viva/game/modelos/partida.dart';
@@ -136,7 +136,7 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
   @override
   Widget build(BuildContext context) {
     final partida = ref.watch(partidaProvider);
-    final config = ref.watch(configProvider);
+    final semMovimento = reduzirMovimento(context, ref: ref);
 
     if (partida == null) {
       return const Scaffold(body: FundoMasmorra());
@@ -234,7 +234,7 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
                                         salaAtual: salaAtual,
                                         alcancaveis: alcancaveis,
                                       ),
-                                      reduzirMovimento: config.reduzirMovimento,
+                                      reduzirMovimento: semMovimento,
                                     ),
                                 ],
                               ),
