@@ -2,7 +2,7 @@
 > **Summary.** Executar T8.01, T8.02, T8.03, T8.05 e T8.04 de `docs/tasks/F8-domador.md`: tabela de tipos e golpes, criatura e equipe no domador, combate de equipe com intenção do inimigo, controller e simulador com dois bots. A UI só recebe o mínimo para compilar e continuar jogável; a tela nova é a F8b.
 
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-24
-- Branch: agy/f8a-regras-equipe (base: main @ ver abaixo)
+- Branch: agy/f8a-regras-equipe (base: main @ b3b2e29)
 - Worktree: `.worktrees/agy-f8a-regras-equipe`
 - Status: open
 

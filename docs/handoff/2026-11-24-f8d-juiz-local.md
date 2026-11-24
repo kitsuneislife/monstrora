@@ -2,7 +2,7 @@
 > **Summary.** Executar a T8.11 de `docs/tasks/F8-domador.md`. Sem IA, o Feitiço Livre (que vira Comando livre) hoje sempre devolve `nada`. Um juiz por palavras-chave em PT-BR passa a devolver um `Veredito` com efeito, elemento e potência, para a demo offline fazer efeito.
 
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-24
-- Branch: agy/f8d-juiz-local (base: main @ ver abaixo)
+- Branch: agy/f8d-juiz-local (base: main @ b3b2e29)
 - Worktree: `.worktrees/agy-f8d-juiz-local`
 - Status: open
 
