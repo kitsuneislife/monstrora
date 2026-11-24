@@ -238,7 +238,13 @@ void main() {
         );
         await tester.pump();
 
-        expect(find.byType(MonstroMontado), findsOneWidget);
+        final finderInimigo = find.byWidgetPredicate(
+          (w) =>
+              w is MonstroMontado &&
+              w.aparencia == monstroGerado.aparencia &&
+              w.controlador != null,
+        );
+        expect(finderInimigo, findsOneWidget);
         expect(
           find.byWidgetPredicate(
             (w) => w is TextoContornado && w.texto == monstroGerado.nome,
@@ -255,9 +261,7 @@ void main() {
           findsOneWidget,
         );
 
-        final monstroWidget = tester.widget<MonstroMontado>(
-          find.byType(MonstroMontado),
-        );
+        final monstroWidget = tester.widget<MonstroMontado>(finderInimigo);
         expect(monstroWidget.aparencia, monstroGerado.aparencia);
         expect(monstroWidget.controlador, isNotNull);
         final golpesAntes = monstroWidget.controlador!.contadorGolpes;
@@ -329,7 +333,17 @@ void main() {
         await entradaFuture;
         await tester.pump();
 
-        expect(find.byType(MonstroMontado), findsOneWidget);
+        final aparenciaInimigo =
+            controlador.combateAtual!.monstro.conteudo.aparencia;
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is MonstroMontado &&
+                w.aparencia == aparenciaInimigo &&
+                w.controlador != null,
+          ),
+          findsOneWidget,
+        );
       },
     );
   });

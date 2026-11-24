@@ -31,9 +31,12 @@ import 'package:masmorra_viva/ui/kit/pilula_moeda.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:masmorra_viva/ui/telas/combate/botoes_combate.dart';
+import 'package:masmorra_viva/ui/telas/combate/faixa_equipe.dart';
 import 'package:masmorra_viva/ui/telas/combate/fita_chefe.dart';
 import 'package:masmorra_viva/ui/telas/combate/folha_feitico.dart';
+import 'package:masmorra_viva/ui/telas/combate/folha_troca.dart';
 import 'package:masmorra_viva/ui/telas/combate/folha_vitoria.dart';
+import 'package:masmorra_viva/ui/telas/combate/intencao_inimigo.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Tela de combate jogável com monstro montado, narração e Feitiço Livre.
@@ -47,7 +50,8 @@ class TelaCombate extends ConsumerStatefulWidget {
 
 class _TelaCombateState extends ConsumerState<TelaCombate>
     with TickerProviderStateMixin {
-  static const double _tamanhoMonstro = 160;
+  static const double _tamanhoMonstro = 112;
+  static const double _tamanhoCriatura = 92;
 
   final GlobalKey _chaveMoeda = GlobalKey();
   final GlobalKey _chaveMonstro = GlobalKey();
@@ -364,6 +368,35 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
   }
 
+  Future<void> _abrirTroca(
+    PartidaController controlador,
+    EstadoCombate combate, {
+    required bool semAnimacao,
+  }) async {
+    if (_folhaFeiticoAberta ||
+        _resolvendoTransicao ||
+        controlador.julgando ||
+        controlador.resolvendo ||
+        combate.resultado != ResultadoCombate.emAndamento) {
+      return;
+    }
+
+    final escolhido = await mostrarFolhaTroca(
+      context,
+      heroi: combate.heroi,
+      elementoInimigo: combate.monstro.elemento,
+      reduzirMovimento: semAnimacao,
+    );
+    if (escolhido == null || !mounted) {
+      return;
+    }
+
+    _limparNarracaoEspecial();
+    final eventos = controlador.trocar(escolhido);
+    _controladorEfeitos.reproduzirEventos(eventos);
+    _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
+  }
+
   void _limparNarracaoEspecial() {
     if (_narracaoEspecial != null) {
       setState(() {
@@ -501,11 +534,25 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     if (especial != null && especial.isNotEmpty) {
       return especial;
     }
-    final descricoes = [
-      for (final evento in ultimosEventos)
-        if (evento.descricao != null && evento.descricao!.trim().isNotEmpty)
-          evento.descricao!.trim(),
-    ];
+    final descricoes = <String>[];
+    for (final evento in ultimosEventos) {
+      final texto = evento.descricao?.trim();
+      if (texto != null && texto.isNotEmpty) {
+        descricoes.add(texto);
+        continue;
+      }
+      final fallback = switch (evento.tipo) {
+        TipoEventoCombate.desmaio =>
+          '${combate.heroi.criaturaAtiva.conteudo.nome} desmaiou!',
+        TipoEventoCombate.troca =>
+          '${combate.heroi.criaturaAtiva.conteudo.nome} entrou em campo!',
+        TipoEventoCombate.intencao => IntencaoInimigo.textoDe(combate.intencao),
+        _ => null,
+      };
+      if (fallback != null) {
+        descricoes.add(fallback);
+      }
+    }
     if (descricoes.isEmpty) {
       return _textoEntradaMonstro(combate.monstro);
     }
@@ -684,7 +731,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Row(
                                   mainAxisAlignment:
@@ -711,146 +758,217 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                   ],
                                 ),
                                 const SizedBox(height: Espaco.s2),
+                                FaixaEquipe(
+                                  heroi: heroi,
+                                  reduzirMovimento: semMovimento,
+                                ),
                                 if (monstro.ehChefe) ...[
-                                  FitaChefe(fase: monstro.fase),
                                   const SizedBox(height: Espaco.s2),
+                                  Center(child: FitaChefe(fase: monstro.fase)),
                                 ],
-                                TextoContornado(
-                                  monstro.conteudo.nome,
-                                  contorno: Matizes.red.edge,
-                                  tamanho: 26,
-                                  alinhamento: TextAlign.center,
-                                ),
-                                const SizedBox(height: Espaco.s2),
-                                Wrap(
-                                  alignment: WrapAlignment.center,
-                                  spacing: Espaco.s2,
-                                  runSpacing: Espaco.s2,
-                                  children: [
-                                    Selo(
-                                      'Fraca a ${fraquezaDe(monstro.elemento).name}',
-                                      matiz: Matizes.orange,
-                                    ),
-                                    Selo(
-                                      monstro.conteudo.personalidade,
-                                      matiz: Matizes.purple,
-                                    ),
-                                    ..._selosStatusMonstro(monstro.status),
-                                  ],
-                                ),
                               ],
                             ),
-                            const SizedBox(height: Espaco.s4),
+                            const SizedBox(height: Espaco.s3),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Stack(
-                                  alignment: Alignment.topCenter,
-                                  clipBehavior: Clip.none,
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    Center(
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          TextoContornado(
+                                            monstro.conteudo.nome,
+                                            contorno: Matizes.red.edge,
+                                            tamanho: 22,
+                                            maxLinhas: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: Espaco.s1),
+                                          Wrap(
+                                            spacing: Espaco.s1,
+                                            runSpacing: Espaco.s1,
+                                            children: [
+                                              Selo(
+                                                'Fraca a ${fraquezaDe(monstro.elemento).name}',
+                                                matiz: Matizes.orange,
+                                              ),
+                                              Selo(
+                                                monstro.conteudo.personalidade,
+                                                matiz: Matizes.purple,
+                                              ),
+                                              ..._selosStatusMonstro(
+                                                monstro.status,
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: Espaco.s2),
+                                          BarraStatus(
+                                            valor: monstro.pv,
+                                            maximo: monstro.pvMax,
+                                            matiz: Matizes.red,
+                                            rotulo: monstro.ehChefe
+                                                ? 'Vida do chefe'
+                                                : 'Vida do monstro',
+                                            marcas: monstro.ehChefe
+                                                ? const [
+                                                    Regras.limiarFase3,
+                                                    Regras.limiarFase2,
+                                                  ]
+                                                : const [],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: Espaco.s2),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            maxWidth: 164,
+                                          ),
+                                          child: IntencaoInimigo(
+                                            intencao: combate.intencao,
+                                          ),
+                                        ),
+                                        const SizedBox(height: Espaco.s1),
+                                        Stack(
+                                          alignment: Alignment.topCenter,
+                                          clipBehavior: Clip.none,
+                                          children: [
+                                            MonstroMontado(
+                                              key: _chaveMonstro,
+                                              aparencia:
+                                                  monstro.conteudo.aparencia,
+                                              controlador: _controladorMonstro,
+                                              tamanho: _tamanhoMonstro,
+                                              semantica: monstro.conteudo.nome,
+                                              reduzirMovimento: semMovimento,
+                                            ),
+                                            if (_feedbackTexto != null &&
+                                                _feedbackMatiz != null)
+                                              Positioned(
+                                                top: 0,
+                                                child:
+                                                    _construirFeedbackFlutuante(
+                                                      semMovimento,
+                                                    ),
+                                              ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: Espaco.s3),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Transform.flip(
+                                      flipX: true,
                                       child: MonstroMontado(
-                                        key: _chaveMonstro,
-                                        aparencia: monstro.conteudo.aparencia,
-                                        controlador: _controladorMonstro,
-                                        tamanho: _tamanhoMonstro,
-                                        semantica: monstro.conteudo.nome,
+                                        aparencia: heroi
+                                            .criaturaAtiva
+                                            .conteudo
+                                            .aparencia,
+                                        tamanho: _tamanhoCriatura,
+                                        semantica:
+                                            heroi.criaturaAtiva.conteudo.nome,
                                         reduzirMovimento: semMovimento,
                                       ),
                                     ),
-                                    if (_feedbackTexto != null &&
-                                        _feedbackMatiz != null)
-                                      Positioned(
-                                        top: 0,
-                                        child: _construirFeedbackFlutuante(
-                                          semMovimento,
-                                        ),
+                                    const SizedBox(width: Espaco.s2),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (selosHeroi.isNotEmpty) ...[
+                                            Wrap(
+                                              spacing: Espaco.s1,
+                                              runSpacing: Espaco.s1,
+                                              children: selosHeroi,
+                                            ),
+                                            const SizedBox(height: Espaco.s1),
+                                          ],
+                                          BarraStatus(
+                                            valor: heroi.pv,
+                                            maximo: heroi.pvMax,
+                                            matiz: Matizes.green,
+                                            rotulo: heroi
+                                                .criaturaAtiva
+                                                .conteudo
+                                                .nome,
+                                          ),
+                                        ],
                                       ),
+                                    ),
                                   ],
                                 ),
-                                const SizedBox(height: Espaco.s3),
-                                BarraStatus(
-                                  valor: monstro.pv,
-                                  maximo: monstro.pvMax,
-                                  matiz: Matizes.red,
-                                  rotulo: monstro.ehChefe
-                                      ? 'Vida do chefe'
-                                      : 'Vida do monstro',
-                                  marcas: monstro.ehChefe
-                                      ? const [
-                                          Regras.limiarFase3,
-                                          Regras.limiarFase2,
-                                        ]
-                                      : const [],
-                                ),
                               ],
                             ),
-                            const SizedBox(height: Espaco.s4),
+                            const SizedBox(height: Espaco.s3),
                             Painel(
-                              child: _folhaFeiticoAberta
-                                  ? Text(narracao, style: estiloNarracao)
-                                  : TextoMaquina(
-                                      narracao,
-                                      intervaloPorLetra: semMovimento
-                                          ? Duration.zero
-                                          : Tempos.letra,
-                                      estilo: estiloNarracao,
-                                    ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: _folhaFeiticoAberta
+                                    ? Text(narracao, style: estiloNarracao)
+                                    : TextoMaquina(
+                                        narracao,
+                                        intervaloPorLetra: semMovimento
+                                            ? Duration.zero
+                                            : Tempos.letra,
+                                        estilo: estiloNarracao,
+                                      ),
+                              ),
                             ),
-                            const SizedBox(height: Espaco.s4),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (selosHeroi.isNotEmpty) ...[
-                                  Wrap(
-                                    spacing: Espaco.s2,
-                                    runSpacing: Espaco.s1,
-                                    children: selosHeroi,
-                                  ),
-                                  const SizedBox(height: Espaco.s2),
-                                ],
-                                BarraStatus(
-                                  valor: heroi.pv,
-                                  maximo: heroi.pvMax,
-                                  matiz: Matizes.green,
-                                  rotulo: heroi.criaturaAtiva.conteudo.nome,
+                            const SizedBox(height: Espaco.s3),
+                            BotoesCombate(
+                              pocoes: heroi.pocoes,
+                              feiticosRestantes: combate.feiticosRestantes,
+                              totalFeiticos: controlador.totalFeiticosCombate,
+                              habilitado: acoesHabilitadas,
+                              reduzirMovimento: semMovimento,
+                              golpes: heroi.criaturaAtiva.golpes,
+                              recargaForte: heroi.criaturaAtiva.recargaForte,
+                              elementoInimigo: monstro.elemento,
+                              podeTrocar: heroi.proximaVivaIndex != null,
+                              onAbrirTroca: () => unawaited(
+                                _abrirTroca(
+                                  controlador,
+                                  combate,
+                                  semAnimacao: semMovimento,
                                 ),
-                                const SizedBox(height: Espaco.s3),
-                                BotoesCombate(
-                                  pocoes: heroi.pocoes,
-                                  feiticosRestantes: combate.feiticosRestantes,
-                                  totalFeiticos:
-                                      controlador.totalFeiticosCombate,
-                                  habilitado: acoesHabilitadas,
-                                  reduzirMovimento: semMovimento,
-                                  golpes: heroi.criaturaAtiva.golpes,
-                                  recargaForte:
-                                      heroi.criaturaAtiva.recargaForte,
-                                  onGolpear: (indice) => _golpear(
-                                    controlador,
-                                    indice,
-                                    semAnimacao: semMovimento,
-                                  ),
-                                  onAtacar: () => _golpear(
-                                    controlador,
-                                    0,
-                                    semAnimacao: semMovimento,
-                                  ),
-                                  onDefender: () => _defender(
-                                    controlador,
-                                    semAnimacao: semMovimento,
-                                  ),
-                                  onUsarPocao: () => _usarPocao(
-                                    controlador,
-                                    semAnimacao: semMovimento,
-                                  ),
-                                  onAbrirFeitico: () => _abrirFeiticoLivre(
-                                    controlador,
-                                    combate,
-                                    semente,
-                                  ),
-                                ),
-                              ],
+                              ),
+                              onGolpear: (indice) => _golpear(
+                                controlador,
+                                indice,
+                                semAnimacao: semMovimento,
+                              ),
+                              onAtacar: () => _golpear(
+                                controlador,
+                                0,
+                                semAnimacao: semMovimento,
+                              ),
+                              onDefender: () => _defender(
+                                controlador,
+                                semAnimacao: semMovimento,
+                              ),
+                              onUsarPocao: () => _usarPocao(
+                                controlador,
+                                semAnimacao: semMovimento,
+                              ),
+                              onAbrirFeitico: () => _abrirFeiticoLivre(
+                                controlador,
+                                combate,
+                                semente,
+                              ),
                             ),
                           ],
                         ),
