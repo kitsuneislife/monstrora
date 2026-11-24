@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masmorra_viva/app/movimento.dart';
+import 'package:masmorra_viva/app/recursos.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/estado/meta_controller.dart';
@@ -88,6 +89,9 @@ class _TelaFimState extends ConsumerState<TelaFim> {
         );
 
     final matizPrincipal = resumo.vitoria ? Matizes.gold : Matizes.red;
+    final mostrarFeitico = ref.watch(
+      recursosProvider.select((r) => r.feiticoLivre),
+    );
     final melhorFeitico = resumo.melhorFeitico;
 
     return PopScope(
@@ -180,7 +184,8 @@ class _TelaFimState extends ConsumerState<TelaFim> {
                                     rotulo: 'Recorde',
                                     valor: 'Andar ${resumo.maiorAndarRecorde}',
                                   ),
-                                  if (melhorFeitico != null) ...[
+                                  if (mostrarFeitico &&
+                                      melhorFeitico != null) ...[
                                     const SizedBox(height: Espaco.s4),
                                     Container(
                                       height: Contornos.sm,

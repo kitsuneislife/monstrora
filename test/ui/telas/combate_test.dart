@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masmorra_viva/app/recursos.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
@@ -136,6 +137,9 @@ void main() {
 
         final container = ProviderContainer(
           overrides: [
+            recursosProvider.overrideWithValue(
+              const Recursos(feiticoLivre: true),
+            ),
             fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
             fonteLocalProvider.overrideWithValue(
               FonteLocal(fallbackJson, Rng(semente)),
@@ -316,6 +320,9 @@ void main() {
 
         final container = ProviderContainer(
           overrides: [
+            recursosProvider.overrideWithValue(
+              const Recursos(feiticoLivre: true),
+            ),
             fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
             fonteLocalProvider.overrideWithValue(
               FonteLocal(fallbackJson, Rng(semente)),
@@ -418,6 +425,40 @@ void main() {
         tester.element(encontrarChunk('Voltar à Taverna')),
       );
       expect(rotaAtual?.settings.name, Rotas.fim);
+    });
+
+    testWidgets('sem override de recursosProvider não mostra Feitiço Livre', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(450, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final container = ProviderContainer(
+        overrides: [
+          fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
+          fonteLocalProvider.overrideWithValue(
+            FonteLocal(fallbackJson, Rng(42)),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(configProvider.notifier).definirReduzirMovimento(true);
+      container
+          .read(partidaProvider.notifier)
+          .iniciarCombateFixo(semente: 42, andar: 2, pocoes: 1);
+
+      await tester.pumpWidget(criarApp(container));
+      await tester.pumpAndSettle();
+
+      unawaited(
+        Navigator.of(tester.element(find.byType(TelaMapa)))
+            .pushNamed(Rotas.combate),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Feitiço Livre'), findsNothing);
     });
   });
 }

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masmorra_viva/app/recursos.dart';
 import 'package:masmorra_viva/estado/providers_ia.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
@@ -648,6 +649,7 @@ void main() {
     test('retorna FonteLocal quando ConfigIa não tem configuração', () {
       final container = ProviderContainer(
         overrides: [
+          recursosProvider.overrideWithValue(const Recursos(iaRemota: true)),
           fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
           configIaProvider.overrideWithValue(
             const ConfigIa(baseUrl: '', apiKey: '', modelo: ''),
@@ -663,6 +665,7 @@ void main() {
     test('retorna FonteRemota quando temConfig e volta para FonteLocal ao ativar forcarLocalProvider', () {
       final container = ProviderContainer(
         overrides: [
+          recursosProvider.overrideWithValue(const Recursos(iaRemota: true)),
           fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
           configIaProvider.overrideWithValue(
             const ConfigIa(

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masmorra_viva/app/movimento.dart';
+import 'package:masmorra_viva/app/recursos.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
@@ -965,6 +966,9 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                               totalFeiticos: controlador.totalFeiticosCombate,
                               habilitado: acoesHabilitadas,
                               reduzirMovimento: semMovimento,
+                              mostrarFeitico: ref.watch(
+                                recursosProvider.select((r) => r.feiticoLivre),
+                              ),
                               golpes: heroi.criaturaAtiva.golpes,
                               recargaForte: heroi.criaturaAtiva.recargaForte,
                               elementoInimigo: monstro.elemento,

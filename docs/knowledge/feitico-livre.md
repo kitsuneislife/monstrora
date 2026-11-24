@@ -2,6 +2,8 @@
 
 > **Summary.** O diferencial do jogo: o jogador escreve até 120 caracteres, a IA devolve um JSON com efeito, elemento, potência e criatividade escolhidos de listas fechadas, e o código transforma isso em números com teto fixo. JSON inválido ou mais de 8 s viram uma resposta do banco local. Trapaça vira piada, nunca erro. Código: `lib/game/feitico.dart` (números), `lib/ia/` (julgamento), `lib/ui/telas/combate/folha_feitico.dart` (UI).
 
+Congelado em 24/11/2026: fora da UI por `recursosProvider` (`lib/app/recursos.dart`); o código e os testes continuam.
+
 ## Fluxo
 
 1. Jogador toca **Feitiço Livre**; sobe uma folha roxa com campo de texto, contador `n/120` e 3 chips de sugestão.

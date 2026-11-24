@@ -32,6 +32,7 @@ class BotoesCombate extends StatefulWidget {
     this.onAbrirTroca,
     this.chanceDomar,
     this.onDomar,
+    this.mostrarFeitico = true,
   });
 
   /// Quantidade de poções disponíveis para o botão **Item**.
@@ -48,6 +49,9 @@ class BotoesCombate extends StatefulWidget {
 
   /// Desativa o pulso contínuo do botão **Feitiço Livre** quando verdadeiro.
   final bool reduzirMovimento;
+
+  /// Controla se o botão **Feitiço Livre** é exibido na barra de ações.
+  final bool mostrarFeitico;
 
   /// Ação disparada ao tocar em **Atacar** (fallback quando [golpes] está vazio).
   final VoidCallback onAtacar;
@@ -95,7 +99,10 @@ class _BotoesCombateState extends State<BotoesCombate>
   late final Animation<double> _escalaPulso;
   bool _animacoesDesabilitadas = false;
 
-  bool get _feiticoAtivo => widget.habilitado && widget.feiticosRestantes > 0;
+  bool get _feiticoAtivo =>
+      widget.mostrarFeitico &&
+      widget.habilitado &&
+      widget.feiticosRestantes > 0;
 
   @override
   void initState() {
@@ -121,7 +128,8 @@ class _BotoesCombateState extends State<BotoesCombate>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.habilitado != widget.habilitado ||
         oldWidget.feiticosRestantes != widget.feiticosRestantes ||
-        oldWidget.reduzirMovimento != widget.reduzirMovimento) {
+        oldWidget.reduzirMovimento != widget.reduzirMovimento ||
+        oldWidget.mostrarFeitico != widget.mostrarFeitico) {
       _sincronizarPulso();
     }
   }
@@ -356,17 +364,19 @@ class _BotoesCombateState extends State<BotoesCombate>
               ],
             ],
           ),
-        const SizedBox(height: Espaco.s2),
-        AnimatedBuilder(
-          animation: _pulsoController,
-          builder: (context, child) {
-            final escala = semAnimacao || !_feiticoAtivo
-                ? 1.0
-                : _escalaPulso.value;
-            return Transform.scale(scale: escala, child: child);
-          },
-          child: botaoFeitico,
-        ),
+        if (widget.mostrarFeitico) ...[
+          const SizedBox(height: Espaco.s2),
+          AnimatedBuilder(
+            animation: _pulsoController,
+            builder: (context, child) {
+              final escala = semAnimacao || !_feiticoAtivo
+                  ? 1.0
+                  : _escalaPulso.value;
+              return Transform.scale(scale: escala, child: child);
+            },
+            child: botaoFeitico,
+          ),
+        ],
       ],
     );
   }
