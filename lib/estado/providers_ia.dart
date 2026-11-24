@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/recursos.dart';
 import 'package:masmorra_viva/game/rng.dart';
 import 'package:masmorra_viva/ia/cliente_llm.dart';
 import 'package:masmorra_viva/ia/cliente_openai_compat.dart';
@@ -54,11 +55,12 @@ final clienteLlmProvider = Provider<ClienteLlm>(
 /// Provider da [FonteConteudo] ativa: remota quando configurada e não forçada
 /// para local; caso contrário, [FonteLocal].
 final fonteConteudoProvider = Provider<FonteConteudo>((ref) {
+  final iaRemota = ref.watch(recursosProvider.select((r) => r.iaRemota));
   final config = ref.watch(configIaProvider);
   final forcarLocal = ref.watch(forcarLocalProvider);
   final local = ref.watch(fonteLocalProvider);
 
-  if (config.temConfig && !forcarLocal) {
+  if (iaRemota && config.temConfig && !forcarLocal) {
     return FonteRemota(
       cliente: ref.watch(clienteLlmProvider),
       local: local,
