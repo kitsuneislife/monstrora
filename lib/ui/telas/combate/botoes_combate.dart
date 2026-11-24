@@ -159,7 +159,7 @@ class _BotoesCombateState extends State<BotoesCombate>
         habilitado: habilitado,
         semantica: rotulo,
         padding: const EdgeInsets.symmetric(
-          horizontal: Espaco.s2,
+          horizontal: Espaco.s1,
           vertical: Espaco.s2,
         ),
         onTap: onTap,
@@ -168,13 +168,15 @@ class _BotoesCombateState extends State<BotoesCombate>
           children: [
             Icone(icone, tamanho: 18),
             const SizedBox(height: Espaco.s1),
-            TextoContornado(
-              rotulo,
-              contorno: contorno,
-              tamanho: 13,
-              alinhamento: TextAlign.center,
-              maxLinhas: 1,
-              overflow: TextOverflow.ellipsis,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: TextoContornado(
+                rotulo,
+                contorno: contorno,
+                tamanho: 13,
+                alinhamento: TextAlign.center,
+                maxLinhas: 1,
+              ),
             ),
           ],
         ),
