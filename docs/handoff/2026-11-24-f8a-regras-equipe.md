@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-24
 - Branch: agy/f8a-regras-equipe (base: main @ b3b2e29)
 - Worktree: `.worktrees/agy-f8a-regras-equipe`
-- Status: done
+- Status: merged
 
 ## Goal
 O jogo deixa de ser herói contra monstro e vira uma equipe de até 3 criaturas contra o monstro, com vantagem de tipo, troca e intenção visível do inimigo. A partida offline continua indo do andar 1 ao chefe. `bash tool/check.sh` passa. No simulador, o bot esperto vence claramente mais que o bot burro.
@@ -197,3 +197,13 @@ Andar de morte na 5ª partida: 6:1 7:1 8:198
 ### Desvios e riscos abertos
 - Sem desvios de escopo. Como domar fica para a F8c, no simulador atual a equipe tem 1 criatura; o bot esperto já implementa a troca contra `carregar` em desvantagem quando houver reserva viva e defende contra o golpe carregado quando não há reserva.
 - A curva de progressão de criatura (`pvPorNivelCriatura = 10`, `atqPorNivelCriatura = 3`, `xpVitoria = 15 + 5a`) foi ajustada pelo simulador para atingir >10 pp de vantagem do bot esperto na 1ª partida; será recalibrada na T8.13 quando domar e evolução entrarem.
+
+## Review (Claude)
+- Gate em 24/11, rodado por mim:
+  - `bash tool/check.sh` no branch ficou verde: 398 testes.
+  - Depois do merge com a F8e, a `main` ficou verde: 406 testes.
+  - O simulador deu 15% de vitória na 1ª partida para o bot esperto e 2% para o burro (+13 pp). O aceite está ok.
+- Nenhum arquivo fora do escopo. `grep fraqueza lib/ui` só acha usos via `fraquezaDe`.
+- O commit T8.01 tem assunto em PT-BR; os outros saíram em inglês depois da correção.
+- Para o balanço (T8.13): o combate dura em média 3,5 turnos. Isso é curto para a intenção e a troca pesarem, e o andar médio de morte do esperto já é 7,6.
+- Mesclado em `main` com `--no-ff`.

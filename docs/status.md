@@ -8,7 +8,7 @@ Atualizado: 24/11/2026.
 
 - Progresso: 82% pela regra do README (F5 inteira); com T6.02 e T6.03, ~87%. T0.04 e T3.10 ao vivo esperam a T0.03.
 - Código em `main`: projeto Flutter, deps fixadas, enums do Monster Builder, `ClienteLlm` + `ClienteOpenAiCompat`, tema gerado, kit de UI com goldens, motor do jogo em `lib/game`, controllers Riverpod, combate com `MonstroMontado`, camada de conteúdo (`FonteRemota` com timeout e fallback para `FonteLocal` sobre `assets/fallback.json`, validador, prompts, pré-geração), Feitiço Livre completo, todas as telas da partida (Início, Taverna, Mapa, Combate, Evento, Mochila, Baú, Fogueira, chefe, Fim, Codex), revelação por raridade, save em `shared_preferences`; 344 testes verdes.
-- F8 em modo maestro (Claude faz o gate, Gemini escreve o código). T8.11, o juiz local do Comando livre, foi feita pelo hydrogen e mesclada em 24/11 ([brief](handoff/2026-11-24-f8d-juiz-local.md)). Aberto: [f8a](handoff/2026-11-24-f8a-regras-equipe.md) (neon), T8.01 a T8.05.
+- F8 em modo maestro (Claude faz o gate, Gemini escreve o código). T8.11, o juiz local do Comando livre, foi feita pelo hydrogen e mesclada em 24/11 ([brief](handoff/2026-11-24-f8d-juiz-local.md)). Também mescladas: [f8a](handoff/2026-11-24-f8a-regras-equipe.md) (neon, T8.01 a T8.05: equipe, tipos, intenção, simulador com 2 bots; esperto 15% contra burro 2% na 1ª partida) e [f8e](handoff/2026-11-24-f8e-mapa-vitoria.md) (hydrogen, T8.10 parcial: mapa e loot na folha de vitória). `main` com 406 testes verdes.
 - Sem emulador Android/iOS instalado no host: aceites manuais no emulador precisam de um AVD ou do celular.
 
 ## Próximo passo
