@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masmorra_viva/dados/save.dart';
+import 'package:masmorra_viva/game/colecao.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/meta.dart';
 import 'package:masmorra_viva/game/taverna.dart' as taverna;
@@ -54,7 +55,7 @@ class MetaController extends Notifier<Meta> {
   }
 
   /// Registra [especie] como vista no Bestiário.
-  List<int> registrarVista(String especie) {
+  List<MarcoColecao> registrarVista(String especie) {
     if (especie.isEmpty || state.especiesVistas.contains(especie)) {
       return const [];
     }
@@ -68,8 +69,8 @@ class MetaController extends Notifier<Meta> {
     return const [];
   }
 
-  /// Registra [especie] como domada (e vista) no Bestiário.
-  List<int> registrarDomada(String especie) {
+  /// Registra [especie] como domada (e vista) e credita o ouro de novos marcos.
+  List<MarcoColecao> registrarDomada(String especie) {
     if (especie.isEmpty) {
       return const [];
     }
@@ -78,16 +79,24 @@ class MetaController extends Notifier<Meta> {
     if (jaVista && jaDomada) {
       return const [];
     }
+    final domadasAntes = state.especiesDomadas.length;
+    final novasDomadas = jaDomada
+        ? state.especiesDomadas
+        : Set<String>.unmodifiable({...state.especiesDomadas, especie});
+    final marcos = marcosAlcancados(domadasAntes, novasDomadas.length);
+    var ouroBonus = 0;
+    for (final marco in marcos) {
+      ouroBonus += marco.ouro;
+    }
     state = state.copyWith(
+      ouro: state.ouro + ouroBonus,
       especiesVistas: jaVista
           ? state.especiesVistas
           : Set<String>.unmodifiable({...state.especiesVistas, especie}),
-      especiesDomadas: jaDomada
-          ? state.especiesDomadas
-          : Set<String>.unmodifiable({...state.especiesDomadas, especie}),
+      especiesDomadas: novasDomadas,
     );
     _persistir(state);
-    return const [];
+    return marcos;
   }
 
   /// Substitui o estado completo da meta (usado ao carregar save ou em testes).

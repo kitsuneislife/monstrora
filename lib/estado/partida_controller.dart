@@ -97,6 +97,7 @@ class PartidaController extends Notifier<Partida?> {
   bool _julgando = false;
   bool _resolvendo = false;
   int _ultimoOuroCombate = 0;
+  int _ultimoMarcoColecaoOuro = 0;
   ItemSorteado? _ultimoLootCombate;
   GanhoXp? _ultimoGanhoXp;
   ResultadoFeitico? _ultimoResultadoFeitico;
@@ -136,6 +137,9 @@ class PartidaController extends Notifier<Partida?> {
 
   /// Ouro base ganho pela vitória no combate recém-encerrado.
   int get ultimoOuroCombate => _ultimoOuroCombate;
+
+  /// Ouro extra ganho por marco de coleção no combate recém-encerrado.
+  int get ultimoMarcoColecaoOuro => _ultimoMarcoColecaoOuro;
 
   /// Loot sorteado na vitória do combate recém-encerrado, se houver.
   ItemSorteado? get ultimoLootCombate => _ultimoLootCombate;
@@ -181,6 +185,7 @@ class PartidaController extends Notifier<Partida?> {
     _carregandoSala = false;
     _resolvendo = false;
     _ultimoOuroCombate = 0;
+    _ultimoMarcoColecaoOuro = 0;
     _ultimoLootCombate = null;
     _ultimoGanhoXp = null;
     _feiticosLancados.clear();
@@ -329,6 +334,7 @@ class PartidaController extends Notifier<Partida?> {
     _carregandoSala = false;
     _resolvendo = false;
     _ultimoOuroCombate = 0;
+    _ultimoMarcoColecaoOuro = 0;
     _ultimoLootCombate = null;
     _ultimoGanhoXp = null;
     _feiticosLancados.clear();
@@ -401,7 +407,12 @@ class PartidaController extends Notifier<Partida?> {
     ]);
     final novoHeroi = atual.heroi.copyWith(equipe: novaEquipe);
     _combateAtual = atual.copyWith(heroi: novoHeroi, domadaPendente: null);
-    ref.read(metaProvider.notifier).registrarDomada(pendente.conteudo.nome);
+    final marcos = ref
+        .read(metaProvider.notifier)
+        .registrarDomada(pendente.conteudo.nome);
+    for (final marco in marcos) {
+      _ultimoMarcoColecaoOuro += marco.ouro;
+    }
     _atualizarEstado(
       partida.copyWith(heroi: novoHeroi),
       forcarNotificacao: true,
@@ -558,6 +569,7 @@ class PartidaController extends Notifier<Partida?> {
 
     _resolvendo = false;
     _ultimoOuroCombate = 0;
+    _ultimoMarcoColecaoOuro = 0;
     _ultimoLootCombate = null;
     _ultimoGanhoXp = null;
     if (_combateAtual != null &&
@@ -844,9 +856,12 @@ class PartidaController extends Notifier<Partida?> {
       (e) => e.tipo == combate.TipoEventoCombate.domado,
     );
     if (foiDomado && estadoVitoria.domadaPendente == null) {
-      ref
+      final marcos = ref
           .read(metaProvider.notifier)
           .registrarDomada(estadoVitoria.monstro.conteudo.nome);
+      for (final marco in marcos) {
+        _ultimoMarcoColecaoOuro += marco.ouro;
+      }
     }
     if (!estadoVitoria.monstro.ehChefe && !foiDomado) {
       final temSorte = estadoVitoria.heroi.temEfeito(EfeitoItem.sorte);
@@ -913,6 +928,7 @@ class PartidaController extends Notifier<Partida?> {
     _ultimosEventos = const [];
     _resolvendo = false;
     _ultimoOuroCombate = 0;
+    _ultimoMarcoColecaoOuro = 0;
     _ultimoLootCombate = null;
     _ultimoGanhoXp = null;
 

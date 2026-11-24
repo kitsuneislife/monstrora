@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:masmorra_viva/game/colecao.dart';
 import 'package:masmorra_viva/game/iniciais.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/criatura.dart';
@@ -148,7 +149,8 @@ Heroi heroiInicial(Meta meta, {Elemento inicial = Elemento.fogo}) {
       meta.nivelDe(Melhoria.mochilaVelha) * Regras.bonusPocaoMochilaVelha;
   final iscas =
       Regras.iscasIniciais +
-      meta.nivelDe(Melhoria.bolsaDeIscas) * Regras.bonusIscaBolsaDeIscas;
+      meta.nivelDe(Melhoria.bolsaDeIscas) * Regras.bonusIscaBolsaDeIscas +
+      bonusIscaColecao(meta);
   final criatura = Criatura.inicial(inicialDe(inicial), bonusPv: bonusPv);
   return Heroi(
     equipe: List<Criatura>.unmodifiable([criatura]),

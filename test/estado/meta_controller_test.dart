@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masmorra_viva/estado/meta_controller.dart';
 import 'package:masmorra_viva/estado/partida_controller.dart';
 import 'package:masmorra_viva/estado/providers_ia.dart';
+import 'package:masmorra_viva/game/colecao.dart';
 import 'package:masmorra_viva/game/iniciais.dart';
 import 'package:masmorra_viva/game/mapa.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
@@ -30,10 +31,26 @@ void main() {
       addTearDown(container.dispose);
 
       final meta = container.read(metaProvider.notifier);
-      meta.registrarDomada('Brasinha');
+      final marcos = meta.registrarDomada('Brasinha');
 
+      expect(marcos, isEmpty);
       expect(container.read(metaProvider).especiesDomadas, {'Brasinha'});
       expect(container.read(metaProvider).especiesVistas, {'Brasinha'});
+    });
+
+    test('registrarDomada credita ouro na meta ao atingir marco', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final meta = container.read(metaProvider.notifier);
+      expect(meta.registrarDomada('A'), isEmpty);
+      expect(meta.registrarDomada('B'), isEmpty);
+      final marcos = meta.registrarDomada('C');
+
+      expect(marcos, const [MarcoColecao(domadas: 3, ouro: 25)]);
+      expect(container.read(metaProvider).ouro, 25);
+      expect(meta.registrarDomada('C'), isEmpty);
+      expect(container.read(metaProvider).ouro, 25);
     });
 
     test(
