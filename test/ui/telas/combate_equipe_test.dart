@@ -253,6 +253,46 @@ void main() {
       },
     );
 
+    testWidgets(
+      'BotoesCombate mostra Domar com a chance e o desabilita sem chance',
+      (tester) async {
+        Widget botoes(double? chance) => MaterialApp(
+          theme: criarTemaMasmorra(),
+          home: Scaffold(
+            body: BotoesCombate(
+              pocoes: 1,
+              feiticosRestantes: 1,
+              totalFeiticos: 1,
+              habilitado: true,
+              reduzirMovimento: true,
+              golpes: Criatura.inicial(inicialGelo, bonusPv: 0).golpes,
+              onGolpear: (_) {},
+              onAtacar: () {},
+              onDefender: () {},
+              onUsarPocao: () {},
+              onAbrirFeitico: () {},
+              chanceDomar: chance,
+              onDomar: () {},
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(botoes(0.456));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Chunk>(encontrarChunk('Domar 46%')).habilitado,
+          isTrue,
+        );
+
+        await tester.pumpWidget(botoes(null));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Chunk>(encontrarChunk('Domar')).habilitado,
+          isFalse,
+        );
+      },
+    );
+
     testWidgets('IntencaoInimigo formata ataque, carregar, defender e cura', (
       tester,
     ) async {

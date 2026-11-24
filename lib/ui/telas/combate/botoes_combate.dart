@@ -30,7 +30,8 @@ class BotoesCombate extends StatefulWidget {
     this.onGolpear,
     this.podeTrocar = false,
     this.onAbrirTroca,
-    this.acaoExtra,
+    this.chanceDomar,
+    this.onDomar,
   });
 
   /// Quantidade de poções disponíveis para o botão **Item**.
@@ -78,8 +79,11 @@ class BotoesCombate extends StatefulWidget {
   /// Ação disparada ao tocar em **Trocar** para abrir a folha da equipe.
   final VoidCallback? onAbrirTroca;
 
-  /// Espaço opcional na linha de ações para o botão extra (ex.: Domar).
-  final Widget? acaoExtra;
+  /// Chance atual de domar o inimigo, ou `null` quando não dá para domar.
+  final double? chanceDomar;
+
+  /// Ação disparada ao tocar em **Domar**; sem ela o botão não aparece.
+  final VoidCallback? onDomar;
 
   @override
   State<BotoesCombate> createState() => _BotoesCombateState();
@@ -301,7 +305,16 @@ class _BotoesCombateState extends State<BotoesCombate>
         habilitado: widget.habilitado && widget.pocoes > 0,
         onTap: widget.onUsarPocao,
       ),
-      if (widget.acaoExtra != null) Expanded(child: widget.acaoExtra!),
+      if (widget.onDomar != null)
+        _botaoBasico(
+          rotulo: widget.chanceDomar == null
+              ? 'Domar'
+              : 'Domar ${(widget.chanceDomar! * 100).round()}%',
+          icone: NomeIcone.criatividade,
+          matiz: Matizes.gold,
+          habilitado: widget.habilitado && widget.chanceDomar != null,
+          onTap: widget.onDomar!,
+        ),
     ];
 
     return Column(

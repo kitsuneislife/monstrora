@@ -197,9 +197,27 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
       return;
     }
     _folhaVitoriaAberta = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) {
         return;
+      }
+      final pendente = controlador.domadaPendente;
+      if (pendente != null) {
+        final sai = await mostrarFolhaTroca(
+          context,
+          heroi: combate.heroi,
+          elementoInimigo: combate.monstro.elemento,
+          reduzirMovimento: reduzirMovimento,
+          soltar: pendente,
+        );
+        if (!mounted) {
+          return;
+        }
+        if (sai == null) {
+          controlador.desistirDomada();
+        } else {
+          controlador.soltarParaDomar(sai);
+        }
       }
       if (!_ouroDisparado) {
         _ouroDisparado = true;
@@ -216,12 +234,16 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
           ? controlador.ultimoOuroCombate
           : (ehChefe ? Regras.ouroChefe : Regras.ouroMonstro(combate.andar));
       final loot = ehChefe ? null : controlador.ultimoLootCombate;
+      final domado = combate.log.any((e) => e.tipo == TipoEventoCombate.domado);
 
       unawaited(
         mostrarFolhaVitoria(
           context,
-          falaDerrota: combate.monstro.conteudo.falaDerrota,
+          falaDerrota: domado
+              ? '${combate.monstro.conteudo.nome} entrou para a equipe.'
+              : combate.monstro.conteudo.falaDerrota,
           ouroGanho: ouro,
+          ganhoXp: controlador.ultimoGanhoXp,
           ehChefe: ehChefe,
           reduzirMovimento: reduzirMovimento,
           loot: loot,
@@ -364,6 +386,13 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
   void _usarPocao(PartidaController controlador, {required bool semAnimacao}) {
     _limparNarracaoEspecial();
     final eventos = controlador.usarPocao();
+    _controladorEfeitos.reproduzirEventos(eventos);
+    _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
+  }
+
+  void _domar(PartidaController controlador, {required bool semAnimacao}) {
+    _limparNarracaoEspecial();
+    final eventos = controlador.domar();
     _controladorEfeitos.reproduzirEventos(eventos);
     _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
   }
@@ -878,6 +907,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                             .conteudo
                                             .aparencia,
                                         tamanho: _tamanhoCriatura,
+                                        evoluida: heroi.criaturaAtiva.evoluida,
                                         semantica:
                                             heroi.criaturaAtiva.conteudo.nome,
                                         reduzirMovimento: semMovimento,
@@ -969,6 +999,13 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                 combate,
                                 semente,
                               ),
+                              chanceDomar: controlador.chanceDomarAtual,
+                              onDomar: monstro.ehChefe
+                                  ? null
+                                  : () => _domar(
+                                      controlador,
+                                      semAnimacao: semMovimento,
+                                    ),
                             ),
                           ],
                         ),

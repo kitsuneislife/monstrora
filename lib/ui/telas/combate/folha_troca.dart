@@ -14,11 +14,14 @@ import 'package:material_ui/material_ui.dart';
 /// Abre a folha modal para escolher qual criatura da equipe entra em campo.
 ///
 /// Devolve o índice escolhido em [Heroi.equipe], ou `null` ao cancelar.
+/// Com [soltar], a folha pergunta quem sai da equipe para a nova criatura
+/// entrar: todas as criaturas ficam escolhíveis.
 Future<int?> mostrarFolhaTroca(
   BuildContext context, {
   required Heroi heroi,
   required Elemento elementoInimigo,
   required bool reduzirMovimento,
+  Criatura? soltar,
 }) {
   return showModalBottomSheet<int>(
     context: context,
@@ -30,6 +33,7 @@ Future<int?> mostrarFolhaTroca(
         heroi: heroi,
         elementoInimigo: elementoInimigo,
         reduzirMovimento: reduzirMovimento,
+        soltar: soltar,
         onEscolher: (indice) => Navigator.of(sheetContext).pop(indice),
         onCancelar: () => Navigator.of(sheetContext).pop(),
       );
@@ -47,7 +51,11 @@ class FolhaTroca extends StatelessWidget {
     required this.reduzirMovimento,
     required this.onEscolher,
     required this.onCancelar,
+    this.soltar,
   });
+
+  /// Criatura recém-domada esperando vaga; ativa o modo "quem sai".
+  final Criatura? soltar;
 
   /// Estado atual do domador e sua equipe.
   final Heroi heroi;
@@ -72,18 +80,26 @@ class FolhaTroca extends StatelessWidget {
         padding: const EdgeInsets.all(Espaco.s3),
         child: SingleChildScrollView(
           child: Painel(
-            titulo: 'Trocar criatura',
+            titulo: soltar == null ? 'Trocar criatura' : 'Equipe cheia',
             matizTitulo: Matizes.sky,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (soltar case final nova?) ...[
+                  Text(
+                    'Quem sai para ${nova.conteudo.nome} entrar?',
+                    style: const TextStyle(color: CoresJogo.tinta),
+                  ),
+                  const SizedBox(height: Espaco.s2),
+                ],
                 for (var i = 0; i < heroi.equipe.length; i++) ...[
                   if (i > 0) const SizedBox(height: Espaco.s2),
                   _OpcaoCriaturaTroca(
                     criatura: heroi.equipe[i],
                     pvMax: heroi.pvMaxDe(heroi.equipe[i]),
                     ativa: i == heroi.ativa,
+                    livre: soltar != null,
                     elementoInimigo: elementoInimigo,
                     reduzirMovimento: reduzirMovimento,
                     onTap: () => onEscolher(i),
@@ -92,10 +108,12 @@ class FolhaTroca extends StatelessWidget {
                 const SizedBox(height: Espaco.s3),
                 Chunk(
                   matiz: Matizes.navy,
-                  semantica: 'Cancelar troca',
+                  semantica: soltar == null
+                      ? 'Cancelar troca'
+                      : 'Soltar a criatura nova',
                   onTap: onCancelar,
                   child: TextoContornado(
-                    'Cancelar',
+                    soltar == null ? 'Cancelar' : 'Soltar a nova',
                     contorno: Matizes.navy.edge,
                     tamanho: 15,
                     alinhamento: TextAlign.center,
@@ -115,6 +133,7 @@ class _OpcaoCriaturaTroca extends StatelessWidget {
     required this.criatura,
     required this.pvMax,
     required this.ativa,
+    required this.livre,
     required this.elementoInimigo,
     required this.reduzirMovimento,
     required this.onTap,
@@ -123,6 +142,9 @@ class _OpcaoCriaturaTroca extends StatelessWidget {
   final Criatura criatura;
   final int pvMax;
   final bool ativa;
+
+  /// Torna a opção escolhível mesmo ativa ou desmaiada (modo "quem sai").
+  final bool livre;
   final Elemento elementoInimigo;
   final bool reduzirMovimento;
   final VoidCallback onTap;
@@ -130,7 +152,7 @@ class _OpcaoCriaturaTroca extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final desmaiada = criatura.desmaiada;
-    final habilitado = !ativa && !desmaiada;
+    final habilitado = livre || (!ativa && !desmaiada);
     final mult = multiplicadorTipo(criatura.elemento, elementoInimigo);
     final vantagemTexto = mult > 1 ? 'Forte' : (mult < 1 ? 'Fraco' : null);
     final fracao = pvMax > 0 ? (criatura.pv / pvMax).clamp(0.0, 1.0) : 0.0;
