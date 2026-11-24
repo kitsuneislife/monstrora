@@ -19,8 +19,8 @@ abstract final class Regras {
   static const int maxEquipe = 3;
   static const int iscasIniciais = 2;
   static const int nivelInicialCriatura = 1;
-  static const int pvPorNivelCriatura = 6;
-  static const int atqPorNivelCriatura = 2;
+  static const int pvPorNivelCriatura = 10;
+  static const int atqPorNivelCriatura = 3;
   static const int divisorNivelDefCriatura = 2;
   static int pvCriatura(int nivel) =>
       pvInicial + (nivel - 1) * pvPorNivelCriatura;
@@ -28,7 +28,7 @@ abstract final class Regras {
       atqInicial + (nivel - 1) * atqPorNivelCriatura;
   static int defCriatura(int nivel) =>
       defInicial + (nivel - 1) ~/ divisorNivelDefCriatura;
-  static int xpVitoria(int andar) => 10 + 5 * andar;
+  static int xpVitoria(int andar) => 15 + 5 * andar;
   static const int divisorXpBanco = 2;
   static int xpParaNivel(int nivel) => 20 * nivel;
 

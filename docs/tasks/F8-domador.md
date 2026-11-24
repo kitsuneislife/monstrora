@@ -56,7 +56,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
   - os testes antigos de combate foram reescritos ou removidos, cada um com o motivo no commit.
 
 ### T8.04 · Simulador com bot burro e esperto
-- Estado: pendente · Tamanho: M · Executor: agente
+- Estado: feita · Tamanho: M · Executor: agente
 - Depende de: T8.03
 - Arquivos: `tool/simulacao/balanceamento_test.dart`
 - Fazer:
