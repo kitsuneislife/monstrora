@@ -401,12 +401,24 @@ int calcularDanoGolpe({
   return max(Regras.danoMinimo, (base * mult).round());
 }
 
-/// Estima o valor previsto exibido na intenção do monstro.
-int calcularValorPrevisto(TipoIntencao tipo, Monstro monstro, Heroi heroi) {
+bool _estaFurioso(Monstro monstro) =>
+    monstro.traco == Traco.furioso &&
+    monstro.pv < monstro.pvMax * Regras.limiarFurioso;
+
+int _atqEfetivoMonstro(Monstro monstro) {
   final enfraquecido = _buscarStatus(monstro.status, TipoStatus.enfraquecido);
-  final atqEfetivo = enfraquecido != null
+  var atq = enfraquecido != null
       ? (monstro.atq * Regras.fatorEnfraquecido).round()
       : monstro.atq;
+  if (_estaFurioso(monstro)) {
+    atq = (atq * Regras.multFurioso).round();
+  }
+  return atq;
+}
+
+/// Estima o valor previsto exibido na intenção do monstro.
+int calcularValorPrevisto(TipoIntencao tipo, Monstro monstro, Heroi heroi) {
+  final atqEfetivo = _atqEfetivoMonstro(monstro);
   return switch (tipo) {
     TipoIntencao.ataque => calcularDanoGolpe(
       atq: atqEfetivo,
@@ -656,9 +668,15 @@ ResultadoAcao golpear(EstadoCombate estado, int indiceGolpe, Rng rng) {
     elementoGolpe: golpe.elemento,
     elementoDefensor: estado.monstro.elemento,
   );
-  final dano = estado.monstroDefendendo
+  var dano = estado.monstroDefendendo
       ? max(Regras.danoMinimo, danoTipo ~/ Regras.divisorDefender)
       : danoTipo;
+  final blindadoAtivou =
+      estado.monstro.traco == Traco.blindado &&
+      golpe.elemento == Elemento.nenhum;
+  if (blindadoAtivou) {
+    dano = max(Regras.danoMinimo, (dano * Regras.fatorBlindado).round());
+  }
 
   final novoPvMonstro = max(0, estado.monstro.pv - dano);
   final monstroAtualizado = estado.monstro.copyWith(pv: novoPvMonstro);
@@ -666,8 +684,9 @@ ResultadoAcao golpear(EstadoCombate estado, int indiceGolpe, Rng rng) {
   final eventosHeroi = <EventoCombate>[
     EventoCombate.danoNoMonstro(
       dano,
-      descricao:
-          '${criatura.conteudo.nome} usou ${golpe.nome} e causou $dano de dano.',
+      descricao: blindadoAtivou
+          ? '${criatura.conteudo.nome} usou ${golpe.nome}, mas a casca blindada de ${estado.monstro.conteudo.nome} reduziu o dano para $dano.'
+          : '${criatura.conteudo.nome} usou ${golpe.nome} e causou $dano de dano.',
     ),
   ];
 
@@ -686,6 +705,68 @@ ResultadoAcao golpear(EstadoCombate estado, int indiceGolpe, Rng rng) {
           descricao: 'Roubo de vida recuperou $curado de vida.',
         ),
       );
+    }
+  }
+
+  if (estado.monstro.traco == Traco.espinhoso && dano > 0) {
+    final danoEspinhos = max(
+      Regras.danoMinimo,
+      (dano * Regras.fracaoEspinhoso).round(),
+    );
+    final novoPvHeroi = max(0, heroiAtual.pv - danoEspinhos);
+    heroiAtual = heroiAtual.copyWith(pv: novoPvHeroi);
+    eventosHeroi.add(
+      EventoCombate.danoNoHeroi(
+        danoEspinhos,
+        descricao: 'Os espinhos devolveram $danoEspinhos de dano.',
+      ),
+    );
+    if (heroiAtual.pv <= 0 &&
+        heroiAtual.temEfeito(EfeitoItem.segundaChance) &&
+        !heroiAtual.segundaChanceUsada) {
+      final pvRecuperado = max(
+        Regras.danoMinimo,
+        (heroiAtual.pvMax * Regras.fracaoSegundaChance).round(),
+      );
+      heroiAtual = heroiAtual.copyWith(
+        pv: pvRecuperado,
+        segundaChanceUsada: true,
+      );
+      eventosHeroi.add(
+        EventoCombate.segundaChance(
+          pvRecuperado,
+          descricao: 'Segunda chance salvou você com $pvRecuperado de vida.',
+        ),
+      );
+    }
+    if (heroiAtual.pv <= 0) {
+      final nomeCaida = heroiAtual.criaturaAtiva.conteudo.nome;
+      eventosHeroi.add(EventoCombate.desmaio(descricao: '$nomeCaida desmaiou!'));
+      final proxima = heroiAtual.proximaVivaIndex;
+      if (proxima != null) {
+        heroiAtual = heroiAtual.copyWith(ativa: proxima);
+        eventosHeroi.add(
+          EventoCombate.troca(
+            valor: proxima,
+            descricao:
+                '${heroiAtual.criaturaAtiva.conteudo.nome} entrou em campo!',
+          ),
+        );
+      } else {
+        eventosHeroi.add(
+          const EventoCombate.morteHeroi(
+            descricao: 'Toda a equipe desmaiou. Você foi derrotado.',
+          ),
+        );
+        final estadoDerrota = estado.copyWith(
+          heroi: heroiAtual,
+          monstro: monstroAtualizado,
+          monstroDefendendo: false,
+          resultado: ResultadoCombate.derrota,
+          log: [...estado.log, ...eventosHeroi],
+        );
+        return ResultadoAcao(estado: estadoDerrota, eventos: eventosHeroi);
+      }
     }
   }
 
@@ -806,7 +887,7 @@ ResultadoAcao trocar(EstadoCombate estado, int indiceCriatura, Rng rng) {
     heroi: novoHeroi,
     log: [...estado.log, evento],
   );
-  final resposta = turnoMonstro(estadoAposTroca, rng);
+  final resposta = turnoMonstro(estadoAposTroca, rng, aposTroca: true);
   return ResultadoAcao(
     estado: resposta.estado,
     eventos: [evento, ...resposta.eventos],
@@ -974,8 +1055,33 @@ ResultadoAcao executarUsarPocao(EstadoCombate estado, Rng rng) {
   );
 }
 
+Monstro _aplicarRegeneracao(Monstro monstro, List<EventoCombate> eventos) {
+  if (monstro.traco != Traco.regenera ||
+      monstro.pv <= 0 ||
+      monstro.pv >= monstro.pvMax) {
+    return monstro;
+  }
+  final curaBruta = max(1, (monstro.pvMax * Regras.fracaoRegenera).round());
+  final novoPv = min(monstro.pvMax, monstro.pv + curaBruta);
+  final curado = novoPv - monstro.pv;
+  if (curado <= 0) {
+    return monstro;
+  }
+  eventos.add(
+    EventoCombate.cura(
+      curado,
+      descricao: '${monstro.conteudo.nome} se remendou e recuperou $curado PV.',
+    ),
+  );
+  return monstro.copyWith(pv: novoPv);
+}
+
 /// Resolve o turno do monstro: tick de queimando, atordoamento, ação da intenção e próxima intenção.
-ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
+ResultadoAcao turnoMonstro(
+  EstadoCombate estado,
+  Rng rng, {
+  bool aposTroca = false,
+}) {
   if (estado.resultado != ResultadoCombate.emAndamento) {
     return ResultadoAcao(estado: estado);
   }
@@ -1050,6 +1156,7 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
       eventos.add(posEnfraquecido.expirado!);
     }
     monstroAtual = monstroAtual.copyWith(status: posEnfraquecido.status);
+    monstroAtual = _aplicarRegeneracao(monstroAtual, eventos);
 
     final proximaIntencao = sortearIntencao(monstroAtual, heroiAtual, rng);
     final estadoPosPulo = estado.copyWith(
@@ -1077,6 +1184,7 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
       eventos.add(posEnfraquecido.expirado!);
     }
     monstroAtual = monstroAtual.copyWith(status: posEnfraquecido.status);
+    monstroAtual = _aplicarRegeneracao(monstroAtual, eventos);
 
     final valorCarregado = calcularValorPrevisto(
       TipoIntencao.carregar,
@@ -1131,20 +1239,15 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
   } else {
     executouAtaque = true;
     final ehCarregado = estado.monstroCarregando;
-    final enfraquecido = _buscarStatus(
-      monstroAtual.status,
-      TipoStatus.enfraquecido,
-    );
-    final atqEfetivo = enfraquecido != null
-        ? (monstroAtual.atq * Regras.fatorEnfraquecido).round()
-        : monstroAtual.atq;
+    final furiosoAtivo = _estaFurioso(monstroAtual);
+    final atqEfetivo = _atqEfetivoMonstro(monstroAtual);
 
     final poder = ehCarregado
         ? Regras.poderGolpeForte
         : Regras.poderGolpeNeutro;
     final elementoGolpe = ehCarregado ? monstroAtual.elemento : Elemento.nenhum;
 
-    final danoBruto = calcularDanoGolpe(
+    var danoBruto = calcularDanoGolpe(
       atq: atqEfetivo,
       poder: poder,
       d6: _rolarD6Monstro(monstroAtual, rng),
@@ -1152,6 +1255,14 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
       elementoGolpe: elementoGolpe,
       elementoDefensor: heroiAtual.criaturaAtiva.elemento,
     );
+    final oportunistaAtivo =
+        aposTroca && monstroAtual.traco == Traco.oportunista;
+    if (oportunistaAtivo) {
+      danoBruto = max(
+        Regras.danoMinimo,
+        (danoBruto * Regras.multOportunista).round(),
+      );
+    }
     final danoAposDefesa = estado.defendendo
         ? danoBruto ~/ Regras.divisorDefender
         : danoBruto;
@@ -1161,13 +1272,25 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
     final novoPvHeroi = max(0, heroiAtual.pv - danoNaVida);
 
     heroiAtual = heroiAtual.copyWith(pv: novoPvHeroi, status: posEscudo.status);
+    final String descricaoGolpe;
+    if (oportunistaAtivo) {
+      descricaoGolpe =
+          '${monstroAtual.conteudo.nome} aproveitou a troca e causou $danoNaVida de dano!';
+    } else if (furiosoAtivo && ehCarregado) {
+      descricaoGolpe =
+          '${monstroAtual.conteudo.nome} soltou golpe furioso de ${monstroAtual.elemento.name} e causou $danoNaVida de dano!';
+    } else if (furiosoAtivo) {
+      descricaoGolpe =
+          '${monstroAtual.conteudo.nome} atacou em fúria e causou $danoNaVida de dano!';
+    } else if (ehCarregado) {
+      descricaoGolpe =
+          '${monstroAtual.conteudo.nome} soltou golpe de ${monstroAtual.elemento.name} e causou $danoNaVida de dano!';
+    } else {
+      descricaoGolpe =
+          '${monstroAtual.conteudo.nome} causou $danoNaVida de dano.';
+    }
     eventos.add(
-      EventoCombate.danoNoHeroi(
-        danoNaVida,
-        descricao: ehCarregado
-            ? '${monstroAtual.conteudo.nome} soltou golpe de ${monstroAtual.elemento.name} e causou $danoNaVida de dano!'
-            : '${monstroAtual.conteudo.nome} causou $danoNaVida de dano.',
-      ),
+      EventoCombate.danoNoHeroi(danoNaVida, descricao: descricaoGolpe),
     );
     if (posEscudo.quebrouEscudo) {
       eventos.add(
@@ -1272,6 +1395,8 @@ ResultadoAcao turnoMonstro(EstadoCombate estado, Rng rng) {
     monstroAtual = posFase.monstro;
     eventos.addAll(posFase.eventos);
   }
+
+  monstroAtual = _aplicarRegeneracao(monstroAtual, eventos);
 
   final proximaIntencao = sortearIntencao(monstroAtual, heroiAtual, rng);
   final proximoEstado = estado.copyWith(
