@@ -17,7 +17,7 @@ abstract final class Regras {
 
   // Equipe, criaturas e progressão (F8)
   static const int maxEquipe = 3;
-  static const int iscasIniciais = 2;
+  static const int iscasIniciais = 3;
   static const int nivelInicialCriatura = 1;
   static const int pvPorNivelCriatura = 10;
   static const int atqPorNivelCriatura = 3;
@@ -30,12 +30,12 @@ abstract final class Regras {
       defInicial + (nivel - 1) ~/ divisorNivelDefCriatura;
   static int xpVitoria(int andar) => 15 + 5 * andar;
   static const int divisorXpBanco = 2;
-  static int xpParaNivel(int nivel) => 20 * nivel;
+  static int xpParaNivel(int nivel) => 22 * nivel;
   static const int nivelEvolucao = 4;
 
   // Domar (F8)
-  static const double chanceDomarBase = 0.15;
-  static const double chanceDomarFerido = 0.70;
+  static const double chanceDomarBase = 0.10;
+  static const double chanceDomarFerido = 0.55;
   static const double bonusDomarAtordoado = 0.15;
   static const double penalidadeDomarElite = 0.15;
   static const double chanceDomarMax = 0.95;
@@ -65,7 +65,7 @@ abstract final class Regras {
   static const double chanceStatusAtordoarForte = 0.35;
 
   // Fórmulas de monstro por andar
-  static const double multPvMonstro = 1.6;
+  static const double multPvMonstro = 1.95;
   static int pvMonstro(int andar) => ((8 + 4 * andar) * multPvMonstro).round();
   static int atqMonstro(int andar) => 2 + andar;
   static int defMonstro(int andar) => andar ~/ 3; // provisório D-01
@@ -138,7 +138,7 @@ abstract final class Regras {
   static const int pesoSalaEvento = 20;
   static const int pesoSalaBau = 15;
   static const int pesoSalaFogueira = 15;
-  static const double curaFogueiraFracao = 0.4;
+  static const double curaFogueiraFracao = 0.40;
 
   // Loot e raridades
   static const int pesoComum = 50;
