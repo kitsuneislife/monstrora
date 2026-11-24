@@ -1,13 +1,16 @@
 import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
+import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/tipos.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
+import 'package:masmorra_viva/ui/kit/selo.dart';
+import 'package:masmorra_viva/ui/kit/selo_elemento.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Conjunto dos botões de ação do combate (golpes da ativa, Defender, Item e Feitiço Livre).
+/// Conjunto dos botões de ação do combate (golpes da ativa, Defender, Trocar, Item e Feitiço Livre).
 class BotoesCombate extends StatefulWidget {
   /// Cria os controles de ação do combate ativo.
   const BotoesCombate({
@@ -23,7 +26,11 @@ class BotoesCombate extends StatefulWidget {
     required this.onAbrirFeitico,
     this.golpes = const [],
     this.recargaForte = 0,
+    this.elementoInimigo = Elemento.nenhum,
     this.onGolpear,
+    this.podeTrocar = false,
+    this.onAbrirTroca,
+    this.acaoExtra,
   });
 
   /// Quantidade de poções disponíveis para o botão **Item**.
@@ -59,8 +66,20 @@ class BotoesCombate extends StatefulWidget {
   /// Turnos restantes de recarga do golpe forte da ativa.
   final int recargaForte;
 
+  /// Elemento do inimigo atual para calcular selos "Forte" e "Fraco".
+  final Elemento elementoInimigo;
+
   /// Ação disparada ao tocar no botão do golpe [indice].
   final void Function(int indice)? onGolpear;
+
+  /// Indica se existe outra criatura viva na equipe para trocar.
+  final bool podeTrocar;
+
+  /// Ação disparada ao tocar em **Trocar** para abrir a folha da equipe.
+  final VoidCallback? onAbrirTroca;
+
+  /// Espaço opcional na linha de ações para o botão extra (ex.: Domar).
+  final Widget? acaoExtra;
 
   @override
   State<BotoesCombate> createState() => _BotoesCombateState();
@@ -159,6 +178,66 @@ class _BotoesCombateState extends State<BotoesCombate>
     );
   }
 
+  Widget _botaoGolpe(Golpe golpe, int indice) {
+    final emRecarga = golpe.ehForte && widget.recargaForte > 0;
+    final habilitado = widget.habilitado && !emRecarga;
+    final mult = multiplicadorTipo(golpe.elemento, widget.elementoInimigo);
+    final seloTipo = mult > 1 ? 'Forte' : (mult < 1 ? 'Fraco' : null);
+    final matiz = golpe.elemento == Elemento.nenhum
+        ? Matizes.sky
+        : matizElemento(golpe.elemento);
+    final contorno = habilitado ? matiz.edge : Matizes.desabilitado.edge;
+    final textoElemento = rotuloElemento(golpe.elemento);
+    final textoRecarga =
+        '${widget.recargaForte} ${widget.recargaForte == 1 ? 'turno' : 'turnos'}';
+    final semantica = emRecarga
+        ? '${golpe.nome}, em recarga por $textoRecarga'
+        : (seloTipo != null ? '${golpe.nome}, $seloTipo' : golpe.nome);
+
+    return Expanded(
+      child: Chunk(
+        matiz: matiz,
+        habilitado: habilitado,
+        semantica: semantica,
+        padding: const EdgeInsets.symmetric(
+          horizontal: Espaco.s2,
+          vertical: Espaco.s2,
+        ),
+        onTap: () => widget.onGolpear!(indice),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextoContornado(
+              golpe.nome,
+              contorno: contorno,
+              tamanho: 13,
+              alinhamento: TextAlign.center,
+              maxLinhas: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: Espaco.s1),
+            Text(
+              emRecarga ? 'Recarga: $textoRecarga' : textoElemento,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: Fontes.texto,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: habilitado ? CoresJogo.branco : Papel.tinta2,
+              ),
+            ),
+            if (!emRecarga && seloTipo != null) ...[
+              const SizedBox(height: Espaco.s1),
+              Selo(seloTipo, matiz: mult > 1 ? Matizes.green : Matizes.red),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final rotuloFeitico =
@@ -197,8 +276,33 @@ class _BotoesCombateState extends State<BotoesCombate>
     );
 
     final semAnimacao = widget.reduzirMovimento || _animacoesDesabilitadas;
-
     final usaGolpes = widget.golpes.isNotEmpty && widget.onGolpear != null;
+
+    final acoesSecundarias = <Widget>[
+      _botaoBasico(
+        rotulo: 'Defender',
+        icone: NomeIcone.defender,
+        matiz: Matizes.cloud,
+        habilitado: widget.habilitado,
+        onTap: widget.onDefender,
+      ),
+      if (widget.onAbrirTroca != null)
+        _botaoBasico(
+          rotulo: 'Trocar',
+          icone: NomeIcone.combate,
+          matiz: Matizes.sky,
+          habilitado: widget.habilitado && widget.podeTrocar,
+          onTap: widget.onAbrirTroca!,
+        ),
+      _botaoBasico(
+        rotulo: 'Item (${widget.pocoes})',
+        icone: NomeIcone.item,
+        matiz: Matizes.green,
+        habilitado: widget.habilitado && widget.pocoes > 0,
+        onTap: widget.onUsarPocao,
+      ),
+      if (widget.acaoExtra != null) Expanded(child: widget.acaoExtra!),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -208,36 +312,17 @@ class _BotoesCombateState extends State<BotoesCombate>
             children: [
               for (var i = 0; i < widget.golpes.length; i++) ...[
                 if (i > 0) const SizedBox(width: Espaco.s2),
-                _botaoBasico(
-                  rotulo: widget.golpes[i].nome,
-                  icone: NomeIcone.atacar,
-                  matiz: i == 0 ? Matizes.sky : Matizes.orange,
-                  habilitado:
-                      widget.habilitado &&
-                      !(widget.golpes[i].ehForte && widget.recargaForte > 0),
-                  onTap: () => widget.onGolpear!(i),
-                ),
+                _botaoGolpe(widget.golpes[i], i),
               ],
             ],
           ),
           const SizedBox(height: Espaco.s2),
           Row(
             children: [
-              _botaoBasico(
-                rotulo: 'Defender',
-                icone: NomeIcone.defender,
-                matiz: Matizes.cloud,
-                habilitado: widget.habilitado,
-                onTap: widget.onDefender,
-              ),
-              const SizedBox(width: Espaco.s2),
-              _botaoBasico(
-                rotulo: 'Item (${widget.pocoes})',
-                icone: NomeIcone.item,
-                matiz: Matizes.green,
-                habilitado: widget.habilitado && widget.pocoes > 0,
-                onTap: widget.onUsarPocao,
-              ),
+              for (var i = 0; i < acoesSecundarias.length; i++) ...[
+                if (i > 0) const SizedBox(width: Espaco.s2),
+                acoesSecundarias[i],
+              ],
             ],
           ),
         ] else
@@ -250,22 +335,10 @@ class _BotoesCombateState extends State<BotoesCombate>
                 habilitado: widget.habilitado,
                 onTap: widget.onAtacar,
               ),
-              const SizedBox(width: Espaco.s2),
-              _botaoBasico(
-                rotulo: 'Defender',
-                icone: NomeIcone.defender,
-                matiz: Matizes.cloud,
-                habilitado: widget.habilitado,
-                onTap: widget.onDefender,
-              ),
-              const SizedBox(width: Espaco.s2),
-              _botaoBasico(
-                rotulo: 'Item (${widget.pocoes})',
-                icone: NomeIcone.item,
-                matiz: Matizes.green,
-                habilitado: widget.habilitado && widget.pocoes > 0,
-                onTap: widget.onUsarPocao,
-              ),
+              for (final acao in acoesSecundarias) ...[
+                const SizedBox(width: Espaco.s2),
+                acao,
+              ],
             ],
           ),
         const SizedBox(height: Espaco.s2),

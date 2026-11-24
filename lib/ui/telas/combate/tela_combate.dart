@@ -34,6 +34,7 @@ import 'package:masmorra_viva/ui/telas/combate/botoes_combate.dart';
 import 'package:masmorra_viva/ui/telas/combate/faixa_equipe.dart';
 import 'package:masmorra_viva/ui/telas/combate/fita_chefe.dart';
 import 'package:masmorra_viva/ui/telas/combate/folha_feitico.dart';
+import 'package:masmorra_viva/ui/telas/combate/folha_troca.dart';
 import 'package:masmorra_viva/ui/telas/combate/folha_vitoria.dart';
 import 'package:masmorra_viva/ui/telas/combate/intencao_inimigo.dart';
 import 'package:material_ui/material_ui.dart';
@@ -363,6 +364,35 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
   void _usarPocao(PartidaController controlador, {required bool semAnimacao}) {
     _limparNarracaoEspecial();
     final eventos = controlador.usarPocao();
+    _controladorEfeitos.reproduzirEventos(eventos);
+    _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
+  }
+
+  Future<void> _abrirTroca(
+    PartidaController controlador,
+    EstadoCombate combate, {
+    required bool semAnimacao,
+  }) async {
+    if (_folhaFeiticoAberta ||
+        _resolvendoTransicao ||
+        controlador.julgando ||
+        controlador.resolvendo ||
+        combate.resultado != ResultadoCombate.emAndamento) {
+      return;
+    }
+
+    final escolhido = await mostrarFolhaTroca(
+      context,
+      heroi: combate.heroi,
+      elementoInimigo: combate.monstro.elemento,
+      reduzirMovimento: semAnimacao,
+    );
+    if (escolhido == null || !mounted) {
+      return;
+    }
+
+    _limparNarracaoEspecial();
+    final eventos = controlador.trocar(escolhido);
     _controladorEfeitos.reproduzirEventos(eventos);
     _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
   }
@@ -907,6 +937,15 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                               reduzirMovimento: semMovimento,
                               golpes: heroi.criaturaAtiva.golpes,
                               recargaForte: heroi.criaturaAtiva.recargaForte,
+                              elementoInimigo: monstro.elemento,
+                              podeTrocar: heroi.proximaVivaIndex != null,
+                              onAbrirTroca: () => unawaited(
+                                _abrirTroca(
+                                  controlador,
+                                  combate,
+                                  semAnimacao: semMovimento,
+                                ),
+                              ),
                               onGolpear: (indice) => _golpear(
                                 controlador,
                                 indice,
