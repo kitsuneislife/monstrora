@@ -16,6 +16,8 @@ import 'package:masmorra_viva/game/modelos/monstro.dart';
 import 'package:masmorra_viva/game/modelos/status.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/game/rng.dart';
+import 'package:masmorra_viva/servicos/sons.dart';
+import 'package:masmorra_viva/servicos/vibracao.dart';
 import 'package:masmorra_viva/servicos/voz.dart';
 import 'package:masmorra_viva/ui/jogo/efeitos_combate.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
@@ -171,6 +173,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
       return;
     }
     _navegouFim = true;
+    unawaited(ref.read(sonsProvider).tocar(EfeitoSonoro.derrota));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -651,6 +654,9 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
       color: CoresJogo.tinta,
     );
 
+    final sons = ref.read(sonsProvider);
+    final vibracao = ref.read(vibracaoProvider);
+
     return ProtecaoSaidaPartida(
       aoConfirmarSaida: () => irParaTaverna(context, limparPilha: true),
       child: Scaffold(
@@ -663,6 +669,13 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
               chaveAlvoMoeda: _chaveMoeda,
               chaveOrigemMonstro: _chaveMonstro,
               reduzirMovimentoOverride: semMovimento,
+              onGolpe: () => unawaited(sons.tocar(EfeitoSonoro.golpe)),
+              onCritico: () {
+                unawaited(sons.tocar(EfeitoSonoro.critico));
+                unawaited(vibracao.forte());
+              },
+              onDanoHeroi: () => unawaited(vibracao.leve()),
+              onMoeda: () => unawaited(sons.tocar(EfeitoSonoro.moeda)),
               child: Tremor(
                 controlador: _controladorTremor,
                 reduzirMovimentoOverride: semMovimento,

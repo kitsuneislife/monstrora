@@ -54,7 +54,7 @@
 - Verificar: `bash tool/check.sh`
 
 ### T6.04 · Sons e vibração
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 89%
 - Tamanho: M
 - Executor: agente

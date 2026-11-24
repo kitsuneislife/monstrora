@@ -1,0 +1,13 @@
+Kenney Interface Sounds & Kenney RPG Audio
+Created by Kenney (www.kenney.nl)
+License: Creative Commons Zero (CC0 1.0 Universal)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+Files included in assets/sfx/:
+- clique.ogg (click_001 from Kenney Interface Sounds)
+- lendario.ogg (confirmation_002 from Kenney Interface Sounds)
+- derrota.ogg (error_006 from Kenney Interface Sounds)
+- golpe.ogg (knife_slice from Kenney RPG Audio)
+- critico.ogg (chop from Kenney RPG Audio)
+- moeda.ogg (handle_coins from Kenney RPG Audio)
+- bau.ogg (door_open_1 from Kenney RPG Audio)
