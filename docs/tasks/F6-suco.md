@@ -3,7 +3,7 @@
 > **Summary.** O que faz parecer jogo de loja: golpe, crítico, números de dano, ouro voando, revelação por raridade, Codex de lendários, sons, vibração, voz do chefe e o modo reduzir movimento com acessibilidade. Faixa 82–91%. Dia D6 (ter 24/11), manhã. Pronto quando os tempos da tabela de movimento batem e o jogo funciona com animações desligadas.
 
 ### T6.01 · Animações de golpe, crítico, dano e ouro
-- Estado: pendente
+- Estado: feita
 - Progresso ao concluir: 84%
 - Tamanho: G
 - Executor: agente
