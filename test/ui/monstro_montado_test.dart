@@ -557,5 +557,50 @@ void main() {
         matchesGoldenFile('../../docs/log/2026-11-21-vitrine-monstros.png'),
       );
     });
+
+    testWidgets('evoluida: true desenha com tamanho 1,1x', (tester) async {
+      const aparencia = AparenciaMonstro(
+        corpo: CorpoMonstro.a,
+        cor: CorMonstro.vermelho,
+        olhos: OlhosMonstro.angryRed,
+        boca: BocaMonstro.a,
+        bracos: BracosMonstro.b,
+        pernas: PernasMonstro.b,
+        chifres: ChifresMonstro.hornLarge,
+      );
+
+      await tester.pumpWidget(
+        _envelopar(
+          const Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MonstroMontado(
+                  key: Key('normal'),
+                  aparencia: aparencia,
+                  tamanho: 100,
+                ),
+                MonstroMontado(
+                  key: Key('evoluida'),
+                  aparencia: aparencia,
+                  tamanho: 100,
+                  evoluida: true,
+                ),
+              ],
+            ),
+          ),
+          disableAnimations: true,
+        ),
+      );
+      await tester.pump();
+
+      final tamanhoNormal = tester.getSize(find.byKey(const Key('normal')));
+      final tamanhoEvoluida = tester.getSize(find.byKey(const Key('evoluida')));
+
+      expect(tamanhoNormal.width, 100);
+      expect(tamanhoNormal.height, 100);
+      expect(tamanhoEvoluida.width, closeTo(110, 0.01));
+      expect(tamanhoEvoluida.height, closeTo(110, 0.01));
+    });
   });
 }

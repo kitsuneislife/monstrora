@@ -47,6 +47,44 @@ const ConteudoMonstro monstroFixoConteudo = ConteudoMonstro(
   falaDerrota: 'As brasas se apagam com um chiado seco.',
 );
 
+/// Resumo do ganho de XP da criatura ativa ao vencer um combate.
+class GanhoXp {
+  /// Cria um registro de progressão de XP, nível e evolução.
+  const GanhoXp({
+    required this.nivelAntes,
+    required this.xpAntes,
+    required this.xpMaxAntes,
+    required this.nivelDepois,
+    required this.xpDepois,
+    required this.xpMaxDepois,
+    required this.evoluiu,
+  });
+
+  /// Nível da criatura ativa antes do ganho de XP.
+  final int nivelAntes;
+
+  /// XP acumulado no nível anterior.
+  final int xpAntes;
+
+  /// XP necessário para sair do nível anterior.
+  final int xpMaxAntes;
+
+  /// Nível da criatura ativa após o ganho de XP.
+  final int nivelDepois;
+
+  /// XP acumulado no nível atual.
+  final int xpDepois;
+
+  /// XP necessário para sair do nível atual.
+  final int xpMaxDepois;
+
+  /// Verdadeiro quando a criatura atingiu a evolução neste ganho.
+  final bool evoluiu;
+
+  /// Verdadeiro quando a criatura subiu pelo menos um nível.
+  bool get subiuDeNivel => nivelDepois > nivelAntes;
+}
+
 /// Orquestra o ciclo de vida da partida atual e o combate ativo via `lib/game/`.
 class PartidaController extends Notifier<Partida?> {
   combate.EstadoCombate? _combateAtual;
@@ -59,6 +97,7 @@ class PartidaController extends Notifier<Partida?> {
   bool _resolvendo = false;
   int _ultimoOuroCombate = 0;
   ItemSorteado? _ultimoLootCombate;
+  GanhoXp? _ultimoGanhoXp;
   ResultadoFeitico? _ultimoResultadoFeitico;
   final List<resumo_fim.FeiticoRegistrado> _feiticosLancados = [];
   resumo_fim.ResumoFim? _ultimoResumoFim;
@@ -100,6 +139,9 @@ class PartidaController extends Notifier<Partida?> {
   /// Loot sorteado na vitória do combate recém-encerrado, se houver.
   ItemSorteado? get ultimoLootCombate => _ultimoLootCombate;
 
+  /// Progresso de XP e evolução da criatura ativa no último combate vencido.
+  GanhoXp? get ultimoGanhoXp => _ultimoGanhoXp;
+
   /// Resultado do último Feitiço Livre conjurado, quando disponível.
   ResultadoFeitico? get ultimoResultadoFeitico => _ultimoResultadoFeitico;
 
@@ -138,6 +180,7 @@ class PartidaController extends Notifier<Partida?> {
     _resolvendo = false;
     _ultimoOuroCombate = 0;
     _ultimoLootCombate = null;
+    _ultimoGanhoXp = null;
     _feiticosLancados.clear();
     _ultimoResumoFim = null;
     apagarPartidaSalva();
@@ -285,6 +328,7 @@ class PartidaController extends Notifier<Partida?> {
     _resolvendo = false;
     _ultimoOuroCombate = 0;
     _ultimoLootCombate = null;
+    _ultimoGanhoXp = null;
     _feiticosLancados.clear();
     _ultimoResumoFim = null;
 
@@ -512,6 +556,7 @@ class PartidaController extends Notifier<Partida?> {
     _resolvendo = false;
     _ultimoOuroCombate = 0;
     _ultimoLootCombate = null;
+    _ultimoGanhoXp = null;
     if (_combateAtual != null &&
         _combateAtual!.resultado != combate.ResultadoCombate.emAndamento) {
       _combateAtual = null;
@@ -804,7 +849,20 @@ class PartidaController extends Notifier<Partida?> {
       _ultimoLootCombate = null;
     }
 
+    final ativaAntes = atualizada.heroi.criaturaAtiva;
     final heroiComXp = atualizada.heroi.aplicarXpVitoria(estadoVitoria.andar);
+    final ativaDepois = heroiComXp.criaturaAtiva;
+    _ultimoGanhoXp = ativaAntes.viva
+        ? GanhoXp(
+            nivelAntes: ativaAntes.nivel,
+            xpAntes: ativaAntes.xp,
+            xpMaxAntes: Regras.xpParaNivel(ativaAntes.nivel),
+            nivelDepois: ativaDepois.nivel,
+            xpDepois: ativaDepois.xp,
+            xpMaxDepois: Regras.xpParaNivel(ativaDepois.nivel),
+            evoluiu: !ativaAntes.evoluida && ativaDepois.evoluida,
+          )
+        : null;
     _combateAtual = estadoVitoria.copyWith(heroi: heroiComXp);
 
     final finalizada = atualizada.copyWith(
@@ -848,6 +906,7 @@ class PartidaController extends Notifier<Partida?> {
     _resolvendo = false;
     _ultimoOuroCombate = 0;
     _ultimoLootCombate = null;
+    _ultimoGanhoXp = null;
 
     final rng = Rng(partida.semente, avancos: partida.contadorRng);
     switch (destino.tipo) {

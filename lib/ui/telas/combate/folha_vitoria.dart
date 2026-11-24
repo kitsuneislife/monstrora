@@ -28,6 +28,7 @@ Future<void> mostrarFolhaVitoria(
   required bool ehChefe,
   required bool reduzirMovimento,
   ItemSorteado? loot,
+  GanhoXp? ganhoXp,
   required VoidCallback onContinuar,
 }) {
   return showModalBottomSheet<void>(
@@ -44,6 +45,7 @@ Future<void> mostrarFolhaVitoria(
         ehChefe: ehChefe,
         reduzirMovimento: reduzirMovimento,
         loot: loot,
+        ganhoXp: ganhoXp,
         onContinuar: onContinuar,
       );
     },
@@ -60,6 +62,7 @@ class FolhaVitoria extends ConsumerStatefulWidget {
     required this.ehChefe,
     required this.reduzirMovimento,
     this.loot,
+    this.ganhoXp,
     required this.onContinuar,
   });
 
@@ -77,6 +80,9 @@ class FolhaVitoria extends ConsumerStatefulWidget {
 
   /// Item sorteado como espólio, quando houver.
   final ItemSorteado? loot;
+
+  /// Progresso de XP, subida de nível e evolução da criatura ativa.
+  final GanhoXp? ganhoXp;
 
   /// Ação acionada ao concluir a folha (fechar e avançar).
   final VoidCallback onContinuar;
@@ -240,8 +246,22 @@ class _FolhaVitoriaState extends ConsumerState<FolhaVitoria>
                           matiz: Matizes.orange,
                           icone: Icone(NomeIcone.bau, tamanho: 16),
                         ),
+                      if (widget.ganhoXp case final xp? when xp.subiuDeNivel)
+                        Selo(
+                          'Subiu para o nível ${xp.nivelDepois}',
+                          matiz: Matizes.green,
+                        ),
+                      if (widget.ganhoXp case final xp? when xp.evoluiu)
+                        const Selo('Evoluiu!', matiz: Matizes.orange),
                     ],
                   ),
+                  if (widget.ganhoXp case final ganho?) ...[
+                    const SizedBox(height: Espaco.s3),
+                    _BarraXpVitoria(
+                      ganho: ganho,
+                      desativarAnimacao: desativarAnimacao,
+                    ),
+                  ],
                   const SizedBox(height: Espaco.s4),
                   if (temLoot)
                     _construirSecaoLoot(desativarAnimacao)
@@ -390,6 +410,73 @@ class _FolhaVitoriaState extends ConsumerState<FolhaVitoria>
             ],
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _BarraXpVitoria extends StatelessWidget {
+  const _BarraXpVitoria({required this.ganho, required this.desativarAnimacao});
+
+  final GanhoXp ganho;
+  final bool desativarAnimacao;
+
+  @override
+  Widget build(BuildContext context) {
+    final fracaoAntes = ganho.xpMaxAntes > 0
+        ? (ganho.xpAntes / ganho.xpMaxAntes).clamp(0.0, 1.0)
+        : 0.0;
+    final fracaoDepois = ganho.xpMaxDepois > 0
+        ? (ganho.xpDepois / ganho.xpMaxDepois).clamp(0.0, 1.0)
+        : 0.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Nível ${ganho.nivelDepois}',
+              style: const TextStyle(
+                fontFamily: Fontes.display,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: CoresJogo.tinta,
+              ),
+            ),
+            Text(
+              'XP ${ganho.xpDepois}/${ganho.xpMaxDepois}',
+              style: const TextStyle(
+                fontFamily: Fontes.texto,
+                fontSize: 12,
+                color: Papel.tinta2,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Espaco.s1),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Raios.sm),
+          child: Container(
+            height: 10,
+            color: Papel.paper3,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: fracaoAntes, end: fracaoDepois),
+              duration: desativarAnimacao ? Duration.zero : Tempos.barraValor,
+              curve: Curves.easeOut,
+              builder: (context, valor, _) {
+                return Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: valor.clamp(0.0, 1.0),
+                    child: Container(color: Matizes.green.edge),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
       ],
     );
   }

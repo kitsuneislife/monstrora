@@ -48,6 +48,7 @@ class MonstroMontado extends StatefulWidget {
     this.montagemLivreOverride,
     this.semantica,
     this.reduzirMovimento,
+    this.evoluida = false,
   });
 
   /// Peças e cor que compõem o monstro.
@@ -67,6 +68,9 @@ class MonstroMontado extends StatefulWidget {
 
   /// Sobrescreve a preferência global de reduzir movimento quando informado.
   final bool? reduzirMovimento;
+
+  /// Quando verdadeiro, desenha a criatura 10% maior (evoluída no nível 4).
+  final bool evoluida;
 
   @override
   State<MonstroMontado> createState() => _MonstroMontadoState();
@@ -242,11 +246,15 @@ class _MonstroMontadoState extends State<MonstroMontado>
     return usarLivre ? widget.aparencia : aplicarPlanoB(widget.aparencia);
   }
 
+  double get _tamanhoEfetivo =>
+      widget.evoluida ? widget.tamanho * 1.1 : widget.tamanho;
+
   Widget _parteCentralizada(PontoEncaixe ponto, String caminho) {
-    final lado = ponto.escala * widget.tamanho;
+    final tamanho = _tamanhoEfetivo;
+    final lado = ponto.escala * tamanho;
     return Positioned(
-      left: ponto.x * widget.tamanho - lado / 2,
-      top: ponto.y * widget.tamanho - lado / 2,
+      left: ponto.x * tamanho - lado / 2,
+      top: ponto.y * tamanho - lado / 2,
       width: lado,
       height: lado,
       child: Image.asset(caminho, fit: BoxFit.contain),
@@ -258,17 +266,16 @@ class _MonstroMontadoState extends State<MonstroMontado>
     String caminho, {
     required bool espelhar,
   }) {
-    final lado = ponto.escala * widget.tamanho;
+    final tamanho = _tamanhoEfetivo;
+    final lado = ponto.escala * tamanho;
     final imagem = Image.asset(
       caminho,
       fit: BoxFit.contain,
       alignment: Alignment.topLeft,
     );
     return Positioned(
-      left: espelhar
-          ? ponto.x * widget.tamanho - lado
-          : ponto.x * widget.tamanho,
-      top: ponto.y * widget.tamanho,
+      left: espelhar ? ponto.x * tamanho - lado : ponto.x * tamanho,
+      top: ponto.y * tamanho,
       width: lado,
       height: lado,
       child: espelhar ? Transform.flip(flipX: true, child: imagem) : imagem,
@@ -280,17 +287,16 @@ class _MonstroMontadoState extends State<MonstroMontado>
     String caminho, {
     required bool espelhar,
   }) {
-    final lado = ponto.escala * widget.tamanho;
+    final tamanho = _tamanhoEfetivo;
+    final lado = ponto.escala * tamanho;
     final imagem = Image.asset(
       caminho,
       fit: BoxFit.contain,
       alignment: Alignment.bottomLeft,
     );
     return Positioned(
-      left: espelhar
-          ? ponto.x * widget.tamanho - lado
-          : ponto.x * widget.tamanho,
-      top: ponto.y * widget.tamanho - lado,
+      left: espelhar ? ponto.x * tamanho - lado : ponto.x * tamanho,
+      top: ponto.y * tamanho - lado,
       width: lado,
       height: lado,
       child: espelhar ? Transform.flip(flipX: true, child: imagem) : imagem,
@@ -298,10 +304,11 @@ class _MonstroMontadoState extends State<MonstroMontado>
   }
 
   Widget _olho(PontoEncaixe ponto, String caminho) {
-    final lado = ponto.escala * widget.tamanho;
+    final tamanho = _tamanhoEfetivo;
+    final lado = ponto.escala * tamanho;
     return Positioned(
-      left: ponto.x * widget.tamanho - lado / 2,
-      top: ponto.y * widget.tamanho - lado / 2,
+      left: ponto.x * tamanho - lado / 2,
+      top: ponto.y * tamanho - lado / 2,
       width: lado,
       height: lado,
       child: AnimatedBuilder(
@@ -377,7 +384,7 @@ class _MonstroMontadoState extends State<MonstroMontado>
       label: widget.semantica ?? 'Monstro',
       child: RepaintBoundary(
         child: SizedBox.square(
-          dimension: widget.tamanho,
+          dimension: _tamanhoEfetivo,
           child: AnimatedBuilder(
             animation: Listenable.merge([
               _respiracaoController,
