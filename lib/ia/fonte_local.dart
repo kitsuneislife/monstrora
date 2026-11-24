@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:masmorra_viva/game/juiz_local.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/partes_monstro.dart';
@@ -70,10 +71,6 @@ const Map<Slot, NomeItem> _itensPadraoPorSlot = {
   ),
 };
 
-const List<String> _narracoesNadaPadrao = [
-  'Sua magia faz um puf tímido e nada acontece.',
-];
-
 const ConteudoChefe _chefePadrao = ConteudoChefe(
   monstro: ConteudoMonstro(
     nome: 'Guardião do Porão',
@@ -111,7 +108,6 @@ class FonteLocal implements FonteConteudo {
     _monstros = _carregarMonstros(dados['monstros'], rng);
     _eventos = _carregarEventos(dados['eventos']);
     _itensPorSlot = _carregarItens(dados['itens']);
-    _narracoesNada = _carregarNarracoesNada(dados['narracoes_feitico']);
     _chefes = _carregarChefes(dados['chefes'], rng);
   }
 
@@ -123,7 +119,6 @@ class FonteLocal implements FonteConteudo {
   late final List<ConteudoMonstro> _monstros;
   late final List<ConteudoEvento> _eventos;
   late final Map<Slot, List<NomeItem>> _itensPorSlot;
-  late final List<String> _narracoesNada;
   late final List<ConteudoChefe> _chefes;
 
   final Set<String> _monstrosUsados = <String>{};
@@ -154,14 +149,7 @@ class FonteLocal implements FonteConteudo {
 
   @override
   Future<Veredito> julgarFeitico(ContextoFeitico contexto) async {
-    return Veredito(
-      interpretacao: 'Magia sem efeito na masmorra',
-      efeito: EfeitoFeitico.nada,
-      elemento: Elemento.nenhum,
-      potencia: Potencia.fraca,
-      criatividade: 1,
-      narracao: _rng.escolher(_narracoesNada),
-    );
+    return julgarLocal(contexto.texto, elementoAtivo: contexto.elementoAtivo);
   }
 
   @override
@@ -311,26 +299,6 @@ class FonteLocal implements FonteConteudo {
     }
 
     return Map<Slot, List<NomeItem>>.unmodifiable(resultado);
-  }
-
-  static List<String> _carregarNarracoesNada(Object? raw) {
-    final resultado = <String>[];
-    if (raw is Map) {
-      final rawNada = raw[EfeitoFeitico.nada.name];
-      if (rawNada is List) {
-        for (final item in rawNada) {
-          if (item is String) {
-            final limpo = item.trim();
-            if (limpo.isNotEmpty) {
-              resultado.add(limpo);
-            }
-          }
-        }
-      }
-    }
-    return resultado.isEmpty
-        ? _narracoesNadaPadrao
-        : List<String>.unmodifiable(resultado);
   }
 
   static List<ConteudoChefe> _carregarChefes(Object? raw, Rng rng) {

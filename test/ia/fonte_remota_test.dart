@@ -407,9 +407,10 @@ void main() {
 
       final veredito = await fonte.julgarFeitico(_contextoFeitico);
 
-      expect(veredito.efeito, EfeitoFeitico.nada);
+      expect(veredito.efeito, EfeitoFeitico.congelar);
+      expect(veredito.elemento, Elemento.gelo);
       expect(veredito.potencia, Potencia.fraca);
-      expect(veredito.criatividade, 1);
+      expect(veredito.criatividade, 2);
       expect(log.entradas, hasLength(1));
       expect(log.entradas.single.origem, OrigemIa.local);
       expect(log.entradas.single.fallback, isTrue);
@@ -493,7 +494,7 @@ void main() {
 
           async.elapse(const Duration(seconds: 2));
           expect(resultado, isNotNull);
-          expect(resultado!.efeito, EfeitoFeitico.nada);
+          expect(resultado!.efeito, EfeitoFeitico.congelar);
           expect(resultado!.potencia, Potencia.fraca);
 
           expect(log.entradas, hasLength(1));
