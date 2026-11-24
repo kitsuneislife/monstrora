@@ -171,6 +171,7 @@ void main() {
     test('respeita proporção global de tipos (±5 pp) nos andares 2..7', () {
       final contagens = <TipoSala, int>{
         TipoSala.combate: 0,
+        TipoSala.elite: 0,
         TipoSala.evento: 0,
         TipoSala.bau: 0,
         TipoSala.fogueira: 0,
@@ -194,6 +195,7 @@ void main() {
 
       final somaPesos =
           Regras.pesoSalaCombate +
+          Regras.pesoSalaElite +
           Regras.pesoSalaEvento +
           Regras.pesoSalaBau +
           Regras.pesoSalaFogueira;
@@ -215,7 +217,43 @@ void main() {
               'esperado ${(entrada.value * 100).toStringAsFixed(2)}%',
         );
       }
+      expect(contagens[TipoSala.elite]!, greaterThan(0));
     });
+
+    test(
+      'salas de elite só aparecem nos andares 3..7 e no máximo 1 por andar',
+      () {
+        var totalElites = 0;
+        for (var semente = 1; semente <= totalSementes; semente++) {
+          final mapa = gerarMapa(Rng(semente));
+          for (
+            var andar = Regras.andarInicial;
+            andar <= Regras.andarPreChefe;
+            andar++
+          ) {
+            final elitesNoAndar = mapa
+                .salasDoAndar(andar)
+                .where((s) => s.tipo == TipoSala.elite)
+                .length;
+            if (andar < Regras.andarMinElite) {
+              expect(
+                elitesNoAndar,
+                0,
+                reason: 'elite no andar $andar (semente $semente)',
+              );
+            } else {
+              expect(
+                elitesNoAndar,
+                lessThanOrEqualTo(1),
+                reason: 'mais de 1 elite no andar $andar (semente $semente)',
+              );
+              totalElites += elitesNoAndar;
+            }
+          }
+        }
+        expect(totalElites, greaterThan(0));
+      },
+    );
   });
 
   group('salasAlcancaveis', () {

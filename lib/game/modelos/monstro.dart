@@ -2,6 +2,11 @@ import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/modelos/status.dart';
 import 'package:masmorra_viva/game/regras.dart';
 
+const Object _ausente = Object();
+
+/// Traço estratégico opcional que altera a melhor resposta contra o monstro.
+enum Traco { blindado, espinhoso, regenera, furioso, oportunista }
+
 /// Estado imutável de um monstro ou chefe em combate.
 class Monstro {
   /// Cria uma instância de monstro em combate.
@@ -16,6 +21,8 @@ class Monstro {
     this.ehChefe = false,
     this.fase = Regras.faseInicial,
     this.falasChefe = const [],
+    this.traco,
+    this.elite = false,
   });
 
   /// Reconstrói [Monstro] a partir de JSON.
@@ -44,6 +51,10 @@ class Monstro {
           (e) => e as String,
         ),
       ),
+      traco: json['traco'] == null
+          ? null
+          : Traco.values.byName(json['traco'] as String),
+      elite: json['elite'] as bool? ?? false,
     );
   }
 
@@ -80,6 +91,12 @@ class Monstro {
   /// Falas associadas às fases do chefe.
   final List<String> falasChefe;
 
+  /// Traço estratégico opcional do monstro.
+  final Traco? traco;
+
+  /// Indica se este inimigo é um monstro de elite.
+  final bool elite;
+
   /// Retorna uma cópia com os campos informados alterados.
   Monstro copyWith({
     ConteudoMonstro? conteudo,
@@ -92,6 +109,8 @@ class Monstro {
     bool? ehChefe,
     int? fase,
     List<String>? falasChefe,
+    Object? traco = _ausente,
+    bool? elite,
   }) {
     return Monstro(
       conteudo: conteudo ?? this.conteudo,
@@ -104,6 +123,8 @@ class Monstro {
       ehChefe: ehChefe ?? this.ehChefe,
       fase: fase ?? this.fase,
       falasChefe: falasChefe ?? this.falasChefe,
+      traco: identical(traco, _ausente) ? this.traco : traco as Traco?,
+      elite: elite ?? this.elite,
     );
   }
 
@@ -119,6 +140,8 @@ class Monstro {
     'ehChefe': ehChefe,
     'fase': fase,
     'falasChefe': falasChefe,
+    'traco': traco?.name,
+    'elite': elite,
   };
 
   @override
@@ -135,7 +158,9 @@ class Monstro {
           _listasIguais(status, other.status) &&
           ehChefe == other.ehChefe &&
           fase == other.fase &&
-          _listasIguais(falasChefe, other.falasChefe);
+          _listasIguais(falasChefe, other.falasChefe) &&
+          traco == other.traco &&
+          elite == other.elite;
 
   @override
   int get hashCode => Object.hash(
@@ -149,6 +174,8 @@ class Monstro {
     ehChefe,
     fase,
     Object.hashAll(falasChefe),
+    traco,
+    elite,
   );
 }
 

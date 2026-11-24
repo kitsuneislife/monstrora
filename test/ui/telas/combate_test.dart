@@ -63,9 +63,10 @@ void main() {
       final heroi = heroiInicial(meta);
       var estado = iniciarCombate(
         heroi: heroi,
-        monstro: criarMonstro(monstroFixoConteudo, sala1.andar),
+        monstro: criarMonstro(monstroFixoConteudo, sala1.andar, rng: rng),
         andar: sala1.andar,
         feiticosRestantes: feiticosPorCombate(meta),
+        rng: rng,
       );
       if (usarSequenciaCompleta) {
         estado = executarDefender(estado, rng).estado;

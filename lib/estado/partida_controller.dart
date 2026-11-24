@@ -259,7 +259,7 @@ class PartidaController extends Notifier<Partida?> {
     }
 
     final precisaAndar =
-        (destino.tipo == TipoSala.combate && destino.monstro == null) ||
+        (destino.tipo.temMonstro && destino.monstro == null) ||
         (destino.tipo == TipoSala.evento && destino.evento == null);
     final precisaChefe =
         destino.tipo == TipoSala.chefe && partidaInicial.chefe == null;
@@ -831,9 +831,11 @@ class PartidaController extends Notifier<Partida?> {
     combate.EstadoCombate estadoVitoria,
     Rng rng,
   ) {
-    final ouro = estadoVitoria.monstro.ehChefe
+    final ehElite = estadoVitoria.monstro.elite;
+    final ouroBase = estadoVitoria.monstro.ehChefe
         ? Regras.ouroChefe
         : Regras.ouroMonstro(estadoVitoria.andar);
+    final ouro = ehElite ? ouroBase * Regras.multOuroElite : ouroBase;
     ref.read(metaProvider.notifier).adicionarOuro(ouro);
     _ultimoOuroCombate = ouro;
 
@@ -850,7 +852,15 @@ class PartidaController extends Notifier<Partida?> {
     }
 
     final ativaAntes = atualizada.heroi.criaturaAtiva;
-    final heroiComXp = atualizada.heroi.aplicarXpVitoria(estadoVitoria.andar);
+    var heroiComXp = atualizada.heroi.aplicarXpVitoria(
+      estadoVitoria.andar,
+      multiplicador: ehElite ? Regras.multXpElite : 1.0,
+    );
+    if (ehElite) {
+      heroiComXp = heroiComXp.copyWith(
+        iscas: heroiComXp.iscas + Regras.iscasBonusElite,
+      );
+    }
     final ativaDepois = heroiComXp.criaturaAtiva;
     _ultimoGanhoXp = ativaAntes.viva
         ? GanhoXp(
@@ -911,8 +921,14 @@ class PartidaController extends Notifier<Partida?> {
     final rng = Rng(partida.semente, avancos: partida.contadorRng);
     switch (destino.tipo) {
       case TipoSala.combate:
+      case TipoSala.elite:
         final conteudo = destino.monstro ?? monstroFixoConteudo;
-        final monstro = combate.criarMonstro(conteudo, destino.andar);
+        final monstro = combate.criarMonstro(
+          conteudo,
+          destino.andar,
+          elite: destino.tipo == TipoSala.elite,
+          rng: rng,
+        );
         _combateAtual = combate.iniciarCombate(
           heroi: heroiAtualizado,
           monstro: monstro,
@@ -966,7 +982,7 @@ class PartidaController extends Notifier<Partida?> {
     if (conteudo == null) {
       return sala;
     }
-    if (sala.tipo == TipoSala.combate && conteudo.monstro != null) {
+    if (sala.tipo.temMonstro && conteudo.monstro != null) {
       return sala.copyWith(monstro: conteudo.monstro);
     }
     if (sala.tipo == TipoSala.evento && conteudo.evento != null) {
@@ -1042,7 +1058,7 @@ class PartidaController extends Notifier<Partida?> {
           .salasDoAndar(proximoAndar)
           .any(
             (s) =>
-                (s.tipo == TipoSala.combate && s.monstro == null) ||
+                (s.tipo.temMonstro && s.monstro == null) ||
                 (s.tipo == TipoSala.evento && s.evento == null),
           );
       if (precisaGerar) {

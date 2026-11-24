@@ -88,7 +88,7 @@ Future<void> irParaMapa(BuildContext context, {bool substituir = false}) {
 /// Navega para a tela correspondente ao [tipo] da sala escolhida.
 Future<void> irParaSala(BuildContext context, TipoSala tipo) {
   final rota = switch (tipo) {
-    TipoSala.combate || TipoSala.chefe => Rotas.combate,
+    TipoSala.combate || TipoSala.elite || TipoSala.chefe => Rotas.combate,
     TipoSala.evento => Rotas.evento,
     TipoSala.bau => Rotas.bau,
     TipoSala.fogueira => Rotas.fogueira,

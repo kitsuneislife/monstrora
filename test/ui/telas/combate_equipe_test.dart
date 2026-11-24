@@ -18,6 +18,7 @@ import 'package:masmorra_viva/game/modelos/heroi.dart';
 import 'package:masmorra_viva/game/modelos/partida.dart';
 import 'package:masmorra_viva/game/modelos/sala.dart';
 import 'package:masmorra_viva/game/rng.dart';
+import 'package:masmorra_viva/game/tracos.dart';
 import 'package:masmorra_viva/ia/fonte_local.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
@@ -45,6 +46,7 @@ void main() {
     required List<Criatura> equipe,
     required Elemento elementoMonstro,
     int semente = 42,
+    TipoSala tipoSala = TipoSala.combate,
   }) {
     final rng = Rng(semente);
     final mapaBase = gerarMapa(rng);
@@ -63,7 +65,7 @@ void main() {
       salas: [
         for (final sala in mapaBase.salas)
           if (sala.andar == salaAlvo.andar && sala.coluna == salaAlvo.coluna)
-            sala.copyWith(tipo: TipoSala.combate, monstro: monstroConteudo)
+            sala.copyWith(tipo: tipoSala, monstro: monstroConteudo)
           else
             sala,
       ],
@@ -362,6 +364,57 @@ void main() {
       await tester.pump();
 
       expect(find.text(falaCompleta), findsOneWidget);
+    });
+
+    testWidgets('exibe selo Elite e selo do traço com semântica e descrição', (
+      tester,
+    ) async {
+      final partida = criarPartidaComEquipe(
+        equipe: const [criaturaInicialFogo],
+        elementoMonstro: Elemento.gelo,
+        tipoSala: TipoSala.elite,
+      );
+      final container = ProviderContainer(
+        overrides: [
+          fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
+          fonteLocalProvider.overrideWithValue(
+            FonteLocal(fallbackJson, Rng(7)),
+          ),
+          fonteConteudoProvider.overrideWithValue(
+            FonteLocal(fallbackJson, Rng(7)),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(configProvider.notifier).definirReduzirMovimento(true);
+      container
+          .read(partidaSalvaProvider.notifier)
+          .definir(PartidaSalva(partida: partida));
+      final ctl = container.read(partidaProvider.notifier);
+      expect(ctl.continuarPartidaSalva(), isTrue);
+      final salaElite = salasAlcancaveis(partida.mapa, null).first;
+      ctl.entrarSala(salaElite);
+
+      final monstro = ctl.combateAtual!.monstro;
+      expect(monstro.elite, isTrue);
+      expect(monstro.traco, isNotNull);
+      final traco = monstro.traco!;
+
+      await tester.pumpWidget(criarTelaCombate(container));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byWidgetPredicate((w) => w is Selo && w.texto == 'Elite'),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate((w) => w is Selo && w.texto == nomeTraco(traco)),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('${nomeTraco(traco)}: ${descricaoTraco(traco)}'),
+        findsOneWidget,
+      );
     });
   });
 }

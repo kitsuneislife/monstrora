@@ -170,9 +170,7 @@ class FonteRemota implements FonteConteudo {
   ) async {
     final indicesObrigatorios =
         contexto.tiposDasSalas.entries
-            .where(
-              (e) => e.value == TipoSala.combate || e.value == TipoSala.evento,
-            )
+            .where((e) => e.value.temMonstro || e.value == TipoSala.evento)
             .map((e) => e.key)
             .toList()
           ..sort();
@@ -183,7 +181,7 @@ class FonteRemota implements FonteConteudo {
     for (final indice in indicesObrigatorios) {
       final tipo = contexto.tiposDasSalas[indice]!;
       final sala = validado.salaNoIndice(indice);
-      if (tipo == TipoSala.combate) {
+      if (tipo.temMonstro) {
         if (sala?.monstro != null) {
           monstrosPresentes.add(sala!.monstro!.nome);
         } else {
@@ -215,7 +213,7 @@ class FonteRemota implements FonteConteudo {
     for (final indice in indicesObrigatorios) {
       final tipo = contexto.tiposDasSalas[indice]!;
       final salaRemota = validado.salaNoIndice(indice);
-      if (tipo == TipoSala.combate) {
+      if (tipo.temMonstro) {
         final monstro =
             salaRemota?.monstro ??
             complementoLocal!.salaNoIndice(indice)!.monstro!;

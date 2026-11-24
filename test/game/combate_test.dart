@@ -867,10 +867,12 @@ void main() {
   group('domar', () {
     test('chanceDomar calcula base, ferido, atordoado e teto', () {
       final cheio = criarMonstro(_conteudoMonstro(), 1);
-      expect(chanceDomar(cheio), closeTo(0.15, 0.0001));
+      expect(chanceDomar(cheio), closeTo(Regras.chanceDomarBase, 0.0001));
 
       final umPv = cheio.copyWith(pv: 1);
-      final esperadoUmPv = 0.15 + 0.70 * (1.0 - 1 / cheio.pvMax);
+      final esperadoUmPv =
+          Regras.chanceDomarBase +
+          Regras.chanceDomarFerido * (1.0 - 1 / cheio.pvMax);
       expect(chanceDomar(umPv), closeTo(esperadoUmPv, 0.0001));
 
       final atordoado = umPv.copyWith(
@@ -878,7 +880,9 @@ void main() {
           StatusAtivo(tipo: TipoStatus.atordoado, turnosRestantes: 1),
         ],
       );
-      expect(chanceDomar(atordoado), closeTo(Regras.chanceDomarMax, 0.0001));
+      final esperadoAtordoado = (esperadoUmPv + Regras.bonusDomarAtordoado)
+          .clamp(0.0, Regras.chanceDomarMax);
+      expect(chanceDomar(atordoado), closeTo(esperadoAtordoado, 0.0001));
     });
 
     test('chanceDomar é 0 para chefe', () {

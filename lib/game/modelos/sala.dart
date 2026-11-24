@@ -3,7 +3,17 @@ import 'package:masmorra_viva/game/modelos/conteudo.dart';
 const Object _ausente = Object();
 
 /// Tipos de encontro possíveis nas salas do mapa.
-enum TipoSala { combate, evento, bau, fogueira, chefe }
+enum TipoSala {
+  combate,
+  elite,
+  evento,
+  bau,
+  fogueira,
+  chefe;
+
+  /// Indica se a sala usa conteúdo de monstro gerado para o andar.
+  bool get temMonstro => this == combate || this == elite;
+}
 
 /// Nó imutável do mapa representando uma sala em determinado andar e coluna.
 class Sala {

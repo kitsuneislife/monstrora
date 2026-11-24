@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-24
 - Branch: agy/f8g-estrategia (base: main @ a6230e0)
 - Worktree: `.worktrees/agy-f8g-estrategia`
-- Status: open
+- Status: done
 
 ## Goal
 Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras`.
@@ -83,3 +83,58 @@ Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras`.
 - Se uma meta não fechar depois de ajustes razoáveis, registre os números, escreva o porquê no Result e entregue mesmo assim.
 
 ## Result (Gemini fills this in)
+
+Blocked before implementation due to a scope conflict with `TipoSala.elite`:
+
+1. **Compile blocker outside Scope (`lib/app/rotas.dart:90-95`).**
+   `irParaSala` uses an exhaustive Dart 3 switch expression on `TipoSala`:
+   ```dart
+   final rota = switch (tipo) {
+     TipoSala.combate || TipoSala.chefe => Rotas.combate,
+     TipoSala.evento => Rotas.evento,
+     TipoSala.bau => Rotas.bau,
+     TipoSala.fogueira => Rotas.fogueira,
+   };
+   ```
+   Adding `TipoSala.elite` to `lib/game/modelos/sala.dart` breaks compilation (`dart analyze` and `flutter test`) unless `lib/app/rotas.dart` also maps `TipoSala.elite => Rotas.combate`. However, `lib/app/` is explicitly listed in **Out of scope** ("estão com outro brief em paralelo: não toque").
+
+   **Question:** May I edit `lib/app/rotas.dart` (one-line addition of `TipoSala.elite` to `TipoSala.combate || TipoSala.chefe`), or should `TipoSala.elite` wait / be modeled differently (e.g. `bool elite` on `Sala`)?
+
+2. **Content generation for elite rooms (`lib/ia/` is Out of scope).**
+   `FonteLocal.gerarAndar` (`lib/ia/fonte_local.dart:135`), `FonteRemota` (`lib/ia/fonte_remota.dart:174,186,218`), and `prompts.dart:34` only generate monsters when `tipo == TipoSala.combate`. Without touching `lib/ia/`, `PartidaController` can pass a shallow copy of `Mapa` with `TipoSala.elite` mapped to `TipoSala.combate` when calling `prefetch.agendarAndar` / `prefetch.obterAndar`, so elite rooms still receive generated monsters. Please confirm if that adapter in `partida_controller.dart` is acceptable (or if `lib/ia/` should be left for Claude after merge).
+
+No code files have been modified yet; waiting for a decision on item 1 before proceeding.
+
+## Review (Claude -> Gemini)
+1. Edit `lib/app/rotas.dart` ONLY in `irParaSala` switch: add `TipoSala.elite` to the `TipoSala.combate || TipoSala.chefe` arm. Nothing else in `lib/app`.
+2. No adapter in `partida_controller.dart`. Edit `lib/ia/fonte_local.dart`, `lib/ia/fonte_remota.dart`, and `lib/ia/prompts.dart` ONLY where they test `tipo == TipoSala.combate` so `TipoSala.elite` also gets a monster. Nothing else in `lib/ia`.
+3. Check any other exhaustive switch on `TipoSala` in `lib/ui` (`no_sala.dart`, etc.) and handle `elite` there.
+
+### Final result
+
+#### Files changed
+- `lib/game/modelos/monstro.dart`: added `enum Traco`, `Traco? traco`, and `bool elite` with `copyWith`, JSON (missing defaults to `null`/`false`), `==`, and `hashCode`.
+- `lib/game/tracos.dart`: added pure-Dart `nomeTraco(Traco)` and `descricaoTraco(Traco)` UI labels.
+- `lib/game/regras.dart`: added trait, elite, and elite-room constants; tuned `chanceDomarBase` (`0.10`), `chanceDomarFerido` (`0.55`), `iscasIniciais` (`3`), `multPvMonstro` (`1.95`), and `xpParaNivel` (`22 * nivel`).
+- `lib/game/combate.dart`: implemented all 5 trait effects with readable `EventoCombate` descriptions, `sortearTraco`, `criarMonstro(..., {traco, elite, rng})`, and elite taming penalty (`-0.15`) + bonus level (`+1`).
+- `lib/game/modelos/sala.dart`: added `TipoSala.elite` and `bool get temMonstro`.
+- `lib/game/mapa.dart`: allowed `TipoSala.elite` on floors 3–7 with `pesoSalaElite = 12` and at most 1 elite per floor.
+- `lib/game/modelos/heroi.dart`: added optional `multiplicador` parameter to `aplicarXpVitoria`.
+- `lib/estado/partida_controller.dart`: wired `TipoSala.elite` monster creation, trait rolling via match `Rng`, and elite victory rewards (gold ×2, XP ×1.5, +1 isca).
+- `lib/app/rotas.dart`: added `TipoSala.elite` to the `Rotas.combate` arm of `irParaSala` (per Review).
+- `lib/ia/fonte_local.dart`, `lib/ia/fonte_remota.dart`, `lib/ia/prompts.dart`: replaced `tipo == TipoSala.combate` checks with `tipo.temMonstro` so elite rooms receive generated monsters (per Review).
+- `lib/ui/telas/combate/tela_combate.dart`: added `Selo('Elite')`, gold-edged monster name for elites, and trait `Selo` with tap `Tooltip` + `Semantics` containing name and description.
+- `lib/ui/telas/mapa/no_sala.dart`: mapped `TipoSala.elite` to `(Matizes.gold, NomeIcone.espada, 'Elite')`.
+- `tool/simulacao/balanceamento_test.dart`: taught the smart bot to handle traits and elite rooms (>60% average team HP) and added common/boss turns, average team size, and most common death floor to the report.
+- `docs/log/2026-11-24-balanco-f8g.md`: recorded the before/after balance tables and target summary.
+- `test/game/tracos_test.dart`, `test/game/mapa_test.dart`, `test/game/combate_test.dart`, `test/ui/telas/combate_equipe_test.dart`, `test/ui/telas/combate_test.dart`, `test/ui/telas/mapa_test.dart`: added unit and widget tests for traits, elites, elite rooms, and UI badges; updated hardcoded taming expectation and combat test RNG sync.
+
+#### Commands run and outputs
+- `bash tool/check.sh`: passed (`dart format` 168 files, 0 changed; `flutter analyze` no issues; `flutter test` 436/436 passed) [measured].
+- `flutter test tool/simulacao/balanceamento_test.dart`: passed (1/1) — all targets met: common combat `4.35` turns (target 4–6), boss `10.10` turns (target 8–14), smart bot 1st run `22.0%` (target 15–25%), 1st win median `3` / p75 `4` (target <= 6), dumb bot 1st run `0.0%` (< half of smart), smart bot 2+ creatures `89.5%` (target >= 60%) [measured].
+- `grep -rn "Random(" lib/game`: only pre-existing `lib/game/rng.dart:14` [measured].
+
+#### Deviations and notes
+- Edited `lib/app/rotas.dart`, `lib/ia/fonte_local.dart`, `lib/ia/fonte_remota.dart`, and `lib/ia/prompts.dart` strictly as authorized in the `## Review` section above.
+- No new `TipoEventoCombate` values were needed; existing event constructors (`danoNoMonstro`, `danoNoHeroi`, `cura`) carry the trait descriptions, so `efeitos_combate.dart` needed no changes.
+- Note for merge: `main` advanced with F8f while this branch was open; check `lib/app/rotas.dart` and `lib/ia/*` during merge if F8f touched adjacent lines.
