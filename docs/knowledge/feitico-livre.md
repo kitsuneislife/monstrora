@@ -8,7 +8,7 @@
 2. Ao enviar, o d20 gira por **no mínimo 1.200 ms**, mesmo se a IA responder antes (`Future.wait([julgamento, delay(1200ms)])`).
 3. A resposta é validada contra o schema; valores fora da faixa são ajustados ([ia.md](ia.md#validador)).
 4. O código calcula o efeito. A narração aparece em máquina de escrever (25 ms/letra, toque pula), as estrelas de criatividade acendem uma a uma, o ouro voa até a pílula do HUD.
-5. JSON inválido ou mais de 8 s: entra uma narração do banco local com `efeito: nada` (ex.: "Sua magia sai como um espirro. O monstro fica confuso, você também.").
+5. JSON inválido, mais de 8 s ou jogo sem IA: o juiz local `julgarLocal` (`lib/game/juiz_local.dart`) lê palavras-chave PT-BR e devolve efeito, elemento e potência. Sem palavra conhecida, `efeito: nada`. É determinístico, e a narração sai de uma lista fixa escolhida pelo hash do texto.
 
 Feitiços por combate: 1 (2 com Segunda Faísca). O botão mostra quantos restam e fica cinza quando acabam.
 
