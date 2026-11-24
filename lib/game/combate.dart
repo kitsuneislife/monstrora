@@ -765,7 +765,9 @@ ResultadoAcao golpear(EstadoCombate estado, int indiceGolpe, Rng rng) {
     }
     if (heroiAtual.pv <= 0) {
       final nomeCaida = heroiAtual.criaturaAtiva.conteudo.nome;
-      eventosHeroi.add(EventoCombate.desmaio(descricao: '$nomeCaida desmaiou!'));
+      eventosHeroi.add(
+        EventoCombate.desmaio(descricao: '$nomeCaida desmaiou!'),
+      );
       final proxima = heroiAtual.proximaVivaIndex;
       if (proxima != null) {
         heroiAtual = heroiAtual.copyWith(ativa: proxima);

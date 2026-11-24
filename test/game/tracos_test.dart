@@ -50,143 +50,155 @@ EstadoCombate _estadoBase({
 
 void main() {
   group('Traços de monstro', () {
-    test('sem traço mantém dano e comportamento padrão e JSON ausente vira null', () {
-      final monstro = criarMonstro(_conteudo(), 4).copyWith(pv: 100, pvMax: 100);
-      expect(monstro.traco, isNull);
+    test(
+      'sem traço mantém dano e comportamento padrão e JSON ausente vira null',
+      () {
+        final monstro = criarMonstro(
+          _conteudo(),
+          4,
+        ).copyWith(pv: 100, pvMax: 100);
+        expect(monstro.traco, isNull);
 
-      final jsonSemTraco = Map<String, dynamic>.from(monstro.toJson())
-        ..remove('traco');
-      expect(Monstro.fromJson(jsonSemTraco).traco, isNull);
+        final jsonSemTraco = Map<String, dynamic>.from(monstro.toJson())
+          ..remove('traco');
+        expect(Monstro.fromJson(jsonSemTraco).traco, isNull);
 
-      final estado = _estadoBase(
-        monstro: monstro,
-        intencao: const Intencao(tipo: TipoIntencao.defender),
-      );
-      final res = golpear(estado, 0, Rng(7));
-      expect(
-        res.eventos.any((e) => e.tipo == TipoEventoCombate.danoNoHeroi),
-        isFalse,
-      );
-      expect(
-        res.eventos.any((e) => e.tipo == TipoEventoCombate.cura),
-        isFalse,
-      );
-    });
-
-    test('Blindado reduz pela metade golpes neutros, mas não golpes elementais', () {
-      final normal = criarMonstro(_conteudo(elemento: Elemento.fogo), 4)
-          .copyWith(pv: 100, pvMax: 100, def: 0);
-      final blindado = normal.copyWith(traco: Traco.blindado);
-
-      final resNormalNeutro = golpear(
-        _estadoBase(
-          monstro: normal,
+        final estado = _estadoBase(
+          monstro: monstro,
           intencao: const Intencao(tipo: TipoIntencao.defender),
-        ),
-        0,
-        Rng(11),
-      );
-      final resBlindadoNeutro = golpear(
-        _estadoBase(
-          monstro: blindado,
+        );
+        final res = golpear(estado, 0, Rng(7));
+        expect(
+          res.eventos.any((e) => e.tipo == TipoEventoCombate.danoNoHeroi),
+          isFalse,
+        );
+        expect(
+          res.eventos.any((e) => e.tipo == TipoEventoCombate.cura),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'Blindado reduz pela metade golpes neutros, mas não golpes elementais',
+      () {
+        final normal = criarMonstro(
+          _conteudo(elemento: Elemento.fogo),
+          4,
+        ).copyWith(pv: 100, pvMax: 100, def: 0);
+        final blindado = normal.copyWith(traco: Traco.blindado);
+
+        final resNormalNeutro = golpear(
+          _estadoBase(
+            monstro: normal,
+            intencao: const Intencao(tipo: TipoIntencao.defender),
+          ),
+          0,
+          Rng(11),
+        );
+        final resBlindadoNeutro = golpear(
+          _estadoBase(
+            monstro: blindado,
+            intencao: const Intencao(tipo: TipoIntencao.defender),
+          ),
+          0,
+          Rng(11),
+        );
+
+        final danoNormal = resNormalNeutro.eventos
+            .firstWhere((e) => e.tipo == TipoEventoCombate.danoNoMonstro)
+            .valor!;
+        final eventoBlindado = resBlindadoNeutro.eventos.firstWhere(
+          (e) => e.tipo == TipoEventoCombate.danoNoMonstro,
+        );
+        expect(
+          eventoBlindado.valor,
+          (danoNormal * Regras.fatorBlindado).round(),
+        );
+        expect(eventoBlindado.descricao, contains('blindada'));
+
+        // Golpe elemental (índice 1) não sofre redução de Blindado.
+        final resNormalElem = golpear(
+          _estadoBase(
+            monstro: normal,
+            intencao: const Intencao(tipo: TipoIntencao.defender),
+          ),
+          1,
+          Rng(11),
+        );
+        final resBlindadoElem = golpear(
+          _estadoBase(
+            monstro: blindado,
+            intencao: const Intencao(tipo: TipoIntencao.defender),
+          ),
+          1,
+          Rng(11),
+        );
+        final danoNormalElem = resNormalElem.eventos
+            .firstWhere((e) => e.tipo == TipoEventoCombate.danoNoMonstro)
+            .valor!;
+        final danoBlindadoElem = resBlindadoElem.eventos
+            .firstWhere((e) => e.tipo == TipoEventoCombate.danoNoMonstro)
+            .valor!;
+        expect(danoBlindadoElem, danoNormalElem);
+      },
+    );
+
+    test(
+      'Espinhoso devolve parte do dano recebido (mínimo 1) à criatura ativa',
+      () {
+        final espinhoso = criarMonstro(
+          _conteudo(),
+          4,
+        ).copyWith(pv: 100, pvMax: 100, def: 0, traco: Traco.espinhoso);
+        final estado = _estadoBase(
+          monstro: espinhoso,
           intencao: const Intencao(tipo: TipoIntencao.defender),
-        ),
-        0,
-        Rng(11),
-      );
+        );
+        final pvAntes = estado.heroi.pv;
 
-      final danoNormal = resNormalNeutro.eventos
-          .firstWhere((e) => e.tipo == TipoEventoCombate.danoNoMonstro)
-          .valor!;
-      final eventoBlindado = resBlindadoNeutro.eventos.firstWhere(
-        (e) => e.tipo == TipoEventoCombate.danoNoMonstro,
-      );
-      expect(
-        eventoBlindado.valor,
-        (danoNormal * Regras.fatorBlindado).round(),
-      );
-      expect(eventoBlindado.descricao, contains('blindada'));
+        final res = golpear(estado, 1, Rng(5));
+        final danoNoMonstro = res.eventos
+            .firstWhere((e) => e.tipo == TipoEventoCombate.danoNoMonstro)
+            .valor!;
+        final eventoEspinhos = res.eventos.firstWhere(
+          (e) => e.tipo == TipoEventoCombate.danoNoHeroi,
+        );
+        final esperado = (danoNoMonstro * Regras.fracaoEspinhoso).round();
+        expect(eventoEspinhos.valor, esperado >= 1 ? esperado : 1);
+        expect(eventoEspinhos.descricao, contains('espinhos'));
+        expect(res.estado.heroi.pv, pvAntes - eventoEspinhos.valor!);
+      },
+    );
 
-      // Golpe elemental (índice 1) não sofre redução de Blindado.
-      final resNormalElem = golpear(
-        _estadoBase(
-          monstro: normal,
+    test(
+      'Regenera cura parte do PV máximo no fim do turno do monstro se vivo',
+      () {
+        final regenera = criarMonstro(
+          _conteudo(),
+          4,
+        ).copyWith(pv: 30, pvMax: 50, traco: Traco.regenera);
+        final estado = _estadoBase(
+          monstro: regenera,
           intencao: const Intencao(tipo: TipoIntencao.defender),
-        ),
-        1,
-        Rng(11),
-      );
-      final resBlindadoElem = golpear(
-        _estadoBase(
-          monstro: blindado,
-          intencao: const Intencao(tipo: TipoIntencao.defender),
-        ),
-        1,
-        Rng(11),
-      );
-      final danoNormalElem = resNormalElem.eventos
-          .firstWhere((e) => e.tipo == TipoEventoCombate.danoNoMonstro)
-          .valor!;
-      final danoBlindadoElem = resBlindadoElem.eventos
-          .firstWhere((e) => e.tipo == TipoEventoCombate.danoNoMonstro)
-          .valor!;
-      expect(danoBlindadoElem, danoNormalElem);
-    });
+        );
 
-    test('Espinhoso devolve parte do dano recebido (mínimo 1) à criatura ativa', () {
-      final espinhoso = criarMonstro(_conteudo(), 4).copyWith(
-        pv: 100,
-        pvMax: 100,
-        def: 0,
-        traco: Traco.espinhoso,
-      );
-      final estado = _estadoBase(
-        monstro: espinhoso,
-        intencao: const Intencao(tipo: TipoIntencao.defender),
-      );
-      final pvAntes = estado.heroi.pv;
-
-      final res = golpear(estado, 1, Rng(5));
-      final danoNoMonstro = res.eventos
-          .firstWhere((e) => e.tipo == TipoEventoCombate.danoNoMonstro)
-          .valor!;
-      final eventoEspinhos = res.eventos.firstWhere(
-        (e) => e.tipo == TipoEventoCombate.danoNoHeroi,
-      );
-      final esperado = (danoNoMonstro * Regras.fracaoEspinhoso).round();
-      expect(eventoEspinhos.valor, esperado >= 1 ? esperado : 1);
-      expect(eventoEspinhos.descricao, contains('espinhos'));
-      expect(res.estado.heroi.pv, pvAntes - eventoEspinhos.valor!);
-    });
-
-    test('Regenera cura parte do PV máximo no fim do turno do monstro se vivo', () {
-      final regenera = criarMonstro(_conteudo(), 4).copyWith(
-        pv: 30,
-        pvMax: 50,
-        traco: Traco.regenera,
-      );
-      final estado = _estadoBase(
-        monstro: regenera,
-        intencao: const Intencao(tipo: TipoIntencao.defender),
-      );
-
-      final res = turnoMonstro(estado, Rng(9));
-      final esperado = (50 * Regras.fracaoRegenera).round();
-      expect(res.estado.monstro.pv, 30 + esperado);
-      final eventoCura = res.eventos.firstWhere(
-        (e) => e.tipo == TipoEventoCombate.cura,
-      );
-      expect(eventoCura.valor, esperado);
-      expect(eventoCura.descricao, contains('se remendou'));
-    });
+        final res = turnoMonstro(estado, Rng(9));
+        final esperado = (50 * Regras.fracaoRegenera).round();
+        expect(res.estado.monstro.pv, 30 + esperado);
+        final eventoCura = res.eventos.firstWhere(
+          (e) => e.tipo == TipoEventoCombate.cura,
+        );
+        expect(eventoCura.valor, esperado);
+        expect(eventoCura.descricao, contains('se remendou'));
+      },
+    );
 
     test('Furioso multiplica o ataque quando está abaixo da metade do PV', () {
-      final acimaMetade = criarMonstro(_conteudo(), 5).copyWith(
-        pv: 30,
-        pvMax: 50,
-        atq: 10,
-        traco: Traco.furioso,
-      );
+      final acimaMetade = criarMonstro(
+        _conteudo(),
+        5,
+      ).copyWith(pv: 30, pvMax: 50, atq: 10, traco: Traco.furioso);
       final abaixoMetade = acimaMetade.copyWith(pv: 20);
 
       final resNormal = turnoMonstro(
@@ -220,43 +232,45 @@ void main() {
       expect(previstoFurioso, greaterThan(previstoNormal));
     });
 
-    test('Oportunista multiplica o dano quando o jogador troca de criatura', () {
-      const heroi = Heroi(
-        equipe: [
-          criaturaInicialFogo,
-          Criatura(conteudo: inicialGelo, pv: Regras.pvInicial),
-        ],
-      );
-      final semTraco = criarMonstro(_conteudo(), 5).copyWith(
-        pv: 50,
-        pvMax: 50,
-        atq: 10,
-      );
-      final oportunista = semTraco.copyWith(traco: Traco.oportunista);
+    test(
+      'Oportunista multiplica o dano quando o jogador troca de criatura',
+      () {
+        const heroi = Heroi(
+          equipe: [
+            criaturaInicialFogo,
+            Criatura(conteudo: inicialGelo, pv: Regras.pvInicial),
+          ],
+        );
+        final semTraco = criarMonstro(
+          _conteudo(),
+          5,
+        ).copyWith(pv: 50, pvMax: 50, atq: 10);
+        final oportunista = semTraco.copyWith(traco: Traco.oportunista);
 
-      final resSemTraco = trocar(
-        _estadoBase(monstro: semTraco, heroi: heroi),
-        1,
-        Rng(17),
-      );
-      final resOportunista = trocar(
-        _estadoBase(monstro: oportunista, heroi: heroi),
-        1,
-        Rng(17),
-      );
+        final resSemTraco = trocar(
+          _estadoBase(monstro: semTraco, heroi: heroi),
+          1,
+          Rng(17),
+        );
+        final resOportunista = trocar(
+          _estadoBase(monstro: oportunista, heroi: heroi),
+          1,
+          Rng(17),
+        );
 
-      final danoBase = resSemTraco.eventos
-          .firstWhere((e) => e.tipo == TipoEventoCombate.danoNoHeroi)
-          .valor!;
-      final eventoOportunista = resOportunista.eventos.firstWhere(
-        (e) => e.tipo == TipoEventoCombate.danoNoHeroi,
-      );
-      expect(
-        eventoOportunista.valor,
-        (danoBase * Regras.multOportunista).round(),
-      );
-      expect(eventoOportunista.descricao, contains('troca'));
-    });
+        final danoBase = resSemTraco.eventos
+            .firstWhere((e) => e.tipo == TipoEventoCombate.danoNoHeroi)
+            .valor!;
+        final eventoOportunista = resOportunista.eventos.firstWhere(
+          (e) => e.tipo == TipoEventoCombate.danoNoHeroi,
+        );
+        expect(
+          eventoOportunista.valor,
+          (danoBase * Regras.multOportunista).round(),
+        );
+        expect(eventoOportunista.descricao, contains('troca'));
+      },
+    );
 
     test('JSON round-trip de traco e textos de UI para todos os traços', () {
       for (final traco in Traco.values) {
@@ -290,12 +304,7 @@ void main() {
 
       final rngElite = Rng(300);
       for (var i = 0; i < 30; i++) {
-        final elite = criarMonstro(
-          _conteudo(),
-          5,
-          elite: true,
-          rng: rngElite,
-        );
+        final elite = criarMonstro(_conteudo(), 5, elite: true, rng: rngElite);
         expect(elite.elite, isTrue);
         expect(elite.traco, isNotNull);
         expect(elite.pvMax, (Regras.pvMonstro(5) * Regras.multPvElite).round());

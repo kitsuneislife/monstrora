@@ -171,8 +171,7 @@ Sala _escolherSala(
   }
 
   final pvMedio = _pvMedioEquipe(heroi);
-  final precisaFogueira =
-      pvMedio < 0.6 || heroi.equipe.any((c) => c.desmaiada);
+  final precisaFogueira = pvMedio < 0.6 || heroi.equipe.any((c) => c.desmaiada);
   if (precisaFogueira) {
     for (final s in alcancaveis) {
       if (s.tipo == TipoSala.fogueira) return s;

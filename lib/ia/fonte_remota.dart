@@ -170,9 +170,7 @@ class FonteRemota implements FonteConteudo {
   ) async {
     final indicesObrigatorios =
         contexto.tiposDasSalas.entries
-            .where(
-              (e) => e.value.temMonstro || e.value == TipoSala.evento,
-            )
+            .where((e) => e.value.temMonstro || e.value == TipoSala.evento)
             .map((e) => e.key)
             .toList()
           ..sort();

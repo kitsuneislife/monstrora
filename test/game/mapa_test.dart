@@ -220,29 +220,40 @@ void main() {
       expect(contagens[TipoSala.elite]!, greaterThan(0));
     });
 
-    test('salas de elite só aparecem nos andares 3..7 e no máximo 1 por andar', () {
-      var totalElites = 0;
-      for (var semente = 1; semente <= totalSementes; semente++) {
-        final mapa = gerarMapa(Rng(semente));
-        for (var andar = Regras.andarInicial; andar <= Regras.andarPreChefe; andar++) {
-          final elitesNoAndar = mapa
-              .salasDoAndar(andar)
-              .where((s) => s.tipo == TipoSala.elite)
-              .length;
-          if (andar < Regras.andarMinElite) {
-            expect(elitesNoAndar, 0, reason: 'elite no andar $andar (semente $semente)');
-          } else {
-            expect(
-              elitesNoAndar,
-              lessThanOrEqualTo(1),
-              reason: 'mais de 1 elite no andar $andar (semente $semente)',
-            );
-            totalElites += elitesNoAndar;
+    test(
+      'salas de elite só aparecem nos andares 3..7 e no máximo 1 por andar',
+      () {
+        var totalElites = 0;
+        for (var semente = 1; semente <= totalSementes; semente++) {
+          final mapa = gerarMapa(Rng(semente));
+          for (
+            var andar = Regras.andarInicial;
+            andar <= Regras.andarPreChefe;
+            andar++
+          ) {
+            final elitesNoAndar = mapa
+                .salasDoAndar(andar)
+                .where((s) => s.tipo == TipoSala.elite)
+                .length;
+            if (andar < Regras.andarMinElite) {
+              expect(
+                elitesNoAndar,
+                0,
+                reason: 'elite no andar $andar (semente $semente)',
+              );
+            } else {
+              expect(
+                elitesNoAndar,
+                lessThanOrEqualTo(1),
+                reason: 'mais de 1 elite no andar $andar (semente $semente)',
+              );
+              totalElites += elitesNoAndar;
+            }
           }
         }
-      }
-      expect(totalElites, greaterThan(0));
-    });
+        expect(totalElites, greaterThan(0));
+      },
+    );
   });
 
   group('salasAlcancaveis', () {
