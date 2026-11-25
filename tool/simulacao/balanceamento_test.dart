@@ -347,6 +347,7 @@ void _gastarOuro(ProviderContainer c) {
     Melhoria? melhor;
     int? menor;
     for (final m in Melhoria.values) {
+      if (!taverna.desbloqueada(meta, m)) continue;
       final custo = taverna.custoProximo(meta, m);
       if (custo != null &&
           custo <= meta.ouro &&
