@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-24
 - Branch: agy/f8g-estrategia (base: main @ a6230e0)
 - Worktree: `.worktrees/agy-f8g-estrategia`
-- Status: done
+- Status: merged
 
 ## Goal
 Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras`.
@@ -138,3 +138,8 @@ No code files have been modified yet; waiting for a decision on item 1 before pr
 - Edited `lib/app/rotas.dart`, `lib/ia/fonte_local.dart`, `lib/ia/fonte_remota.dart`, and `lib/ia/prompts.dart` strictly as authorized in the `## Review` section above.
 - No new `TipoEventoCombate` values were needed; existing event constructors (`danoNoMonstro`, `danoNoHeroi`, `cura`) carry the trait descriptions, so `efeitos_combate.dart` needed no changes.
 - Note for merge: `main` advanced with F8f while this branch was open; check `lib/app/rotas.dart` and `lib/ia/*` during merge if F8f touched adjacent lines.
+
+## Review (Claude, merge)
+- Gate in the worktree: `bash tool/check.sh` green (436 tests), simulator targets met as reported; `grep -rn "Random(" lib/game` still only `rng.dart` [measured].
+- Out-of-scope edits limited to the one-line `tipo.temMonstro` changes authorized mid-task (`rotas.dart`, `lib/ia/*`).
+- Merged as a4ae8cd (`--no-ff`). Known nit, left for later: the Espinhoso block in `combate.dart` repeats the second-chance and faint logic instead of reusing it.

@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-24
 - Branch: agy/f8h-bestiario (base: main @ 297b528)
 - Worktree: `.worktrees/agy-f8h-bestiario`
-- Status: done
+- Status: merged
 
 ## Goal
 Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras`.
@@ -88,3 +88,8 @@ Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras`.
 ### Deviations / Notes
 - `lib/ia/fonte_local.dart`: exposed `catalogoChefes` in addition to `catalogoMonstros` because `_chefes` is private to `FonteLocal` and the Bestiário requires bosses at the end of the catalog.
 - `test/ui/acessibilidade_test.dart`: updated the tavern semantics expectation from `'Codex'` to `'Bestiário'`.
+
+## Review (Claude, merge)
+- Diff matches the Result; the extra `catalogoChefes` getter is accepted (bosses are private to `FonteLocal`).
+- Merge conflict with F8g in `partida_controller.dart` (combat entry): resolved by keeping `case TipoSala.elite` with `elite:` and calling `registrarVista` for both. Merged as 4b57460.
+- On `main` after both merges: `bash tool/check.sh` green, 448 tests; `flutter build web --release` builds; at 360×640 the Bestiário (silhouettes, counter, next milestone, Itens tab), the elite map node and the combat trait selo render, with no Feitiço button and no console errors [measured].
