@@ -186,11 +186,15 @@ class _Ramo extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // Cabeçalho (46 + margem), conector (34) e folga embaixo ficam
-          // fixos; o resto cabe em dois nós de tier 1 e um de tier 2 (1,12x),
-          // cada um com ~16 de pontos e respiro. Sempre dois slots de tier 1,
-          // para os tier 2 ficarem alinhados entre os ramos.
-          final livre = constraints.maxHeight - 54 - 34 - Espaco.s2;
+          // Cabeçalho (mín. 46 + margem, cresce com TextScaler), conector (34)
+          // e folga embaixo ficam fixos; o resto cabe em dois nós de tier 1 e
+          // um de tier 2 (1,12x), cada um com ~16 de pontos e respiro. Sempre
+          // dois slots de tier 1, para os tier 2 ficarem alinhados entre ramos.
+          final escalaTexto = MediaQuery.textScalerOf(context).scale(16) / 16;
+          final alturaCabecalho =
+              (46 * escalaTexto).clamp(46.0, 72.0) + Espaco.s1 * 2;
+          final livre =
+              constraints.maxHeight - alturaCabecalho - 34 - Espaco.s2;
           final no = ((livre - 16 * 3) / 3.12).clamp(24.0, 72.0);
           return Column(
             children: [
@@ -245,9 +249,9 @@ class _CabecalhoRamo extends StatelessWidget {
       label: 'Ramo ${ramo.nome}: ${ramo.lema}',
       excludeSemantics: true,
       child: Container(
-        height: 46,
+        constraints: const BoxConstraints(minHeight: 46),
         margin: const EdgeInsets.all(Espaco.s1),
-        padding: const EdgeInsets.symmetric(horizontal: Espaco.s1),
+        padding: const EdgeInsets.symmetric(horizontal: Espaco.s1, vertical: 2),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Raios.md),
           gradient: LinearGradient(
@@ -262,6 +266,7 @@ class _CabecalhoRamo extends StatelessWidget {
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             TextoContornado(
               ramo.nome,
@@ -381,7 +386,7 @@ class _No extends StatelessWidget {
 
     Widget medalhao = AnimatedContainer(
       duration: duracao,
-      curve: Curves.easeOutBack,
+      curve: Curves.easeOutCubic,
       width: tamanho,
       height: tamanho,
       decoration: BoxDecoration(
