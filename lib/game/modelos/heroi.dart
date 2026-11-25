@@ -82,6 +82,9 @@ class Heroi {
     this.bonusPv = 0,
     this.bonusAtq = 0,
     this.bonusDef = 0,
+    this.bonusCuraFogueira = 0,
+    this.reducaoRecarga = 0,
+    this.bonusDomar = 0,
     this.equipamento = const Equipamento(),
     this.pocoes = Regras.pocoesIniciais,
     this.mochila = const [],
@@ -119,6 +122,9 @@ class Heroi {
       bonusPv: (json['bonusPv'] as num?)?.toInt() ?? 0,
       bonusAtq: (json['bonusAtq'] as num?)?.toInt() ?? 0,
       bonusDef: (json['bonusDef'] as num?)?.toInt() ?? 0,
+      bonusCuraFogueira: (json['bonusCuraFogueira'] as num?)?.toDouble() ?? 0,
+      reducaoRecarga: (json['reducaoRecarga'] as num?)?.toInt() ?? 0,
+      bonusDomar: (json['bonusDomar'] as num?)?.toDouble() ?? 0,
       equipamento: Equipamento.fromJson(
         Map<String, dynamic>.from(json['equipamento'] as Map),
       ),
@@ -156,6 +162,15 @@ class Heroi {
 
   /// Bônus de DEF vindo da Taverna, aplicado a toda a equipe.
   final int bonusDef;
+
+  /// Bônus fracionário de cura em fogueiras vindo da Taverna.
+  final double bonusCuraFogueira;
+
+  /// Redução de turnos na recarga do golpe forte vinda da Taverna.
+  final int reducaoRecarga;
+
+  /// Bônus aditivo na chance de domar vindo da Taverna.
+  final double bonusDomar;
 
   /// Relíquias atualmente equipadas nos slots do domador.
   final Equipamento equipamento;
@@ -268,6 +283,9 @@ class Heroi {
     int? bonusPv,
     int? bonusAtq,
     int? bonusDef,
+    double? bonusCuraFogueira,
+    int? reducaoRecarga,
+    double? bonusDomar,
     int? pv,
     Equipamento? equipamento,
     int? pocoes,
@@ -292,6 +310,9 @@ class Heroi {
       bonusPv: bonusPv ?? this.bonusPv,
       bonusAtq: bonusAtq ?? this.bonusAtq,
       bonusDef: bonusDef ?? this.bonusDef,
+      bonusCuraFogueira: bonusCuraFogueira ?? this.bonusCuraFogueira,
+      reducaoRecarga: reducaoRecarga ?? this.reducaoRecarga,
+      bonusDomar: bonusDomar ?? this.bonusDomar,
       equipamento: equipamento ?? this.equipamento,
       pocoes: pocoes ?? this.pocoes,
       mochila: mochila ?? this.mochila,
@@ -310,6 +331,9 @@ class Heroi {
     'bonusPv': bonusPv,
     'bonusAtq': bonusAtq,
     'bonusDef': bonusDef,
+    'bonusCuraFogueira': bonusCuraFogueira,
+    'reducaoRecarga': reducaoRecarga,
+    'bonusDomar': bonusDomar,
     'equipamento': equipamento.toJson(),
     'pocoes': pocoes,
     'mochila': [for (final item in mochila) item.toJson()],
@@ -330,6 +354,9 @@ class Heroi {
           bonusPv == other.bonusPv &&
           bonusAtq == other.bonusAtq &&
           bonusDef == other.bonusDef &&
+          bonusCuraFogueira == other.bonusCuraFogueira &&
+          reducaoRecarga == other.reducaoRecarga &&
+          bonusDomar == other.bonusDomar &&
           equipamento == other.equipamento &&
           pocoes == other.pocoes &&
           _listasIguais(mochila, other.mochila) &&
@@ -346,6 +373,9 @@ class Heroi {
     bonusPv,
     bonusAtq,
     bonusDef,
+    bonusCuraFogueira,
+    reducaoRecarga,
+    bonusDomar,
     equipamento,
     pocoes,
     Object.hashAll(mochila),

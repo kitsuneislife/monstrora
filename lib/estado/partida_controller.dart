@@ -386,7 +386,7 @@ class PartidaController extends Notifier<Partida?> {
         atual.heroi.iscas <= 0) {
       return null;
     }
-    return combate.chanceDomar(atual.monstro);
+    return combate.chanceDomar(atual.monstro, bonus: atual.heroi.bonusDomar);
   }
 
   /// Criatura recém-domada aguardando decisão quando a equipe já estava cheia.
@@ -718,7 +718,9 @@ class PartidaController extends Notifier<Partida?> {
       for (final criatura in heroi.equipe)
         () {
           final pvMax = heroi.pvMaxDe(criatura);
-          final cura = (pvMax * Regras.curaFogueiraFracao).round();
+          final cura =
+              (pvMax * (Regras.curaFogueiraFracao + heroi.bonusCuraFogueira))
+                  .round();
           final novoPv = min(pvMax, criatura.pv + cura);
           totalCurado += novoPv - criatura.pv;
           return criatura.copyWith(pv: novoPv);

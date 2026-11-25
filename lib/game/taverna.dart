@@ -271,6 +271,13 @@ Heroi heroiInicial(Meta meta, {Elemento inicial = Elemento.fogo}) {
       meta.nivelDe(Melhoria.bracoForte) * Regras.bonusAtqBracoForte;
   final bonusDef =
       meta.nivelDe(Melhoria.peleGrossa) * Regras.bonusDefPeleGrossa;
+  final bonusCuraFogueira =
+      meta.nivelDe(Melhoria.brasaAcolhedora) * Regras.bonusCuraBrasaAcolhedora;
+  final reducaoRecarga =
+      meta.nivelDe(Melhoria.instintoSelvagem) *
+      Regras.bonusRecargaInstintoSelvagem;
+  final bonusDomar =
+      meta.nivelDe(Melhoria.lacoFirme) * Regras.bonusDomarLacoFirme;
   final pocoes =
       Regras.pocoesIniciais +
       meta.nivelDe(Melhoria.mochilaVelha) * Regras.bonusPocaoMochilaVelha;
@@ -285,6 +292,9 @@ Heroi heroiInicial(Meta meta, {Elemento inicial = Elemento.fogo}) {
     bonusPv: bonusPv,
     bonusAtq: bonusAtq,
     bonusDef: bonusDef,
+    bonusCuraFogueira: bonusCuraFogueira,
+    reducaoRecarga: reducaoRecarga,
+    bonusDomar: bonusDomar,
     pocoes: pocoes,
   );
 }
