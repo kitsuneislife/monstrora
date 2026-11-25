@@ -190,6 +190,7 @@ abstract final class Regras {
   static const int maldicaoForteAtq = 2; // provisório D-07
 
   // Taverna (meta-progressão)
+  static const int investimentoTier2 = 3;
   static const List<int> custosCoracaoDePedra = [20, 40, 80];
   static const int bonusPvCoracaoDePedra = 5;
   static const List<int> custosBracoForte = [30, 60, 120];
@@ -202,6 +203,12 @@ abstract final class Regras {
   static const int bonusPocaoMochilaVelha = 1;
   static const List<int> custosBolsaDeIscas = [40, 80];
   static const int bonusIscaBolsaDeIscas = 1;
+  static const List<int> custosBrasaAcolhedora = [60, 120];
+  static const double bonusCuraBrasaAcolhedora = 0.15;
+  static const List<int> custosInstintoSelvagem = [180];
+  static const int bonusRecargaInstintoSelvagem = 1;
+  static const List<int> custosLacoFirme = [70, 140];
+  static const double bonusDomarLacoFirme = 0.05;
 
   // Feitiço Livre
   static int poderBaseFeitico(int andar) => 6 + 2 * andar;

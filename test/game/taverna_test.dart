@@ -23,7 +23,7 @@ Item _criarItem({
 }
 
 Meta _metaComTodasMelhoriasMax() {
-  var meta = const Meta(ouro: 1000);
+  var meta = const Meta(ouro: 2000);
   for (final melhoria in Melhoria.values) {
     for (var i = 0; i < melhoria.nivelMaximo; i++) {
       meta = comprar(meta, melhoria);
