@@ -73,6 +73,7 @@ flutter:
     - assets/arte/
     - assets/sfx/
     - assets/musica/
+    - assets/criaturas/
     - assets/fallback.json
     - assets/sugestoes.json
 
