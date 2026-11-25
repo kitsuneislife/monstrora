@@ -13,7 +13,7 @@ Atualizado: 24/11/2026.
 
 ## Próximo passo
 
-- Agora (24/11 noite): replanejamento no fim de [F8-domador.md](tasks/F8-domador.md). Feitiço Livre e IA congelados (F8f); estratégia e dificuldade (F8g); Bestiário (F8h). F8b e F8c mescladas; `main` com 424 testes verdes.
+- Agora: F8f (Feitiço e IA congelados), F8g (traços, elites, balanço mais duro) e F8h (Bestiário e marcos de coleção) mescladas; `main` com 448 testes verdes e build web ok. Falta T8.10 (top bar de 1 linha), T8.14 (playtest web) e T8.15 (build e roteiro da demo sem o Feitiço). Ver o fim de [F8-domador.md](tasks/F8-domador.md).
 
 0. F8 bloco A (regras de equipe, tipos, intenção, simulador com 2 bots), na ordem de [F8-domador.md](tasks/F8-domador.md). Antes: confirmar a data e as decisões abertas do estudo.
 1. Humano: T0.03 (provedor OpenAI-compatible, `config/ia.local.json`) e rodar o spike para fechar a T0.04.
@@ -25,7 +25,7 @@ Atualizado: 24/11/2026.
 
 - Provedor e modelo do adaptador ainda não escolhidos (T0.03/T0.04); chave de dev fica no binário até o T7.01.
 - Atraso: calendário previa F5 hoje (23/11) e F4 ontem; F7 e apresentação em 24–25/11 deixam pouca folga. Corte do README vale (T5.09 recorde, depois T6.01–T6.05).
-- Combate atual sem decisão [measured]: 2% de vitória na 1ª partida, 45% morrem no chefe, ~11 turnos por partida inteira. A F8 resolve; o balanço sai do simulador (`tool/simulacao/`).
+- Balanço da F8g bate as metas no simulador (esperto 22% na 1ª partida, burro 0%) [measured]; falta confirmar com gente jogando (T8.14).
 - F8 refaz `combate.dart` e o controller com 3,5 dias de prazo; corte pelo fim do plano.
 - Alinhamento das partes do monstro (plano B: `montagemLivre = false`).
 - Wi-Fi da apresentação (fallback local + vídeo de backup).

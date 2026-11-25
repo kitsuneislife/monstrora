@@ -208,7 +208,9 @@ Decisão do Kit: congelar o Feitiço Livre (Comando livre) e a IA remota, sem ap
 |---|---|---|---|
 | F8f | hydrogen | flags em `recursosProvider`; Feitiço e IA fora da UI | [brief](../handoff/2026-11-24-f8f-congelar-ia.md) |
 | F8g | neon | traços de monstro (Blindado, Espinhoso, Regenera, Furioso, Oportunista), salas de elite, metas mais duras no simulador | [brief](../handoff/2026-11-24-f8g-estrategia.md) |
-| F8h | hydrogen, depois da F8f | Bestiário: espécies vistas e domadas na `Meta`, marcos de coleção | brief a escrever |
+| F8h | hydrogen, depois da F8f | Bestiário: espécies vistas e domadas na `Meta`, marcos de coleção | [brief](../handoff/2026-11-24-f8h-bestiario.md) |
 | T8.10 | depois | top bar de 1 linha | — |
 
-Metas novas da T8.13: combate comum em 4 a 6 turnos; esperto vence 15 a 25% na 1ª partida e tem a 1ª vitória até a 6ª; burro abaixo da metade; o esperto termina com 2 ou mais criaturas em 60% das partidas.
+F8f, F8g e F8h mescladas em 24/11; com elas, T8.12 e T8.13 estão feitas e a T8.11 fica congelada junto com o Comando livre. Falta: T8.10 (top bar), T8.14 (playtest) e T8.15 (build e demo, sem o Feitiço).
+
+Metas novas da T8.13 (batidas, ver [balanço](../log/2026-11-24-balanco-f8g.md)): combate comum em 4 a 6 turnos; esperto vence 15 a 25% na 1ª partida e tem a 1ª vitória até a 6ª; burro abaixo da metade; o esperto termina com 2 ou mais criaturas em 60% das partidas.
