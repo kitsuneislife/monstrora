@@ -4,14 +4,14 @@ import 'package:masmorra_viva/main.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Exibe o título Masmorra Viva na tela inicial', (
+  testWidgets('Exibe o título Monstrora na tela inicial', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const ProviderScope(child: MasmorraVivaApp()));
 
     expect(
       find.byWidgetPredicate(
-        (w) => w is Semantics && w.properties.label == 'Masmorra Viva',
+        (w) => w is Semantics && w.properties.label == 'Monstrora',
       ),
       findsOneWidget,
     );

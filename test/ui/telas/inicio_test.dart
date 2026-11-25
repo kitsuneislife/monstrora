@@ -30,7 +30,7 @@ void main() {
 
         expect(
           find.byWidgetPredicate(
-            (w) => w is Semantics && w.properties.label == 'Masmorra Viva',
+            (w) => w is Semantics && w.properties.label == 'Monstrora',
           ),
           findsOneWidget,
         );

@@ -13,7 +13,7 @@ class MasmorraVivaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Masmorra Viva',
+      title: 'Monstrora',
       debugShowCheckedModeBanner: false,
       theme: criarTemaMasmorra(),
       initialRoute: rotaInicial,

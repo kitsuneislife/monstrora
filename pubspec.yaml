@@ -69,6 +69,7 @@ flutter:
   assets:
     - assets/monstros/
     - assets/icones/
+    - assets/arte/
     - assets/sfx/
     - assets/fallback.json
     - assets/sugestoes.json

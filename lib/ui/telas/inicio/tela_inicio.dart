@@ -40,6 +40,7 @@ class TelaInicio extends ConsumerWidget {
       body: FundoMasmorra(
         child: Stack(
           children: [
+            const Positioned.fill(child: _ArteFundo()),
             const Positioned.fill(child: _BrilhoPalco()),
             SafeArea(
               child: Padding(
@@ -139,6 +140,43 @@ class TelaInicio extends ConsumerWidget {
   }
 }
 
+/// Arte do salão da masmorra (gerada no Gemini, ver `assets/arte/README.md`)
+/// com um véu escuro embaixo para o elenco e os botões se destacarem.
+class _ArteFundo extends StatelessWidget {
+  const _ArteFundo();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/arte/fundo_inicio.jpg',
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            filterQuality: FilterQuality.medium,
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0, 0.55, 1],
+                colors: [
+                  CoresJogo.noiteBase.withValues(alpha: 0),
+                  CoresJogo.noiteBase.withValues(alpha: 0.1),
+                  CoresJogo.noiteBase.withValues(alpha: 0.75),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Halo atrás do elenco para dar profundidade ao cartaz.
 class _BrilhoPalco extends StatelessWidget {
   const _BrilhoPalco();
@@ -171,25 +209,17 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) {
     final logo = Semantics(
       header: true,
-      label: 'Masmorra Viva',
+      label: 'Monstrora',
       child: ExcludeSemantics(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextoContornado(
-              'MASMORRA',
-              contorno: Matizes.navy.edge,
-              tamanho: 46,
-              alinhamento: TextAlign.center,
-            ),
-            Transform.rotate(
-              angle: -0.05,
-              child: TextoContornado(
-                'VIVA',
-                contorno: Matizes.gold.edge,
-                cor: Matizes.gold.top,
-                tamanho: 68,
-                alinhamento: TextAlign.center,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Image.asset(
+                'assets/arte/logo.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.medium,
               ),
             ),
             const SizedBox(height: Espaco.s2),
