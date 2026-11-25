@@ -342,5 +342,27 @@ void main() {
         }
       },
     );
+
+    test(
+      'catalogoMonstros e catalogoChefes preservam ordem do JSON sem repetir',
+      () {
+        final fonte = FonteLocal(jsonFallback, Rng(42));
+        final monstrosJson = (dadosFallback['monstros'] as List)
+            .map((e) => (e as Map)['nome'] as String)
+            .toList();
+        final chefesJson = (dadosFallback['chefes'] as List)
+            .map((e) => (e as Map)['nome'] as String)
+            .toList();
+
+        expect(
+          fonte.catalogoMonstros.map((m) => m.nome).toList(),
+          equals(monstrosJson),
+        );
+        expect(
+          fonte.catalogoChefes.map((c) => c.nome).toList(),
+          equals(chefesJson),
+        );
+      },
+    );
   });
 }

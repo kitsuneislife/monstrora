@@ -388,7 +388,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.bySemanticsLabel('Descer à masmorra'), findsOneWidget);
-        expect(find.bySemanticsLabel('Codex'), findsOneWidget);
+        expect(find.bySemanticsLabel('Bestiário'), findsOneWidget);
         expect(
           find.bySemanticsLabel('Comprar Coração de Pedra por 20 de ouro'),
           findsOneWidget,

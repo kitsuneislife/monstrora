@@ -222,4 +222,10 @@ abstract final class Regras {
 
   // Codex
   static const int vagasCodex = 12; // provisório
+
+  // Bestiário e coleção (F8h)
+  static const List<int> marcosColecao = [3, 6, 10, 15];
+  static const List<int> ouroMarcoColecao = [25, 50, 100, 200];
+  static const int metaIscaMarcoColecao = 6;
+  static const int bonusIscaMarcoColecao = 1;
 }

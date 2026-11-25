@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-hydrogen-medium`) | Date: 2026-11-24
 - Branch: agy/f8h-bestiario (base: main @ 297b528)
 - Worktree: `.worktrees/agy-f8h-bestiario`
-- Status: open
+- Status: done
 
 ## Goal
 Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras`.
@@ -67,3 +67,24 @@ Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras`.
 - Commits em Conventional Commits, em inglês, atômicos, sem linhas de coautoria.
 
 ## Result (Gemini fills this in)
+
+### Changed files
+- `lib/game/modelos/meta.dart`: added `especiesVistas` and `especiesDomadas` (`Set<String>`), `copyWith`, sorted JSON serialization, empty-set migration in `fromJson`, and equality/hashCode.
+- `lib/game/regras.dart`: added `marcosColecao`, `ouroMarcoColecao`, `metaIscaMarcoColecao`, and `bonusIscaMarcoColecao`.
+- `lib/game/colecao.dart`: added `MarcoColecao`, `marcosAlcancados`, `proximoMarco`, `bonusIscaColecao`, `EntradaBestiario`, and `montarCatalogoBestiario`.
+- `lib/game/taverna.dart`: added `bonusIscaColecao(meta)` to `heroiInicial`.
+- `lib/estado/meta_controller.dart`: added `registrarVista` and `registrarDomada` returning newly reached `MarcoColecao`s, crediting milestone gold, and persisting.
+- `lib/estado/partida_controller.dart`: called `registrarVista` on combat entry (monster and boss), `registrarDomada` on starter selection, direct tame, and `soltarParaDomar`, and exposed `ultimoMarcoColecaoOuro`.
+- `lib/ia/fonte_local.dart`: added `catalogoMonstros` and `catalogoChefes` preserving fallback JSON order without duplicates.
+- `lib/ui/telas/codex/tela_codex.dart`: added `Criaturas` and `Itens` tabs, top counter (`Domadas X de N`), next milestone bar, 3-column `MonstroMontado` grid (silhouette / grayscale / color+element), and detail bottom sheet.
+- `lib/ui/telas/taverna/tela_taverna.dart`: renamed `Codex` button label and semantics to `Bestiário`.
+- `lib/ui/telas/combate/folha_vitoria.dart` & `lib/ui/telas/combate/tela_combate.dart`: passed `ultimoMarcoColecaoOuro` and rendered `Marco de coleção: +N de ouro` when > 0.
+- `test/`: added `test/game/colecao_test.dart`, `test/estado/meta_controller_test.dart`, and updated `modelos_test.dart`, `fonte_local_test.dart`, `codex_test.dart`, `taverna_test.dart`, `folha_vitoria_test.dart`, and `acessibilidade_test.dart`.
+
+### Verification
+- `bash tool/check.sh`: passed (`dart format` 170 files 0 changed, `flutter analyze` no issues, `flutter test` 436 tests passed).
+- `flutter build web --release`: passed (`Built build/web` in 52.6s).
+
+### Deviations / Notes
+- `lib/ia/fonte_local.dart`: exposed `catalogoChefes` in addition to `catalogoMonstros` because `_chefes` is private to `FonteLocal` and the Bestiário requires bosses at the end of the catalog.
+- `test/ui/acessibilidade_test.dart`: updated the tavern semantics expectation from `'Codex'` to `'Bestiário'`.

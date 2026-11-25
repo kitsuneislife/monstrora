@@ -358,6 +358,8 @@ void main() {
               dataIso: '2026-11-19T12:00:00Z',
             ),
           ],
+          especiesVistas: {'Golem de Pudim', 'Brasinha'},
+          especiesDomadas: {'Brasinha'},
           recorde: RecordeMeta(
             maiorAndar: 8,
             partidasJogadas: 5,
@@ -373,11 +375,22 @@ void main() {
           ),
         );
 
-        final metaRestaurada = Meta.fromJson(_redecodificar(meta.toJson()));
+        final json = meta.toJson();
+        expect(json['especiesVistas'], ['Brasinha', 'Golem de Pudim']);
+        expect(json['especiesDomadas'], ['Brasinha']);
+
+        final metaRestaurada = Meta.fromJson(_redecodificar(json));
         expect(metaRestaurada, meta);
         expect(metaRestaurada.hashCode, meta.hashCode);
         expect(metaRestaurada.nivelDe(Melhoria.coracaoDePedra), 2);
         expect(const Meta.inicial(), const Meta());
+
+        final semCamposBestiario = Map<String, dynamic>.from(json)
+          ..remove('especiesVistas')
+          ..remove('especiesDomadas');
+        final migrada = Meta.fromJson(_redecodificar(semCamposBestiario));
+        expect(migrada.especiesVistas, isEmpty);
+        expect(migrada.especiesDomadas, isEmpty);
       },
     );
 
