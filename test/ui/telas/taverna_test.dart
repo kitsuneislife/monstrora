@@ -50,6 +50,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Toca no nó da árvore de melhorias cujo rótulo começa com [nome].
+  Future<void> tocarNo(WidgetTester tester, String nome) async {
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            w.properties.button == true &&
+            (w.properties.label ?? '').startsWith('$nome, nível'),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
   group('TelaTaverna', () {
     testWidgets(
       'comprar melhoria desconta ouro e sobe nível; sem ouro botão fica desabilitado com Faltam N de ouro',
@@ -64,8 +77,9 @@ void main() {
         await abrirAba(tester, 'Melhorias');
 
         expect(find.text('Coração de Pedra'), findsOneWidget);
-        expect(find.text('Faltam 5 de ouro'), findsWidgets);
 
+        await tocarNo(tester, 'Braço Forte');
+        expect(find.text('Faltam 5 de ouro'), findsWidgets);
         final botaoBracoForte = find.byWidgetPredicate(
           (w) =>
               w is Chunk &&
@@ -73,6 +87,7 @@ void main() {
         );
         expect(tester.widget<Chunk>(botaoBracoForte).habilitado, isFalse);
 
+        await tocarNo(tester, 'Coração de Pedra');
         final botaoCoracao = find.byWidgetPredicate(
           (w) =>
               w is Chunk &&
@@ -112,6 +127,7 @@ void main() {
         await tester.pumpWidget(criarApp(container));
         await tester.pumpAndSettle();
         await abrirAba(tester, 'Melhorias');
+        await tocarNo(tester, 'Mochila Velha');
 
         expect(
           find.byWidgetPredicate((w) => w is Selo && w.texto == 'Tem'),

@@ -55,7 +55,7 @@ class _TelaTavernaState extends ConsumerState<TelaTaverna> {
   Widget build(BuildContext context) {
     final semMovimento = reduzirMovimento(context, ref: ref);
     final conteudo = switch (_aba) {
-      AbaTaverna.melhorias => const AbaMelhorias(),
+      AbaTaverna.melhorias => AbaMelhorias(semMovimento: semMovimento),
       AbaTaverna.descer => AbaDescer(semMovimento: semMovimento),
       AbaTaverna.bestiario => const TelaCodex(embutida: true),
     };
