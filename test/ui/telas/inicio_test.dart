@@ -65,7 +65,7 @@ void main() {
     );
 
     testWidgets(
-      'folha de configurações atualiza os 4 toggles no configProvider',
+      'folha de configurações atualiza os 5 toggles no configProvider',
       (tester) async {
         final container = ProviderContainer();
         addTearDown(container.dispose);
@@ -97,6 +97,7 @@ void main() {
 
         await tester.tap(find.text('Reduzir movimento'));
         await tester.tap(find.text('Som'));
+        await tester.tap(find.text('Música'));
         await tester.tap(find.text('Vibração'));
         await tester.tap(find.text('Voz do chefe'));
         await tester.pumpAndSettle();
@@ -106,6 +107,7 @@ void main() {
           const ConfigJogo(
             reduzirMovimento: true,
             som: false,
+            musica: false,
             vibracao: false,
             voz: false,
           ),

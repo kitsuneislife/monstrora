@@ -16,6 +16,11 @@ class ConfigController extends Notifier<ConfigJogo> {
     state = state.copyWith(som: valor);
   }
 
+  /// Ativa ou desativa a música de fundo.
+  void definirMusica(bool valor) {
+    state = state.copyWith(musica: valor);
+  }
+
   /// Ativa ou desativa o feedback tátil.
   void definirVibracao(bool valor) {
     state = state.copyWith(vibracao: valor);

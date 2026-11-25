@@ -1,9 +1,15 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masmorra_viva/app/musica_rotas.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
+import 'package:masmorra_viva/estado/partida_controller.dart';
+import 'package:masmorra_viva/servicos/musica.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Widget raiz da aplicação com tema oficial e navegação linear simples.
-class MasmorraVivaApp extends StatelessWidget {
+class MasmorraVivaApp extends ConsumerStatefulWidget {
   /// Cria o app iniciando na [rotaInicial] informada.
   const MasmorraVivaApp({super.key, this.rotaInicial = Rotas.inicio});
 
@@ -11,13 +17,52 @@ class MasmorraVivaApp extends StatelessWidget {
   final String rotaInicial;
 
   @override
+  ConsumerState<MasmorraVivaApp> createState() => _MasmorraVivaAppState();
+}
+
+class _MasmorraVivaAppState extends ConsumerState<MasmorraVivaApp> {
+  late final ObservadorMusica _observador = ObservadorMusica(
+    salaAtual: () => ref.read(partidaProvider)?.salaAtual?.tipo,
+    aoMudarTrilha: (trilha) =>
+        unawaited(ref.read(musicaProvider).tocar(trilha)),
+  );
+  late final AppLifecycleListener _ciclo = AppLifecycleListener(
+    onShow: () => _primeiroPlano(ativo: true),
+    onHide: () => _primeiroPlano(ativo: false),
+  );
+
+  void _primeiroPlano({required bool ativo}) {
+    unawaited(ref.read(musicaProvider).definirPrimeiroPlano(ativo: ativo));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _ciclo;
+  }
+
+  @override
+  void dispose() {
+    _ciclo.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Monstrora',
       debugShowCheckedModeBanner: false,
       theme: criarTemaMasmorra(),
-      initialRoute: rotaInicial,
+      initialRoute: widget.rotaInicial,
       onGenerateRoute: gerarRota,
+      navigatorObservers: [_observador],
+      // A web só libera áudio depois de um gesto: cada toque retoma a faixa
+      // que ficou pendente (no-op quando ela já toca).
+      builder: (context, child) => Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => unawaited(ref.read(musicaProvider).retomar()),
+        child: child,
+      ),
     );
   }
 }

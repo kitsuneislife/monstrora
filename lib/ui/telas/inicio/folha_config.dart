@@ -51,6 +51,12 @@ class FolhaConfig extends ConsumerWidget {
                 ),
                 const SizedBox(height: Espaco.s2),
                 _LinhaToggle(
+                  rotulo: 'Música',
+                  valor: config.musica,
+                  aoAlterar: controlador.definirMusica,
+                ),
+                const SizedBox(height: Espaco.s2),
+                _LinhaToggle(
                   rotulo: 'Vibração',
                   valor: config.vibracao,
                   aoAlterar: controlador.definirVibracao,

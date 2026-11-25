@@ -202,10 +202,11 @@ class RecordeMeta {
 
 /// Preferências persistentes de acessibilidade e feedback do jogador.
 class ConfigJogo {
-  /// Cria configurações de jogo com som, vibração e voz ativos por padrão.
+  /// Cria configurações de jogo com som, música, vibração e voz ativos.
   const ConfigJogo({
     this.reduzirMovimento = false,
     this.som = true,
+    this.musica = true,
     this.vibracao = true,
     this.voz = true,
   });
@@ -215,6 +216,7 @@ class ConfigJogo {
     return ConfigJogo(
       reduzirMovimento: json['reduzirMovimento'] as bool? ?? false,
       som: json['som'] as bool? ?? true,
+      musica: json['musica'] as bool? ?? true,
       vibracao: json['vibracao'] as bool? ?? true,
       voz: json['voz'] as bool? ?? true,
     );
@@ -226,6 +228,9 @@ class ConfigJogo {
   /// Habilita efeitos sonoros.
   final bool som;
 
+  /// Habilita a música de fundo.
+  final bool musica;
+
   /// Habilita resposta tátil.
   final bool vibracao;
 
@@ -236,12 +241,14 @@ class ConfigJogo {
   ConfigJogo copyWith({
     bool? reduzirMovimento,
     bool? som,
+    bool? musica,
     bool? vibracao,
     bool? voz,
   }) {
     return ConfigJogo(
       reduzirMovimento: reduzirMovimento ?? this.reduzirMovimento,
       som: som ?? this.som,
+      musica: musica ?? this.musica,
       vibracao: vibracao ?? this.vibracao,
       voz: voz ?? this.voz,
     );
@@ -251,6 +258,7 @@ class ConfigJogo {
   Map<String, dynamic> toJson() => {
     'reduzirMovimento': reduzirMovimento,
     'som': som,
+    'musica': musica,
     'vibracao': vibracao,
     'voz': voz,
   };
@@ -262,11 +270,12 @@ class ConfigJogo {
           runtimeType == other.runtimeType &&
           reduzirMovimento == other.reduzirMovimento &&
           som == other.som &&
+          musica == other.musica &&
           vibracao == other.vibracao &&
           voz == other.voz;
 
   @override
-  int get hashCode => Object.hash(reduzirMovimento, som, vibracao, voz);
+  int get hashCode => Object.hash(reduzirMovimento, som, musica, vibracao, voz);
 }
 
 /// Estado persistente de meta-progressão entre partidas.
