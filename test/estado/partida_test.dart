@@ -207,6 +207,84 @@ void main() {
 
       controller.definirMeta(const Meta.inicial());
       expect(container.read(metaProvider), const Meta.inicial());
+
+      controller.adicionarOuro(500);
+      expect(
+        () => controller.comprarMelhoria(Melhoria.brasaAcolhedora),
+        throwsStateError,
+      );
+    });
+
+    test('descansar na fogueira aplica bonusCuraFogueira e respeita pvMax', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      container
+          .read(metaProvider.notifier)
+          .definirMeta(
+            const Meta(
+              niveisMelhorias: {
+                Melhoria.coracaoDePedra: 3,
+                Melhoria.brasaAcolhedora: 2,
+              },
+            ),
+          );
+
+      final ctl = container.read(partidaProvider.notifier);
+      ctl.iniciarCombateFixo(semente: 42, andar: 7, pocoes: 0);
+      final inicial = container.read(partidaProvider)!;
+      final pvMax = inicial.heroi.pvMax;
+      expect(inicial.heroi.bonusCuraFogueira, closeTo(0.30, 1e-9));
+      final esperado = (pvMax * (Regras.curaFogueiraFracao + 0.30)).round();
+
+      // Recebe dano até faltar mais que a cura total para validar o valor exato.
+      while (container.read(partidaProvider)!.heroi.pv > pvMax - esperado &&
+          !container.read(partidaProvider)!.terminada) {
+        ctl.atacar();
+      }
+      final pvAntes = container.read(partidaProvider)!.heroi.pv;
+      expect(pvAntes, greaterThan(0));
+      expect(pvAntes, lessThanOrEqualTo(pvMax - esperado));
+
+      final curado = ctl.descansar();
+      expect(curado, esperado);
+      expect(container.read(partidaProvider)!.heroi.pv, pvAntes + esperado);
+
+      // Novo descanso próximo ao máximo respeita o teto pvMax.
+      final faltavaParaMax = pvMax - container.read(partidaProvider)!.heroi.pv;
+      final curadoTeto = ctl.descansar();
+      expect(curadoTeto, faltavaParaMax);
+      expect(container.read(partidaProvider)!.heroi.pv, pvMax);
+    });
+
+    test('chanceDomarAtual soma bonusDomar do herói', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      container
+          .read(metaProvider.notifier)
+          .definirMeta(
+            const Meta(
+              niveisMelhorias: {
+                Melhoria.bolsaDeIscas: 2,
+                Melhoria.mochilaVelha: 1,
+                Melhoria.lacoFirme: 2,
+              },
+            ),
+          );
+
+      final ctl = container.read(partidaProvider.notifier);
+      final partida = ctl.novaPartida(42);
+      final salaCombate = salasAlcancaveis(
+        partida.mapa,
+        null,
+      ).firstWhere((s) => s.tipo == TipoSala.combate);
+      ctl.entrarSala(salaCombate);
+
+      expect(
+        ctl.chanceDomarAtual,
+        closeTo(Regras.chanceDomarBase + 0.10, 0.0001),
+      );
     });
 
     test('PartidaController expõe chanceDomarAtual, domar sem loot e abrirBau com isca', () async {

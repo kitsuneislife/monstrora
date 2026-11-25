@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masmorra_viva/game/modelos/heroi.dart';
 import 'package:masmorra_viva/game/modelos/item.dart';
 import 'package:masmorra_viva/game/modelos/meta.dart';
 import 'package:masmorra_viva/game/regras.dart';
@@ -53,10 +54,117 @@ void main() {
       expect(Melhoria.bolsaDeIscas.custos, Regras.custosBolsaDeIscas);
       expect(Melhoria.bolsaDeIscas.nivelMaximo, 2);
 
+      expect(Melhoria.brasaAcolhedora.custos, Regras.custosBrasaAcolhedora);
+      expect(Melhoria.brasaAcolhedora.nivelMaximo, 2);
+
+      expect(Melhoria.instintoSelvagem.custos, Regras.custosInstintoSelvagem);
+      expect(Melhoria.instintoSelvagem.nivelMaximo, 1);
+
+      expect(Melhoria.lacoFirme.custos, Regras.custosLacoFirme);
+      expect(Melhoria.lacoFirme.nivelMaximo, 2);
+
       for (final melhoria in Melhoria.values) {
         expect(melhoria.nome, isNotEmpty);
         expect(melhoria.descricao, isNotEmpty);
       }
+    });
+
+    test('ramos, tiers e RamoInfo organizam todas as melhorias', () {
+      expect(Melhoria.coracaoDePedra.ramo, RamoMelhoria.vigor);
+      expect(Melhoria.peleGrossa.ramo, RamoMelhoria.vigor);
+      expect(Melhoria.brasaAcolhedora.ramo, RamoMelhoria.vigor);
+
+      expect(Melhoria.bracoForte.ramo, RamoMelhoria.garra);
+      expect(Melhoria.segundaFaisca.ramo, RamoMelhoria.garra);
+      expect(Melhoria.instintoSelvagem.ramo, RamoMelhoria.garra);
+
+      expect(Melhoria.bolsaDeIscas.ramo, RamoMelhoria.domador);
+      expect(Melhoria.mochilaVelha.ramo, RamoMelhoria.domador);
+      expect(Melhoria.lacoFirme.ramo, RamoMelhoria.domador);
+
+      for (final melhoria in Melhoria.values) {
+        final ehTier2 =
+            melhoria == Melhoria.brasaAcolhedora ||
+            melhoria == Melhoria.instintoSelvagem ||
+            melhoria == Melhoria.lacoFirme;
+        expect(melhoria.tier, ehTier2 ? 2 : 1);
+      }
+
+      expect(RamoMelhoria.vigor.nome, 'Vigor');
+      expect(RamoMelhoria.garra.nome, 'Garra');
+      expect(RamoMelhoria.domador.nome, 'Domador');
+      for (final ramo in RamoMelhoria.values) {
+        expect(ramo.lema, isNotEmpty);
+      }
+
+      expect(RamoMelhoria.vigor.melhorias, [
+        Melhoria.coracaoDePedra,
+        Melhoria.peleGrossa,
+        Melhoria.brasaAcolhedora,
+      ]);
+      expect(RamoMelhoria.garra.melhorias, [
+        Melhoria.bracoForte,
+        Melhoria.segundaFaisca,
+        Melhoria.instintoSelvagem,
+      ]);
+      expect(RamoMelhoria.domador.melhorias, [
+        Melhoria.bolsaDeIscas,
+        Melhoria.mochilaVelha,
+        Melhoria.lacoFirme,
+      ]);
+    });
+
+    test('resumoEfeito cobre níveis 0, 1 e máximo de cada melhoria', () {
+      for (final melhoria in Melhoria.values) {
+        expect(melhoria.resumoEfeito(0), '—');
+      }
+
+      expect(Melhoria.coracaoDePedra.resumoEfeito(1), '+5 PV');
+      expect(Melhoria.coracaoDePedra.resumoEfeito(2), '+10 PV');
+      expect(
+        Melhoria.coracaoDePedra.resumoEfeito(
+          Melhoria.coracaoDePedra.nivelMaximo,
+        ),
+        '+15 PV',
+      );
+
+      expect(Melhoria.bracoForte.resumoEfeito(1), '+1 ATQ');
+      expect(Melhoria.bracoForte.resumoEfeito(2), '+2 ATQ');
+      expect(
+        Melhoria.bracoForte.resumoEfeito(Melhoria.bracoForte.nivelMaximo),
+        '+3 ATQ',
+      );
+
+      expect(Melhoria.peleGrossa.resumoEfeito(1), '+1 DEF');
+      expect(
+        Melhoria.peleGrossa.resumoEfeito(Melhoria.peleGrossa.nivelMaximo),
+        '+3 DEF',
+      );
+
+      expect(Melhoria.segundaFaisca.resumoEfeito(1), '+1 feitiço');
+      expect(Melhoria.mochilaVelha.resumoEfeito(1), '+1 poção');
+
+      expect(Melhoria.bolsaDeIscas.resumoEfeito(1), '+1 isca');
+      expect(
+        Melhoria.bolsaDeIscas.resumoEfeito(Melhoria.bolsaDeIscas.nivelMaximo),
+        '+2 iscas',
+      );
+
+      expect(Melhoria.brasaAcolhedora.resumoEfeito(1), '+15% cura');
+      expect(
+        Melhoria.brasaAcolhedora.resumoEfeito(
+          Melhoria.brasaAcolhedora.nivelMaximo,
+        ),
+        '+30% cura',
+      );
+
+      expect(Melhoria.instintoSelvagem.resumoEfeito(1), '-1 recarga');
+
+      expect(Melhoria.lacoFirme.resumoEfeito(1), '+5% domar');
+      expect(
+        Melhoria.lacoFirme.resumoEfeito(Melhoria.lacoFirme.nivelMaximo),
+        '+10% domar',
+      );
     });
 
     test('bolsaDeIscas aumenta as iscas iniciais por nível', () {
@@ -141,6 +249,53 @@ void main() {
       );
     });
 
+    test('comprar lança StateError quando melhoria tier 2 está travada', () {
+      const metaTravada = Meta(
+        ouro: 500,
+        niveisMelhorias: {Melhoria.coracaoDePedra: 2},
+      );
+      expect(investidoNoRamo(metaTravada, RamoMelhoria.vigor), 2);
+      expect(desbloqueada(metaTravada, Melhoria.coracaoDePedra), isTrue);
+      expect(desbloqueada(metaTravada, Melhoria.brasaAcolhedora), isFalse);
+      expect(faltaParaDesbloquear(metaTravada, Melhoria.coracaoDePedra), 0);
+      expect(faltaParaDesbloquear(metaTravada, Melhoria.brasaAcolhedora), 1);
+
+      expect(
+        () => comprar(metaTravada, Melhoria.brasaAcolhedora),
+        throwsA(isA<StateError>()),
+      );
+
+      final destravada = comprar(metaTravada, Melhoria.peleGrossa);
+      expect(investidoNoRamo(destravada, RamoMelhoria.vigor), 3);
+      expect(desbloqueada(destravada, Melhoria.brasaAcolhedora), isTrue);
+      expect(faltaParaDesbloquear(destravada, Melhoria.brasaAcolhedora), 0);
+
+      final aposCompra = comprar(destravada, Melhoria.brasaAcolhedora);
+      expect(aposCompra.nivelDe(Melhoria.brasaAcolhedora), 1);
+      // Investimento no ramo soma apenas tier 1.
+      expect(investidoNoRamo(aposCompra, RamoMelhoria.vigor), 3);
+    });
+
+    test('Meta.fromJson carrega JSON antigo e ignora chaves desconhecidas', () {
+      final jsonAntigo = <String, dynamic>{
+        'ouro': 90,
+        'niveisMelhorias': {
+          'coracaoDePedra': 2,
+          'mochilaVelha': 1,
+          'melhoriaInexistenteFutura': 4,
+        },
+      };
+
+      final meta = Meta.fromJson(jsonAntigo);
+      expect(meta.ouro, 90);
+      expect(meta.nivelDe(Melhoria.coracaoDePedra), 2);
+      expect(meta.nivelDe(Melhoria.mochilaVelha), 1);
+      expect(meta.nivelDe(Melhoria.brasaAcolhedora), 0);
+      expect(meta.nivelDe(Melhoria.instintoSelvagem), 0);
+      expect(meta.nivelDe(Melhoria.lacoFirme), 0);
+      expect(meta.niveisMelhorias, hasLength(2));
+    });
+
     test('comprar preserva outros dados da meta e mantém mapa imutável', () {
       const entrada = EntradaCodex(
         id: 'lend_1',
@@ -180,6 +335,9 @@ void main() {
       expect(heroi.atqEfetivo, Regras.atqInicial);
       expect(heroi.bonusDef, 0);
       expect(heroi.defEfetiva, Regras.defInicial);
+      expect(heroi.bonusCuraFogueira, 0);
+      expect(heroi.reducaoRecarga, 0);
+      expect(heroi.bonusDomar, 0);
       expect(heroi.pocoes, Regras.pocoesIniciais);
       expect(feiticosPorCombate(meta), Regras.feiticosBase);
     });
@@ -195,8 +353,25 @@ void main() {
       expect(heroi.atqEfetivo, 8);
       expect(heroi.bonusDef, 3);
       expect(heroi.defEfetiva, 4);
+      expect(heroi.bonusCuraFogueira, closeTo(0.30, 1e-9));
+      expect(heroi.reducaoRecarga, 1);
+      expect(heroi.bonusDomar, closeTo(0.10, 1e-9));
       expect(heroi.pocoes, 1);
       expect(feiticosPorCombate(metaMax), 2);
+
+      // Ida e volta em JSON preserva os três campos novos; JSON antigo assume 0.
+      final restaurado = Heroi.fromJson(heroi.toJson());
+      expect(restaurado, heroi);
+      expect(restaurado.hashCode, heroi.hashCode);
+
+      final jsonAntigo = Map<String, dynamic>.from(heroi.toJson())
+        ..remove('bonusCuraFogueira')
+        ..remove('reducaoRecarga')
+        ..remove('bonusDomar');
+      final antigo = Heroi.fromJson(jsonAntigo);
+      expect(antigo.bonusCuraFogueira, 0);
+      expect(antigo.reducaoRecarga, 0);
+      expect(antigo.bonusDomar, 0);
     });
   });
 
