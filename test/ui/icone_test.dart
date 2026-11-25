@@ -7,7 +7,7 @@ import 'package:masmorra_viva/ui/kit/icone.dart';
 
 void main() {
   test('todos os 28 ícones existem no disco com viewBox 64x64 válido', () {
-    expect(NomeIcone.values, hasLength(28));
+    expect(NomeIcone.values, hasLength(29));
 
     for (final nome in NomeIcone.values) {
       expect(nome.caminho, 'assets/icones/${nome.name}.svg');

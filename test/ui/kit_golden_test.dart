@@ -5,7 +5,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
+import 'package:masmorra_viva/game/iniciais.dart';
+import 'package:masmorra_viva/game/modelos/criatura.dart';
+import 'package:masmorra_viva/game/modelos/heroi.dart';
 import 'package:masmorra_viva/ui/kit/barra_status.dart';
+import 'package:masmorra_viva/ui/kit/barra_topo.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/fita.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
@@ -247,6 +251,74 @@ void main() {
         matchesGoldenFile('goldens/barra_status.png'),
       );
     });
+
+    testWidgets('BarraTopo com equipe cheia e com uma criatura', (
+      tester,
+    ) async {
+      const tamanho = Size(375, 200);
+      _configurarTela(tester, tamanho);
+      final chaveGolden = GlobalKey();
+      const cheia = Heroi(
+        equipe: [
+          Criatura(conteudo: inicialFogo, pv: 9, nivel: 3),
+          Criatura(conteudo: inicialGelo, pv: 30, nivel: 4, evoluida: true),
+          Criatura(conteudo: inicialTerra, pv: 0, nivel: 2),
+        ],
+        ativa: 1,
+        iscas: 2,
+        pocoes: 0,
+      );
+      const sozinha = Heroi(iscas: 3, pocoes: 1);
+
+      await tester.pumpWidget(
+        _enveloparParaGolden(
+          RepaintBoundary(
+            key: chaveGolden,
+            child: ColoredBox(
+              color: CoresJogo.noiteTopo,
+              child: SizedBox(
+                width: 375,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    BarraTopo(
+                      heroi: cheia,
+                      ouro: 1280,
+                      aoAbrirMochila: () {},
+                      reduzirMovimento: true,
+                    ),
+                    const SizedBox(height: Espaco.s4),
+                    const BarraTopo(
+                      heroi: sozinha,
+                      ouro: 0,
+                      reduzirMovimento: true,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          tamanho,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.bySemanticsLabel(RegExp(r'Geada, nível 4, .*ativa')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'Pedregulho, nível 2, desmaiada')),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Espaço livre na equipe'), findsNWidgets(2));
+      expect(find.bySemanticsLabel('2 iscas, 0 poções'), findsOneWidget);
+
+      await expectLater(
+        find.byKey(chaveGolden),
+        matchesGoldenFile('goldens/barra_topo.png'),
+      );
+    });
   });
 
   group('VitrineKit smoke tests', () {
@@ -305,8 +377,8 @@ void main() {
           expect(find.text(raridade), findsWidgets);
         }
 
-        // Todos os 28 ícones SVG carregam e renderizam.
-        expect(NomeIcone.values, hasLength(28));
+        // Todos os 29 ícones SVG carregam e renderizam.
+        expect(NomeIcone.values, hasLength(29));
         for (final nome in NomeIcone.values) {
           expect(
             find.byWidgetPredicate((w) => w is Icone && w.nome == nome),

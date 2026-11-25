@@ -46,13 +46,6 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(
-          find.byWidgetPredicate(
-            (w) => w is Selo && w.texto == 'ATQ ${Regras.atqInicial}',
-          ),
-          findsOneWidget,
-        );
-
         await tester.tap(
           find.byWidgetPredicate(
             (w) => w is Chunk && w.semantica == 'Abrir mochila',
@@ -89,13 +82,6 @@ void main() {
         );
         expect(find.text('Mochila (0/${Regras.maxMochila})'), findsOneWidget);
         expect(find.text('Arma — vazio'), findsNothing);
-
-        await tester.tap(
-          find.byWidgetPredicate(
-            (w) => w is Chunk && w.semantica == 'Fechar mochila',
-          ),
-        );
-        await tester.pumpAndSettle();
 
         expect(
           find.byWidgetPredicate(

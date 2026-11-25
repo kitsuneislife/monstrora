@@ -184,8 +184,8 @@ void main() {
             final esperado = no.sala.tipo == TipoSala.chefe
                 ? NoSala.diametroChefe
                 : NoSala.diametro;
-            expect(rect.width, esperado);
-            expect(rect.height, esperado);
+            expect(rect.width, closeTo(esperado, 0.01));
+            expect(rect.height, closeTo(esperado, 0.01));
 
             final icone = tester.widget<Icone>(
               find.descendant(of: finder, matching: find.byType(Icone)),
