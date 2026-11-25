@@ -260,28 +260,15 @@ class _CabecalhoRamo extends StatelessWidget {
             BoxShadow(color: matiz.shade, offset: const Offset(0, 3)),
           ],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TextoContornado(
-              ramo.nome,
-              contorno: matiz.edge,
-              tamanho: 16,
-              maxLinhas: 1,
-            ),
-            Text(
-              ramo.lema,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: Fontes.texto,
-                fontWeight: FontWeight.w700,
-                fontSize: 10,
-                color: CoresJogo.branco.withValues(alpha: 0.9),
-              ),
-            ),
-          ],
+        alignment: Alignment.center,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: TextoContornado(
+            ramo.nome,
+            contorno: matiz.edge,
+            tamanho: 19,
+            maxLinhas: 1,
+          ),
         ),
       ),
     );

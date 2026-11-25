@@ -138,47 +138,50 @@ class _TopoHub extends ConsumerWidget {
             ),
             const SizedBox(width: Espaco.s2),
           ],
-          Flexible(
-            child: Semantics(
-              label:
-                  'Recorde: andar ${recorde.maiorAndar} de '
-                  '${Regras.totalAndares}',
-              excludeSemantics: true,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(
-                  Espaco.s2,
-                  Espaco.s1,
-                  Espaco.s3,
-                  Espaco.s1,
-                ),
-                decoration: BoxDecoration(
-                  color: Papel.hud,
-                  borderRadius: BorderRadius.circular(Raios.pill),
-                  border: Border.all(
-                    color: Matizes.purple.top.withValues(alpha: 0.5),
-                    width: Contornos.sm,
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Semantics(
+                label:
+                    'Recorde: andar ${recorde.maiorAndar} de '
+                    '${Regras.totalAndares}',
+                excludeSemantics: true,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(
+                    Espaco.s2,
+                    Espaco.s1,
+                    Espaco.s3,
+                    Espaco.s1,
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icone(NomeIcone.chefe, tamanho: 26),
-                    const SizedBox(width: Espaco.s2),
-                    Flexible(
-                      child: TextoContornado(
-                        'Andar ${recorde.maiorAndar}/${Regras.totalAndares}',
-                        contorno: Matizes.navy.edge,
-                        tamanho: 16,
-                        maxLinhas: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                  decoration: BoxDecoration(
+                    color: Papel.hud,
+                    borderRadius: BorderRadius.circular(Raios.pill),
+                    border: Border.all(
+                      color: Matizes.purple.top.withValues(alpha: 0.5),
+                      width: Contornos.sm,
                     ),
-                  ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icone(NomeIcone.chefe, tamanho: 26),
+                      const SizedBox(width: Espaco.s2),
+                      Flexible(
+                        child: TextoContornado(
+                          'Andar ${recorde.maiorAndar}/${Regras.totalAndares}',
+                          contorno: Matizes.navy.edge,
+                          tamanho: 16,
+                          maxLinhas: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: Espaco.s2),
           PilulaMoeda(valor: ouro),
         ],
       ),
