@@ -28,8 +28,8 @@ A evidência sobre a tela do Espelho em si é fraca (guias de jogador, nenhuma a
 | Tela | Decisão | Regra |
 |---|---|---|
 | Início | Tela-cartaz: logo em duas linhas com brilho, as três iniciais na frente, botão "Jogar" dourado embaixo, "Continuar" logo acima quando houver partida salva, engrenagem no canto. | 2, 6 |
-| Hub (antiga Taverna + Escolha inicial) | Uma tela, três abas embaixo: **Taverna** (melhorias) · **Descer** (centro, aba inicial) · **Bestiário**. Topo: recordes e ouro. Deslizar troca de aba. | 1, 2, 3 |
-| Descer | Vitrine da inicial: criatura grande num pedestal, nome e elemento, três fichas para trocar (e deslize), botão dourado "Descer" na zona do polegar. A escolha deixa de ser uma tela separada. | 1, 6 |
+| Hub (antiga Taverna + Escolha inicial) | Uma tela, três abas embaixo: **Taverna** (melhorias) · **Descer** (centro, aba inicial) · **Bestiário**. Topo: recordes e ouro. Troca de aba só por toque: o deslize ficou de fora porque brigaria com o carrossel da aba Descer. | 1, 2, 3 |
+| Descer | Vitrine da inicial: criatura grande num pedestal, nome e elemento, setas e três fichas para trocar, botão dourado "Descer" na zona do polegar. A escolha deixa de ser uma tela separada. | 1, 6 |
 | Taverna | Três ramos (Vigor, Garra, Domador) em colunas; cada nó mostra ícone, nível em pontinhos e custo; tier 2 trava até investir no ramo. Tocar abre o detalhe com o próximo nível e o botão de comprar; comprar tem pulo e brilho. | 4 |
 | Mapa | Nós opacos (fundo sólido por baixo do gradiente), linhas desenhadas por baixo, legenda curta dos tipos de sala. | 5 |
 | Combate | Mantém a estrutura; ações na faixa de baixo, hierarquia de cor (golpe principal mais forte), polimento de espaçamento. | 2 |

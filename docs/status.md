@@ -2,7 +2,7 @@
 
 > **Summary.** Masmorra Viva, entrega na sex 27/11/2026 (a confirmar). F0 a F6 mescladas em `main`. O playtest e o simulador mostraram um combate sem decisão; próximo é a F8, a virada para domador com equipe ([estudo](knowledge/estudo-domador.md), [plano](tasks/F8-domador.md)). IA por adaptador OpenAI-compatible, Firebase só se sobrar tempo.
 
-Atualizado: 24/11/2026.
+Atualizado: 25/11/2026.
 
 ## Estado
 
@@ -13,7 +13,8 @@ Atualizado: 24/11/2026.
 
 ## Próximo passo
 
-- Agora: F8f (Feitiço e IA congelados), F8g (traços, elites, balanço mais duro) e F8h (Bestiário e marcos de coleção) mescladas; `main` com 448 testes verdes e build web ok. Falta T8.10 (top bar de 1 linha), T8.14 (playtest web) e T8.15 (build e roteiro da demo sem o Feitiço). Ver o fim de [F8-domador.md](tasks/F8-domador.md).
+- Agora: redesign da UI feito em `main` (T8.10, ver [estudo](knowledge/estudo-ui.md)): Início, hub em abas, árvore de melhorias (F8i), mapa e arena de combate. A F8j (neon) conserta os testes de acessibilidade da árvore e o travamento da suíte completa depois de ~440 testes; até a mescla, `flutter test` inteiro não fecha [measured]. Rode `flutter test test/ui --timeout 90s` (153 de 154 passam; a falha restante é da F8j).
+- Antes: F8f (Feitiço e IA congelados), F8g (traços, elites, balanço mais duro) e F8h (Bestiário e marcos de coleção) mescladas; `main` com 448 testes verdes e build web ok. Falta T8.10 (top bar de 1 linha), T8.14 (playtest web) e T8.15 (build e roteiro da demo sem o Feitiço). Ver o fim de [F8-domador.md](tasks/F8-domador.md).
 
 0. F8 bloco A (regras de equipe, tipos, intenção, simulador com 2 bots), na ordem de [F8-domador.md](tasks/F8-domador.md). Antes: confirmar a data e as decisões abertas do estudo.
 1. Humano: T0.03 (provedor OpenAI-compatible, `config/ia.local.json`) e rodar o spike para fechar a T0.04.
@@ -26,6 +27,7 @@ Atualizado: 24/11/2026.
 - Provedor e modelo do adaptador ainda não escolhidos (T0.03/T0.04); chave de dev fica no binário até o T7.01.
 - Atraso: calendário previa F5 hoje (23/11) e F4 ontem; F7 e apresentação em 24–25/11 deixam pouca folga. Corte do README vale (T5.09 recorde, depois T6.01–T6.05).
 - Balanço da F8g bate as metas no simulador (esperto 22% na 1ª partida, burro 0%) [measured]; falta confirmar com gente jogando (T8.14).
+- Suíte completa trava depois de ~440 testes (último visto: `voz_test` tearDownAll); F8j investiga.
 - F8 refaz `combate.dart` e o controller com 3,5 dias de prazo; corte pelo fim do plano.
 - Alinhamento das partes do monstro (plano B: `montagemLivre = false`).
 - Wi-Fi da apresentação (fallback local + vídeo de backup).
