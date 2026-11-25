@@ -4,7 +4,7 @@
 
 | Arquivo | Origem | Tratamento |
 |---|---|---|
-| `fundo_inicio.jpg` | Gemini, 768x1376, prompt "vertical 9:16 mobile game title screen background ... magical underground dungeon ... navy #0A1440, indigo #2B3290" | JPEG q88 |
+| `fundo_inicio.jpg` | Gemini, edição do primeiro fundo (768x1376, prompt "vertical 9:16 mobile game title screen background ... magical underground dungeon ... navy #0A1440, indigo #2B3290") com as três iniciais (Geada, Brasinha, Pedregulho) de pé no chão | 130 px do teto cortados para o elenco ficar acima dos botões; JPEG q88 |
 | `logo.png` | Gemini, folha de 3 logos sobre branco; o do meio ("MONSTRORA") | recorte + fundo branco removido por flood fill a partir da borda (alpha suave na franja) |
 | `icone_app.png` | Gemini, monstro rosa de um olho espiando de um arco | close no rosto (recorte 620 px do original 1024), redimensionado para 1024 |
 

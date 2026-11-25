@@ -6,11 +6,7 @@ import 'package:masmorra_viva/app/recursos.dart';
 import 'package:masmorra_viva/app/rotas.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
-import 'package:masmorra_viva/estado/meta_controller.dart';
 import 'package:masmorra_viva/estado/partida_controller.dart';
-import 'package:masmorra_viva/game/iniciais.dart';
-import 'package:masmorra_viva/game/regras.dart';
-import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
@@ -23,8 +19,8 @@ final temPartidaSalvaProvider = Provider<bool>(
   (ref) => ref.watch(partidaSalvaProvider) != null,
 );
 
-/// Tela-cartaz do aplicativo: logo, as três iniciais e o botão de jogar na
-/// zona do polegar (ver `docs/knowledge/estudo-ui.md`).
+/// Tela-cartaz do aplicativo: logo no alto, a arte com as três iniciais no
+/// meio e o botão de jogar na zona do polegar (ver `docs/knowledge/estudo-ui.md`).
 class TelaInicio extends ConsumerWidget {
   /// Cria a tela inicial.
   const TelaInicio({super.key});
@@ -33,7 +29,6 @@ class TelaInicio extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final temPartidaSalva = ref.watch(temPartidaSalvaProvider);
     final iaRemota = ref.watch(recursosProvider.select((r) => r.iaRemota));
-    final recorde = ref.watch(metaProvider.select((m) => m.recorde));
     final semMovimento = reduzirMovimento(context, ref: ref);
 
     return Scaffold(
@@ -41,7 +36,6 @@ class TelaInicio extends ConsumerWidget {
         child: Stack(
           children: [
             const Positioned.fill(child: _ArteFundo()),
-            const Positioned.fill(child: _BrilhoPalco()),
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -78,21 +72,9 @@ class TelaInicio extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const Spacer(),
+                    const SizedBox(height: Espaco.s2),
                     _Logo(semMovimento: semMovimento),
                     const Spacer(),
-                    Expanded(
-                      flex: 5,
-                      child: _Elenco(semMovimento: semMovimento),
-                    ),
-                    const SizedBox(height: Espaco.s4),
-                    if (recorde.partidasJogadas > 0) ...[
-                      _LinhaRecorde(
-                        maiorAndar: recorde.maiorAndar,
-                        vitorias: recorde.vitorias,
-                      ),
-                      const SizedBox(height: Espaco.s3),
-                    ],
                     Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 340),
@@ -141,7 +123,7 @@ class TelaInicio extends ConsumerWidget {
 }
 
 /// Arte do salão da masmorra (gerada no Gemini, ver `assets/arte/README.md`)
-/// com um véu escuro embaixo para o elenco e os botões se destacarem.
+/// já com as três iniciais, e um véu escuro só no rodapé para os botões.
 class _ArteFundo extends StatelessWidget {
   const _ArteFundo();
 
@@ -154,7 +136,8 @@ class _ArteFundo extends StatelessWidget {
           Image.asset(
             'assets/arte/fundo_inicio.jpg',
             fit: BoxFit.cover,
-            alignment: Alignment.center,
+            // Telas largas cortam em cima e embaixo: favorece o elenco.
+            alignment: const Alignment(0, 0.35),
             filterQuality: FilterQuality.medium,
           ),
           DecoratedBox(
@@ -162,39 +145,16 @@ class _ArteFundo extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: const [0, 0.55, 1],
+                stops: const [0, 0.8, 1],
                 colors: [
                   CoresJogo.noiteBase.withValues(alpha: 0),
-                  CoresJogo.noiteBase.withValues(alpha: 0.1),
-                  CoresJogo.noiteBase.withValues(alpha: 0.75),
+                  CoresJogo.noiteBase.withValues(alpha: 0),
+                  CoresJogo.noiteBase.withValues(alpha: 0.7),
                 ],
               ),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Halo atrás do elenco para dar profundidade ao cartaz.
-class _BrilhoPalco extends StatelessWidget {
-  const _BrilhoPalco();
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0, 0.15),
-            radius: 0.75,
-            colors: [
-              Matizes.purple.base.withValues(alpha: 0.45),
-              Matizes.purple.base.withValues(alpha: 0),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -222,30 +182,6 @@ class _Logo extends StatelessWidget {
                 filterQuality: FilterQuality.medium,
               ),
             ),
-            const SizedBox(height: Espaco.s2),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Espaco.s3,
-                vertical: Espaco.s1,
-              ),
-              decoration: BoxDecoration(
-                color: Papel.hud,
-                borderRadius: BorderRadius.circular(Raios.pill),
-                border: Border.all(
-                  color: Matizes.purple.top.withValues(alpha: 0.6),
-                  width: Contornos.sm,
-                ),
-              ),
-              child: const Text(
-                'Dome monstros. Invente feitiços.',
-                style: TextStyle(
-                  fontFamily: Fontes.texto,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                  color: CoresJogo.branco,
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -259,129 +195,6 @@ class _Logo extends StatelessWidget {
           duration: Tempos.lendario ~/ 3,
           curve: Curves.easeOutBack,
         );
-  }
-}
-
-/// As três iniciais em cima de um pedestal comum, a do meio à frente.
-class _Elenco extends StatelessWidget {
-  const _Elenco({required this.semMovimento});
-
-  final bool semMovimento;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // A fileira ocupa ~2,1x a altura do monstro do meio: limita pela
-        // largura também, para caber em telas estreitas.
-        final alturaCentro = [
-          constraints.maxHeight * 0.78,
-          constraints.maxWidth / 2.2,
-          200.0,
-        ].reduce((a, b) => a < b ? a : b).clamp(60.0, 200.0);
-        final alturaLado = alturaCentro * 0.72;
-        final ordem = [
-          criaturasIniciais[1],
-          criaturasIniciais[0],
-          criaturasIniciais[2],
-        ];
-        return ExcludeSemantics(
-          child: Stack(
-            alignment: Alignment.bottomCenter,
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                bottom: 0,
-                child: Container(
-                  width: alturaCentro * 2.2,
-                  height: alturaCentro * 0.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(
-                      Radius.elliptical(alturaCentro * 1.1, alturaCentro * 0.1),
-                    ),
-                    color: Matizes.navy.shade.withValues(alpha: 0.75),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Matizes.purple.top.withValues(alpha: 0.45),
-                        blurRadius: 24,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (var i = 0; i < ordem.length; i++)
-                      Transform.translate(
-                        offset: Offset(
-                          i == 0
-                              ? alturaLado * 0.22
-                              : (i == 2 ? -alturaLado * 0.22 : 0),
-                          i == 1 ? alturaCentro * 0.02 : -alturaLado * 0.06,
-                        ),
-                        child: _entrada(
-                          MonstroMontado(
-                            aparencia: ordem[i].aparencia,
-                            tamanho: i == 1 ? alturaCentro : alturaLado,
-                            reduzirMovimento: semMovimento,
-                          ),
-                          atraso: i == 1 ? 0 : 1 + i,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _entrada(Widget filho, {required int atraso}) {
-    if (semMovimento) return filho;
-    return filho
-        .animate(delay: Tempos.pop * (atraso * 0.5))
-        .fadeIn(duration: Tempos.pop)
-        .moveY(
-          begin: 24,
-          end: 0,
-          duration: Tempos.pop * 2,
-          curve: Curves.easeOutBack,
-        );
-  }
-}
-
-class _LinhaRecorde extends StatelessWidget {
-  const _LinhaRecorde({required this.maiorAndar, required this.vitorias});
-
-  final int maiorAndar;
-  final int vitorias;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Icone(NomeIcone.chefe, tamanho: 20),
-        const SizedBox(width: Espaco.s2),
-        Text(
-          'Recorde: andar $maiorAndar de ${Regras.totalAndares}'
-          '${vitorias > 0 ? ' · $vitorias ${vitorias == 1 ? 'vitória' : 'vitórias'}' : ''}',
-          style: const TextStyle(
-            fontFamily: Fontes.texto,
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-            color: Papel.paper3,
-          ),
-        ),
-      ],
-    );
   }
 }
 
@@ -401,13 +214,11 @@ class _BotaoJogar extends StatelessWidget {
       semantica: 'Jogar',
       padding: const EdgeInsets.symmetric(vertical: Espaco.s4),
       onTap: onTap,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icone(NomeIcone.espada, tamanho: 34),
-          const SizedBox(width: Espaco.s3),
-          TextoContornado('Jogar', contorno: Matizes.gold.edge, tamanho: 30),
-        ],
+      child: TextoContornado(
+        'Jogar',
+        contorno: Matizes.gold.edge,
+        tamanho: 30,
+        alinhamento: TextAlign.center,
       ),
     );
     if (semMovimento) return botao;
