@@ -6,7 +6,7 @@
 
 - From: Claude (Opus) | To: Gemini (Antigravity) | Date: 2026-11-25
 - Branch: agy/f8j-testes-ui (base: main @ 90bc196)
-- Status: open
+- Status: done
 
 ## Goal
 1. `test/ui/acessibilidade_test.dart`, test "TelaTaverna com melhorias variadas
@@ -50,3 +50,19 @@
 - Conventional Commits, lowercase, ≤72 chars, no AI attribution. Atomic commits.
 
 ## Result (Gemini fills this in)
+
+### Changes
+- `lib/ui/telas/taverna/aba_melhorias.dart`: replaced fixed `height: 46` on `_CabecalhoRamo` with `BoxConstraints(minHeight: 46)` + `vertical: 2` padding and scaled the header allowance in `_Ramo`'s `LayoutBuilder` using `MediaQuery.textScalerOf(context)` (fixes 9.0 px bottom RenderFlex overflow at `TextScaler 1.3` on 360×780); changed `_No`'s `AnimatedContainer` curve from `Curves.easeOutBack` to `Curves.easeOutCubic` so deselecting a node does not overshoot `BoxShadow.blurRadius` below 0 (`Shadow` assertion error at runtime).
+- `test/ui/acessibilidade_test.dart`: wrapped the three `FlutterError.onError` overrides in `try/finally` so the original handler is restored before `expect(...)` (fixes the suite hang: when `expect(errosFlutter, isEmpty)` failed while `FlutterError.onError` was still overridden, Flutter's `_pendingExceptionDetails != null` assertion wedged the test isolate); updated `TelaTaverna expõe rótulos semânticos nas ações principais` to assert and tap the `Braço Forte` node before checking its buy `Chunk` label in `_Detalhe`.
+
+### Verification
+- `dart format --output=none --set-exit-if-changed lib test tool`: pass (176 files, 0 changed) [measured]
+- `flutter analyze`: pass, no issues found [measured]
+- `flutter test --timeout 90s`: pass, 457/457 tests green, no hang [measured]
+- `bash tool/check.sh`: pass, 457/457 tests green in 01:08 wall time, architecture and `Color(0x` greps clean [measured]
+
+### Deviations
+- None; all changes stayed within Scope (`lib/ui/telas/taverna/aba_melhorias.dart`, `test/ui/acessibilidade_test.dart`, and this brief).
+
+### Open risks / notes for reviewer
+- No test thresholds or assertions were weakened or skipped. The `AnimatedContainer` curve change in `_No` preserves `Curves.easeOutBack` on the outer `AnimatedScale` bounce while preventing negative `blurRadius` interpolation on deselection.
