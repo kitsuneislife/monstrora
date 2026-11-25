@@ -56,10 +56,13 @@ class BarraTopo extends StatelessWidget {
         Espaco.s2,
       ),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xE6182268), Color(0xD90A1440)],
+          colors: [
+            CoresJogo.noiteTopo.withValues(alpha: 0.9),
+            CoresJogo.noiteBase.withValues(alpha: 0.85),
+          ],
         ),
         border: Border(
           bottom: BorderSide(color: Matizes.navy.edge, width: Contornos.md),
@@ -360,7 +363,7 @@ class _MedalhaoVazio extends StatelessWidget {
                 height: _diametroVazio,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0x33FFFFFF),
+                  color: CoresJogo.branco.withValues(alpha: 0.2),
                   border: Border.all(color: Papel.tinta3, width: Contornos.sm),
                 ),
                 alignment: Alignment.center,
@@ -402,7 +405,7 @@ class _Contadores extends StatelessWidget {
             vertical: Espaco.s1,
           ),
           decoration: BoxDecoration(
-            color: const Color(0x590A1440),
+            color: CoresJogo.noiteBase.withValues(alpha: 0.35),
             borderRadius: BorderRadius.circular(Raios.sm),
             border: Border.all(color: Matizes.navy.edge, width: Contornos.sm),
           ),
