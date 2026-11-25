@@ -264,20 +264,19 @@ class _Elenco extends StatelessWidget {
                 bottom: 0,
                 child: Container(
                   width: alturaCentro * 2.2,
-                  height: alturaCentro * 0.26,
+                  height: alturaCentro * 0.2,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.all(
-                      Radius.elliptical(
-                        alturaCentro * 1.1,
-                        alturaCentro * 0.13,
+                      Radius.elliptical(alturaCentro * 1.1, alturaCentro * 0.1),
+                    ),
+                    color: Matizes.navy.shade.withValues(alpha: 0.75),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Matizes.purple.top.withValues(alpha: 0.45),
+                        blurRadius: 24,
+                        spreadRadius: 2,
                       ),
-                    ),
-                    gradient: RadialGradient(
-                      colors: [
-                        Matizes.navy.shade.withValues(alpha: 0.9),
-                        Matizes.navy.shade.withValues(alpha: 0),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ),

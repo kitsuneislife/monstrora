@@ -28,6 +28,7 @@ import 'package:masmorra_viva/ui/jogo/texto_maquina.dart';
 import 'package:masmorra_viva/ui/jogo/tremor.dart';
 import 'package:masmorra_viva/ui/kit/barra_status.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
+import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/painel.dart';
 import 'package:masmorra_viva/ui/kit/pilula_moeda.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
@@ -52,9 +53,6 @@ class TelaCombate extends ConsumerStatefulWidget {
 
 class _TelaCombateState extends ConsumerState<TelaCombate>
     with TickerProviderStateMixin {
-  static const double _tamanhoMonstro = 112;
-  static const double _tamanhoCriatura = 92;
-
   final GlobalKey _chaveMoeda = GlobalKey();
   final GlobalKey _chaveMonstro = GlobalKey();
   final ControladorMonstro _controladorMonstro = ControladorMonstro();
@@ -764,6 +762,11 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                 reduzirMovimentoOverride: semMovimento,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
+                    // Telas altas ganham monstros maiores; a arena ocupa a
+                    // sobra em vez de deixar um vão acima dos botões.
+                    final alta = constraints.maxHeight >= 720;
+                    final tamanhoMonstro = alta ? 164.0 : 112.0;
+                    final tamanhoCriatura = alta ? 132.0 : 92.0;
                     return SingleChildScrollView(
                       padding: const EdgeInsets.all(Espaco.s4),
                       child: ConstrainedBox(
@@ -785,16 +788,9 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Flexible(
-                                      child: Text(
-                                        'Andar ${combate.andar} de ${Regras.totalAndares}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontFamily: Fontes.texto,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          color: CoresJogo.branco,
-                                        ),
+                                      child: _PilulaAndar(
+                                        texto:
+                                            'Andar ${combate.andar} de ${Regras.totalAndares}',
                                       ),
                                     ),
                                     const SizedBox(width: Espaco.s2),
@@ -898,14 +894,22 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                           alignment: Alignment.topCenter,
                                           clipBehavior: Clip.none,
                                           children: [
-                                            MonstroMontado(
-                                              key: _chaveMonstro,
-                                              aparencia:
-                                                  monstro.conteudo.aparencia,
-                                              controlador: _controladorMonstro,
-                                              tamanho: _tamanhoMonstro,
-                                              semantica: monstro.conteudo.nome,
-                                              reduzirMovimento: semMovimento,
+                                            _Chao(
+                                              tamanho: tamanhoMonstro,
+                                              matiz: monstro.elite
+                                                  ? Matizes.gold
+                                                  : Matizes.red,
+                                              child: MonstroMontado(
+                                                key: _chaveMonstro,
+                                                aparencia:
+                                                    monstro.conteudo.aparencia,
+                                                controlador:
+                                                    _controladorMonstro,
+                                                tamanho: tamanhoMonstro,
+                                                semantica:
+                                                    monstro.conteudo.nome,
+                                                reduzirMovimento: semMovimento,
+                                              ),
                                             ),
                                             if (_feedbackTexto != null &&
                                                 _feedbackMatiz != null)
@@ -926,18 +930,23 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    Transform.flip(
-                                      flipX: true,
-                                      child: MonstroMontado(
-                                        aparencia: heroi
-                                            .criaturaAtiva
-                                            .conteudo
-                                            .aparencia,
-                                        tamanho: _tamanhoCriatura,
-                                        evoluida: heroi.criaturaAtiva.evoluida,
-                                        semantica:
-                                            heroi.criaturaAtiva.conteudo.nome,
-                                        reduzirMovimento: semMovimento,
+                                    _Chao(
+                                      tamanho: tamanhoCriatura,
+                                      matiz: Matizes.green,
+                                      child: Transform.flip(
+                                        flipX: true,
+                                        child: MonstroMontado(
+                                          aparencia: heroi
+                                              .criaturaAtiva
+                                              .conteudo
+                                              .aparencia,
+                                          tamanho: tamanhoCriatura,
+                                          evoluida:
+                                              heroi.criaturaAtiva.evoluida,
+                                          semantica:
+                                              heroi.criaturaAtiva.conteudo.nome,
+                                          reduzirMovimento: semMovimento,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: Espaco.s2),
@@ -971,71 +980,80 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                               ],
                             ),
                             const SizedBox(height: Espaco.s3),
-                            Painel(
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: _folhaFeiticoAberta
-                                    ? Text(narracao, style: estiloNarracao)
-                                    : TextoMaquina(
-                                        narracao,
-                                        intervaloPorLetra: semMovimento
-                                            ? Duration.zero
-                                            : Tempos.letra,
-                                        estilo: estiloNarracao,
-                                      ),
-                              ),
-                            ),
-                            const SizedBox(height: Espaco.s3),
-                            BotoesCombate(
-                              pocoes: heroi.pocoes,
-                              feiticosRestantes: combate.feiticosRestantes,
-                              totalFeiticos: controlador.totalFeiticosCombate,
-                              habilitado: acoesHabilitadas,
-                              reduzirMovimento: semMovimento,
-                              mostrarFeitico: ref.watch(
-                                recursosProvider.select((r) => r.feiticoLivre),
-                              ),
-                              golpes: heroi.criaturaAtiva.golpes,
-                              recargaForte: heroi.criaturaAtiva.recargaForte,
-                              elementoInimigo: monstro.elemento,
-                              podeTrocar: heroi.proximaVivaIndex != null,
-                              onAbrirTroca: () => unawaited(
-                                _abrirTroca(
-                                  controlador,
-                                  combate,
-                                  semAnimacao: semMovimento,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Painel(
+                                  child: SizedBox(
+                                    width: double.infinity,
+                                    child: _folhaFeiticoAberta
+                                        ? Text(narracao, style: estiloNarracao)
+                                        : TextoMaquina(
+                                            narracao,
+                                            intervaloPorLetra: semMovimento
+                                                ? Duration.zero
+                                                : Tempos.letra,
+                                            estilo: estiloNarracao,
+                                          ),
+                                  ),
                                 ),
-                              ),
-                              onGolpear: (indice) => _golpear(
-                                controlador,
-                                indice,
-                                semAnimacao: semMovimento,
-                              ),
-                              onAtacar: () => _golpear(
-                                controlador,
-                                0,
-                                semAnimacao: semMovimento,
-                              ),
-                              onDefender: () => _defender(
-                                controlador,
-                                semAnimacao: semMovimento,
-                              ),
-                              onUsarPocao: () => _usarPocao(
-                                controlador,
-                                semAnimacao: semMovimento,
-                              ),
-                              onAbrirFeitico: () => _abrirFeiticoLivre(
-                                controlador,
-                                combate,
-                                semente,
-                              ),
-                              chanceDomar: controlador.chanceDomarAtual,
-                              onDomar: monstro.ehChefe
-                                  ? null
-                                  : () => _domar(
+                                const SizedBox(height: Espaco.s3),
+                                BotoesCombate(
+                                  pocoes: heroi.pocoes,
+                                  feiticosRestantes: combate.feiticosRestantes,
+                                  totalFeiticos:
+                                      controlador.totalFeiticosCombate,
+                                  habilitado: acoesHabilitadas,
+                                  reduzirMovimento: semMovimento,
+                                  mostrarFeitico: ref.watch(
+                                    recursosProvider.select(
+                                      (r) => r.feiticoLivre,
+                                    ),
+                                  ),
+                                  golpes: heroi.criaturaAtiva.golpes,
+                                  recargaForte:
+                                      heroi.criaturaAtiva.recargaForte,
+                                  elementoInimigo: monstro.elemento,
+                                  podeTrocar: heroi.proximaVivaIndex != null,
+                                  onAbrirTroca: () => unawaited(
+                                    _abrirTroca(
                                       controlador,
+                                      combate,
                                       semAnimacao: semMovimento,
                                     ),
+                                  ),
+                                  onGolpear: (indice) => _golpear(
+                                    controlador,
+                                    indice,
+                                    semAnimacao: semMovimento,
+                                  ),
+                                  onAtacar: () => _golpear(
+                                    controlador,
+                                    0,
+                                    semAnimacao: semMovimento,
+                                  ),
+                                  onDefender: () => _defender(
+                                    controlador,
+                                    semAnimacao: semMovimento,
+                                  ),
+                                  onUsarPocao: () => _usarPocao(
+                                    controlador,
+                                    semAnimacao: semMovimento,
+                                  ),
+                                  onAbrirFeitico: () => _abrirFeiticoLivre(
+                                    controlador,
+                                    combate,
+                                    semente,
+                                  ),
+                                  chanceDomar: controlador.chanceDomarAtual,
+                                  onDomar: monstro.ehChefe
+                                      ? null
+                                      : () => _domar(
+                                          controlador,
+                                          semAnimacao: semMovimento,
+                                        ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -1048,6 +1066,102 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Pílula do HUD com o andar atual.
+class _PilulaAndar extends StatelessWidget {
+  const _PilulaAndar({required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          Espaco.s2,
+          Espaco.s1,
+          Espaco.s3,
+          Espaco.s1,
+        ),
+        decoration: BoxDecoration(
+          color: Papel.hud,
+          borderRadius: BorderRadius.circular(Raios.pill),
+          border: Border.all(
+            color: Matizes.purple.top.withValues(alpha: 0.5),
+            width: Contornos.sm,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icone(NomeIcone.chefe, tamanho: 20),
+            const SizedBox(width: Espaco.s2),
+            Flexible(
+              child: Text(
+                texto,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: Fontes.texto,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: CoresJogo.branco,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Chão sob um combatente: sombra oval com um brilho na cor do lado.
+class _Chao extends StatelessWidget {
+  const _Chao({
+    required this.tamanho,
+    required this.matiz,
+    required this.child,
+  });
+
+  final double tamanho;
+  final Matiz matiz;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.bottomCenter,
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          bottom: -tamanho * 0.04,
+          child: IgnorePointer(
+            child: Container(
+              width: tamanho * 0.9,
+              height: tamanho * 0.16,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(
+                  Radius.elliptical(tamanho * 0.45, tamanho * 0.08),
+                ),
+                color: Matizes.navy.shade.withValues(alpha: 0.7),
+                boxShadow: [
+                  BoxShadow(
+                    color: matiz.base.withValues(alpha: 0.4),
+                    blurRadius: 14,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        child,
+      ],
     );
   }
 }
