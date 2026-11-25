@@ -31,7 +31,9 @@ enum NomeIcone {
   amuleto('assets/icones/amuleto.svg'),
   meia('assets/icones/meia.svg'),
   chapeu('assets/icones/chapeu.svg'),
-  isca('assets/icones/isca.svg');
+  isca('assets/icones/isca.svg'),
+  caneca('assets/icones/caneca.svg'),
+  cadeado('assets/icones/cadeado.svg');
 
   const NomeIcone(this.caminho);
 

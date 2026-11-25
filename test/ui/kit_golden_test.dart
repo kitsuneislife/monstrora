@@ -378,7 +378,7 @@ void main() {
         }
 
         // Todos os 29 ícones SVG carregam e renderizam.
-        expect(NomeIcone.values, hasLength(29));
+        expect(NomeIcone.values, hasLength(31));
         for (final nome in NomeIcone.values) {
           expect(
             find.byWidgetPredicate((w) => w is Icone && w.nome == nome),
