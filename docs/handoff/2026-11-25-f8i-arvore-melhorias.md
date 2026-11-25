@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-25
 - Branch: agy/f8i-arvore-melhorias (base: main @ 05f2d1f)
 - Worktree: `.worktrees/agy-f8i-arvore-melhorias`
-- Status: open
+- Status: done
 
 ## Goal
 Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras` (`lib/game/regras.dart`, seção "Taverna").
@@ -58,3 +58,39 @@ Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras` (`lib/ga
 - Conventional Commits em inglês, minúsculas, ≤72 chars, sem trailers de IA. Nunca commite em `main`, nunca faça merge nem push.
 
 ## Result (Gemini fills this in)
+
+### Changed files
+- `lib/game/regras.dart`: added `investimentoTier2` (3), costs and bonuses for `brasaAcolhedora`, `instintoSelvagem` and `lacoFirme` in the Taverna section.
+- `lib/game/modelos/meta.dart`: added `enum RamoMelhoria { vigor, garra, domador }`, appended the 3 new `Melhoria` values, and updated `Meta.fromJson` to ignore unknown upgrade keys.
+- `lib/game/taverna.dart`: exported `RamoMelhoria`, added `ramo`, `tier`, `resumoEfeito(int)` and new upgrade metadata on `MelhoriaInfo`, added `RamoInfo`, `investidoNoRamo`, `desbloqueada`, `faltaParaDesbloquear`, tier 2 lock check in `comprar`, and populated the 3 new hero bonuses in `heroiInicial`.
+- `lib/game/modelos/heroi.dart`: added `bonusCuraFogueira`, `reducaoRecarga` and `bonusDomar` (default 0) to constructor, `fromJson` (absent = 0), `copyWith`, `toJson`, `==` and `hashCode`.
+- `lib/game/combate.dart`: applied `max(1, golpe.recarga - heroiAtual.reducaoRecarga)` on strong moves, added `{double bonus = 0}` to `chanceDomar` before clamp (boss still 0), and passed `e.heroi.bonusDomar` in `domar`.
+- `lib/estado/partida_controller.dart`: updated campfire heal line to `Regras.curaFogueiraFracao + heroi.bonusCuraFogueira` and `chanceDomarAtual` to pass `bonus: atual.heroi.bonusDomar`.
+- `test/game/taverna_test.dart`: covered branches, tiers, `RamoInfo`, `investidoNoRamo`, tier 2 lock/unlock and `comprar` error, `resumoEfeito` (0/1/max), old/unknown JSON in `Meta.fromJson`, and `Heroi` new fields/JSON compatibility.
+- `test/game/combate_test.dart`: covered `chanceDomar` bonus (including boss = 0 and `domar` integration) and `reducaoRecarga` with floor 1.
+- `test/estado/partida_test.dart`: covered campfire heal with `bonusCuraFogueira` (uncapped and `pvMax` cap), `chanceDomarAtual` with `bonusDomar`, and `MetaController.comprarMelhoria` throwing `StateError` when locked.
+- `tool/simulacao/balanceamento_test.dart`: skipped locked upgrades (`!taverna.desbloqueada(meta, m)`) in `_gastarOuro` so bots buy tier 2 upgrades once unlocked.
+
+### Commits
+- `2294458` `feat(taverna): add upgrade tree branches, tiers and tier 2 lock`
+- `c2bddc0` `feat(game): apply tier 2 tavern bonuses to campfire, cooldown and taming`
+- `b2d51b7` `test(taverna): cover upgrade tree, tier 2 lock and new bonus effects`
+- `264b088` `chore(sim): respect tier 2 unlock when buying tavern upgrades`
+
+### Balance simulation (`SIM_JOGADORES=200 SIM_PARTIDAS=10 flutter test tool/simulacao/balanceamento_test.dart`) [measured]
+- **Bot burro** (antes -> depois):
+  - P1: `0.0%` -> `0.0%` | P5: `0.5%` -> `0.5%` | P10: `1.5%` -> `1.5%` | Venceram <=10: `18/200` -> `18/200` (mediana 6 -> 6)
+- **Bot esperto** (antes -> depois):
+  - P1: `22.0%` -> `22.0%` | P2: `36.0%` -> `36.0%` | P3: `54.5%` -> `54.5%` | P4: `59.0%` -> `59.0%` | P5: `75.5%` -> `75.5%`
+  - P6: `88.0%` -> `87.0%` | P7: `88.0%` -> `87.0%` | P8: `92.5%` -> `89.5%` | P9: `90.5%` -> `89.5%` | P10: `96.0%` -> `94.5%`
+  - Venceram <=10: `200/200` -> `200/200` (mediana 3 -> 3); Turnos/combate comum `4.30` -> `4.31`, chefe `10.26` -> `10.32`.
+
+### Acceptance commands [measured]
+- `dart format --output=none --set-exit-if-changed lib test tool`: PASS (173 files, 0 changed).
+- `flutter analyze`: PASS (No issues found).
+- `flutter test`: PASS (457/457 passed; `test/ui/telas/taverna_test.dart` passed without edits).
+- `bash tool/check.sh`: format, analyze, tests and `lib/game` flutter-import guard passed; failed on pre-existing `Color(0x...)` literals in `lib/ui/kit/barra_topo.dart` (lines 62, 363, 405), which is out of scope (`lib/ui/**`).
+
+### Deviations and risks
+- `lib/estado/meta_controller.dart` required no edits because `comprarMelhoria` already delegates directly to `taverna.comprar` and propagates `StateError` identically for all error cases.
+- Pre-existing `tool/check.sh` failure in `lib/ui/kit/barra_topo.dart` left untouched per Out of scope (`lib/ui/**`).

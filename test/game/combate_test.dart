@@ -997,6 +997,93 @@ void main() {
       expect(res.eventos.first.tipo, TipoEventoCombate.domarFalhou);
       expect(res.eventos.length, greaterThan(1));
     });
+
+    test('chanceDomar soma bonus antes do clamp e mantém chefe em 0', () {
+      final cheio = criarMonstro(_conteudoMonstro(), 1);
+      expect(
+        chanceDomar(cheio, bonus: 0.10),
+        closeTo(Regras.chanceDomarBase + 0.10, 0.0001),
+      );
+      expect(
+        chanceDomar(cheio, bonus: 2.0),
+        closeTo(Regras.chanceDomarMax, 0.0001),
+      );
+
+      final chefe = criarMonstro(_conteudoMonstro(), 8).copyWith(ehChefe: true);
+      expect(chanceDomar(chefe, bonus: 0.10), 0.0);
+
+      // domar passa heroi.bonusDomar para chanceDomar.
+      final chanceSemBonus = chanceDomar(cheio);
+      final chanceComBonus = chanceDomar(cheio, bonus: 0.10);
+      var semente = 0;
+      while (Rng(semente).chance(chanceSemBonus) ||
+          !Rng(semente).chance(chanceComBonus)) {
+        semente++;
+      }
+      final semBonus = iniciarCombate(
+        heroi: const Heroi.inicial(),
+        monstro: cheio,
+        andar: 1,
+        feiticosRestantes: 1,
+      );
+      final comBonus = iniciarCombate(
+        heroi: const Heroi.inicial().copyWith(bonusDomar: 0.10),
+        monstro: cheio,
+        andar: 1,
+        feiticosRestantes: 1,
+      );
+      expect(
+        domar(semBonus, Rng(semente)).estado.resultado,
+        ResultadoCombate.emAndamento,
+      );
+      expect(
+        domar(comBonus, Rng(semente)).estado.resultado,
+        ResultadoCombate.vitoria,
+      );
+    });
+
+    test('golpe forte aplica reducaoRecarga do herói com piso de 1 turno', () {
+      final monstro = criarMonstro(
+        _conteudoMonstro(),
+        3,
+      ).copyWith(pv: 200, pvMax: 200);
+      final heroiBase = Heroi(equipe: [criaturaInicialFogo.copyWith(nivel: 3)]);
+      final golpeForteIdx = heroiBase.criaturaAtiva.golpes.indexWhere(
+        (g) => g.ehForte,
+      );
+      expect(golpeForteIdx, greaterThanOrEqualTo(0));
+      final recargaBase = heroiBase.criaturaAtiva.golpes[golpeForteIdx].recarga;
+
+      final estadoNormal = iniciarCombate(
+        heroi: heroiBase,
+        monstro: monstro,
+        andar: 3,
+        feiticosRestantes: 1,
+      );
+      final resNormal = golpear(estadoNormal, golpeForteIdx, Rng(1));
+      expect(resNormal.estado.heroi.criaturaAtiva.recargaForte, recargaBase);
+
+      final estadoReduzido = iniciarCombate(
+        heroi: heroiBase.copyWith(reducaoRecarga: 1),
+        monstro: monstro,
+        andar: 3,
+        feiticosRestantes: 1,
+      );
+      final resReduzido = golpear(estadoReduzido, golpeForteIdx, Rng(1));
+      expect(
+        resReduzido.estado.heroi.criaturaAtiva.recargaForte,
+        recargaBase - 1,
+      );
+
+      final estadoPiso = iniciarCombate(
+        heroi: heroiBase.copyWith(reducaoRecarga: 99),
+        monstro: monstro,
+        andar: 3,
+        feiticosRestantes: 1,
+      );
+      final resPiso = golpear(estadoPiso, golpeForteIdx, Rng(1));
+      expect(resPiso.estado.heroi.criaturaAtiva.recargaForte, 1);
+    });
   });
 }
 

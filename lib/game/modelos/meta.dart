@@ -2,6 +2,9 @@ import 'package:masmorra_viva/game/modelos/item.dart';
 
 const Object _ausente = Object();
 
+/// Ramos da árvore de melhorias da Taverna.
+enum RamoMelhoria { vigor, garra, domador }
+
 /// Melhorias permanentes adquiríveis na Taverna entre partidas.
 enum Melhoria {
   coracaoDePedra,
@@ -10,6 +13,16 @@ enum Melhoria {
   segundaFaisca,
   mochilaVelha,
   bolsaDeIscas,
+  brasaAcolhedora,
+  instintoSelvagem,
+  lacoFirme,
+}
+
+Melhoria? _melhoriaPorNome(String nome) {
+  for (final valor in Melhoria.values) {
+    if (valor.name == nome) return valor;
+  }
+  return null;
 }
 
 /// Registro no Codex de um item lendário descoberto pelo jogador.
@@ -277,12 +290,16 @@ class Meta {
     final Map<String, dynamic> rawNiveis = json['niveisMelhorias'] == null
         ? const {}
         : Map<String, dynamic>.from(json['niveisMelhorias'] as Map);
+    final niveis = <Melhoria, int>{};
+    for (final entry in rawNiveis.entries) {
+      final melhoria = _melhoriaPorNome(entry.key);
+      if (melhoria != null) {
+        niveis[melhoria] = (entry.value as num).toInt();
+      }
+    }
     return Meta(
       ouro: (json['ouro'] as num?)?.toInt() ?? 0,
-      niveisMelhorias: Map<Melhoria, int>.unmodifiable({
-        for (final entry in rawNiveis.entries)
-          Melhoria.values.byName(entry.key): (entry.value as num).toInt(),
-      }),
+      niveisMelhorias: Map<Melhoria, int>.unmodifiable(niveis),
       codex: List<EntradaCodex>.unmodifiable(
         (json['codex'] as List<dynamic>? ?? const []).map(
           (e) => EntradaCodex.fromJson(Map<String, dynamic>.from(e as Map)),

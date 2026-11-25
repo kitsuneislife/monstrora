@@ -674,7 +674,7 @@ ResultadoAcao golpear(EstadoCombate estado, int indiceGolpe, Rng rng) {
   }
 
   final novaRecarga = golpe.ehForte
-      ? golpe.recarga
+      ? max(1, golpe.recarga - heroiAtual.reducaoRecarga)
       : max(0, criatura.recargaForte - 1);
   heroiAtual = _atualizarAtiva(
     heroiAtual,
@@ -923,7 +923,7 @@ ResultadoAcao trocar(EstadoCombate estado, int indiceCriatura, Rng rng) {
 /// Calcula a probabilidade de domar [m] em `[0.0, Regras.chanceDomarMax]`.
 ///
 /// Chefes nunca podem ser domados (retorna `0.0`).
-double chanceDomar(Monstro m) {
+double chanceDomar(Monstro m, {double bonus = 0}) {
   if (m.ehChefe) return 0.0;
   final fracaoPv = m.pvMax > 0 ? (m.pv / m.pvMax).clamp(0.0, 1.0) : 1.0;
   final atordoado = _buscarStatus(m.status, TipoStatus.atordoado) != null;
@@ -931,7 +931,8 @@ double chanceDomar(Monstro m) {
       Regras.chanceDomarBase +
       Regras.chanceDomarFerido * (1.0 - fracaoPv) +
       (atordoado ? Regras.bonusDomarAtordoado : 0.0) -
-      (m.elite ? Regras.penalidadeDomarElite : 0.0);
+      (m.elite ? Regras.penalidadeDomarElite : 0.0) +
+      bonus;
   return chance.clamp(0.0, Regras.chanceDomarMax);
 }
 
@@ -948,7 +949,7 @@ ResultadoAcao domar(EstadoCombate e, Rng rng) {
   }
 
   final heroiComIscaGasta = e.heroi.copyWith(iscas: e.heroi.iscas - 1);
-  final chance = chanceDomar(e.monstro);
+  final chance = chanceDomar(e.monstro, bonus: e.heroi.bonusDomar);
 
   if (rng.chance(chance)) {
     final nivel = Regras.nivelDomado(e.andar) + (e.monstro.elite ? 1 : 0);
