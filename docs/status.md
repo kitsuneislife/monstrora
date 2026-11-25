@@ -13,7 +13,7 @@ Atualizado: 25/11/2026.
 
 ## Próximo passo
 
-- Agora: redesign da UI feito em `main` (T8.10, ver [estudo](knowledge/estudo-ui.md)): Início, hub em abas, árvore de melhorias (F8i), mapa e arena de combate. A F8j (neon) conserta os testes de acessibilidade da árvore e o travamento da suíte completa depois de ~440 testes; até a mescla, `flutter test` inteiro não fecha [measured]. Rode `flutter test test/ui --timeout 90s` (153 de 154 passam; a falha restante é da F8j).
+- Agora: redesign da UI feito em `main` (T8.10, ver [estudo](knowledge/estudo-ui.md)): Início, hub em abas, árvore de melhorias (F8i), mapa e arena de combate. F8j (neon) mesclada: testes de acessibilidade da árvore e o travamento da suíte consertados; `tool/check.sh` verde com 457 testes [measured]. Falta T8.14 (playtest) e T8.15 (build e demo).
 - Antes: F8f (Feitiço e IA congelados), F8g (traços, elites, balanço mais duro) e F8h (Bestiário e marcos de coleção) mescladas; `main` com 448 testes verdes e build web ok. Falta T8.10 (top bar de 1 linha), T8.14 (playtest web) e T8.15 (build e roteiro da demo sem o Feitiço). Ver o fim de [F8-domador.md](tasks/F8-domador.md).
 
 0. F8 bloco A (regras de equipe, tipos, intenção, simulador com 2 bots), na ordem de [F8-domador.md](tasks/F8-domador.md). Antes: confirmar a data e as decisões abertas do estudo.
@@ -27,7 +27,6 @@ Atualizado: 25/11/2026.
 - Provedor e modelo do adaptador ainda não escolhidos (T0.03/T0.04); chave de dev fica no binário até o T7.01.
 - Atraso: calendário previa F5 hoje (23/11) e F4 ontem; F7 e apresentação em 24–25/11 deixam pouca folga. Corte do README vale (T5.09 recorde, depois T6.01–T6.05).
 - Balanço da F8g bate as metas no simulador (esperto 22% na 1ª partida, burro 0%) [measured]; falta confirmar com gente jogando (T8.14).
-- Suíte completa trava depois de ~440 testes (último visto: `voz_test` tearDownAll); F8j investiga.
 - F8 refaz `combate.dart` e o controller com 3,5 dias de prazo; corte pelo fim do plano.
 - Alinhamento das partes do monstro (plano B: `montagemLivre = false`).
 - Wi-Fi da apresentação (fallback local + vídeo de backup).

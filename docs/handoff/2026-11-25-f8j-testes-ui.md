@@ -6,7 +6,7 @@
 
 - From: Claude (Opus) | To: Gemini (Antigravity) | Date: 2026-11-25
 - Branch: agy/f8j-testes-ui (base: main @ 90bc196)
-- Status: done
+- Status: merged
 
 ## Goal
 1. `test/ui/acessibilidade_test.dart`, test "TelaTaverna com melhorias variadas
@@ -66,3 +66,7 @@
 
 ### Open risks / notes for reviewer
 - No test thresholds or assertions were weakened or skipped. The `AnimatedContainer` curve change in `_No` preserves `Curves.easeOutBack` on the outer `AnimatedScale` bounce while preventing negative `blurRadius` interpolation on deselection.
+
+## Review (Claude)
+
+Aceite refeito em `main` após a mescla: `tool/check.sh` passa, 457/457 em ~1m23s, sem travar [measured]. Causa do travamento: `FlutterError.onError` só voltava no tearDown, então um `expect` que falhava com o handler trocado travava o isolate. No conflito com `main`, o cabeçalho do ramo ficou com altura fixa de 46 e o nome em `FittedBox` (sem o lema visível), e o cálculo do nó voltou ao fixo de 54.

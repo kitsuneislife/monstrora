@@ -211,10 +211,10 @@ Decisão do Kit: congelar o Feitiço Livre (Comando livre) e a IA remota, sem ap
 | F8h | hydrogen, depois da F8f | Bestiário: espécies vistas e domadas na `Meta`, marcos de coleção | [brief](../handoff/2026-11-24-f8h-bestiario.md) |
 | T8.10 | Claude | top bar de 1 linha; depois o redesign da UI ([estudo](../knowledge/estudo-ui.md)) | — |
 | F8i | neon | árvore de melhorias em 3 ramos com tier 2 | [brief](../handoff/2026-11-25-f8i-arvore-melhorias.md) |
-| F8j | neon | testes de UI quebrados pela árvore e travamento da suíte completa | [brief](../handoff/2026-11-25-f8j-testes-ui.md) (no branch `agy/f8j-testes-ui` até a mescla) |
+| F8j | neon | testes de UI quebrados pela árvore e travamento da suíte completa | [brief](../handoff/2026-11-25-f8j-testes-ui.md) |
 
 F8f, F8g e F8h mescladas em 24/11; com elas, T8.12 e T8.13 estão feitas e a T8.11 fica congelada junto com o Comando livre. Falta: T8.10 (top bar), T8.14 (playtest) e T8.15 (build e demo, sem o Feitiço).
 
-Em 25/11 a T8.10 virou o redesign da UI, guiado pelo [estudo](../knowledge/estudo-ui.md): Início em cartaz com as três iniciais, hub com 3 abas (Melhorias, Descer, Bestiário) e carrossel de iniciais, árvore de melhorias em ramos (F8i), mapa com nós opacos e legenda, arena de combate com chão iluminado e monstros maiores. Falta mesclar a F8j (testes) e rodar o `tool/check.sh` inteiro.
+Em 25/11 a T8.10 virou o redesign da UI, guiado pelo [estudo](../knowledge/estudo-ui.md): Início em cartaz com as três iniciais, hub com 3 abas (Melhorias, Descer, Bestiário) e carrossel de iniciais, árvore de melhorias em ramos (F8i), mapa com nós opacos e legenda, arena de combate com chão iluminado e monstros maiores. F8j mesclada; `tool/check.sh` verde com 457 testes.
 
 Metas novas da T8.13 (batidas, ver [balanço](../log/2026-11-24-balanco-f8g.md)): combate comum em 4 a 6 turnos; esperto vence 15 a 25% na 1ª partida e tem a 1ª vitória até a 6ª; burro abaixo da metade; o esperto termina com 2 ou mais criaturas em 60% das partidas.
