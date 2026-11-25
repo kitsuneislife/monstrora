@@ -4,6 +4,7 @@ import 'package:masmorra_viva/game/modelos/criatura.dart';
 import 'package:masmorra_viva/game/modelos/heroi.dart';
 import 'package:masmorra_viva/game/tipos.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
+import 'package:masmorra_viva/ui/jogo/sprites_criaturas.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/painel.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
@@ -174,6 +175,7 @@ class _OpcaoCriaturaTroca extends StatelessWidget {
             opacity: desmaiada ? 0.5 : 1.0,
             child: MonstroMontado(
               aparencia: criatura.conteudo.aparencia,
+              sprite: spriteCriatura(criatura.conteudo.nome),
               tamanho: 52,
               reduzirMovimento: reduzirMovimento,
             ),

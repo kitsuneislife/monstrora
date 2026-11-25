@@ -5,6 +5,7 @@ import 'package:masmorra_viva/game/modelos/criatura.dart';
 import 'package:masmorra_viva/game/modelos/heroi.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
+import 'package:masmorra_viva/ui/jogo/sprites_criaturas.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/pilula_moeda.dart';
@@ -162,6 +163,7 @@ class MedalhaoCriatura extends StatelessWidget {
 
     Widget retrato = MonstroMontado(
       aparencia: criatura.conteudo.aparencia,
+      sprite: spriteCriatura(criatura.conteudo.nome),
       tamanho: diametro - 8,
       reduzirMovimento: reduzirMovimento || !ativa,
       evoluida: criatura.evoluida,

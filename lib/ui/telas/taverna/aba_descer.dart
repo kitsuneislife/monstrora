@@ -9,6 +9,7 @@ import 'package:masmorra_viva/game/iniciais.dart';
 import 'package:masmorra_viva/game/modelos/conteudo.dart';
 import 'package:masmorra_viva/game/taverna.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
+import 'package:masmorra_viva/ui/jogo/sprites_criaturas.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/selo_elemento.dart';
@@ -333,6 +334,7 @@ class _Vitrine extends StatelessWidget {
         final tamanho = (c.maxHeight * 0.78).clamp(80.0, 230.0);
         final monstro = MonstroMontado(
           aparencia: criatura.aparencia,
+          sprite: spriteCriatura(criatura.nome),
           tamanho: tamanho,
           semantica: criatura.nome,
           reduzirMovimento: semMovimento,
@@ -504,6 +506,7 @@ class _Ficha extends StatelessWidget {
               padding: const EdgeInsets.all(Espaco.s1),
               child: MonstroMontado(
                 aparencia: criatura.aparencia,
+                sprite: spriteCriatura(criatura.nome),
                 tamanho: lado - Espaco.s2,
                 reduzirMovimento: true,
               ),

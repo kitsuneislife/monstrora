@@ -11,6 +11,7 @@ import 'package:masmorra_viva/game/colecao.dart';
 import 'package:masmorra_viva/game/modelos/meta.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
+import 'package:masmorra_viva/ui/jogo/sprites_criaturas.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
@@ -169,6 +170,7 @@ class _TelaCodexState extends ConsumerState<TelaCodex> {
                           ),
                           child: MonstroMontado(
                             aparencia: entrada.monstro.aparencia,
+                            sprite: spriteCriatura(entrada.monstro.nome),
                             tamanho: 84,
                             reduzirMovimento: semAnimacao,
                           ),
@@ -191,6 +193,7 @@ class _TelaCodexState extends ConsumerState<TelaCodex> {
                           estado: estado,
                           child: MonstroMontado(
                             aparencia: entrada.monstro.aparencia,
+                            sprite: spriteCriatura(entrada.monstro.nome),
                             tamanho: 96,
                             reduzirMovimento: semAnimacao,
                           ),
@@ -606,6 +609,7 @@ class _CartaoBestiario extends StatelessWidget {
                   estado: estado,
                   child: MonstroMontado(
                     aparencia: entrada.monstro.aparencia,
+                    sprite: spriteCriatura(entrada.monstro.nome),
                     tamanho: 56,
                     reduzirMovimento: semAnimacao,
                   ),
