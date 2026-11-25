@@ -135,11 +135,14 @@ class _NoSalaState extends State<NoSala> with SingleTickerProviderStateMixin {
         ? NoSala.tamanhoIconeChefe
         : NoSala.tamanhoIcone;
 
-    final double opacidade = switch (widget.estado) {
-      EstadoNoSala.feita => 0.45,
-      EstadoNoSala.bloqueada => 0.38,
-      EstadoNoSala.atual || EstadoNoSala.alcancavel => 1.0,
-    };
+    // Nós sempre opacos: um disco sólido por baixo esconde as linhas do
+    // mapa. Feitas e bloqueadas perdem cor no ícone, não no fundo.
+    final feita = widget.estado == EstadoNoSala.feita;
+    final bloqueada = widget.estado == EstadoNoSala.bloqueada;
+    final double opacidadeIcone = feita ? 0.55 : (bloqueada ? 0.6 : 1.0);
+    final List<Color> cores = bloqueada
+        ? [Matizes.navy.base, Matizes.navy.shade, Matizes.navy.shade]
+        : [matiz.top, matiz.base, matiz.bottom];
 
     Widget circulo = Container(
       width: diametro,
@@ -149,31 +152,69 @@ class _NoSalaState extends State<NoSala> with SingleTickerProviderStateMixin {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [matiz.top, matiz.base, matiz.bottom],
+          colors: cores,
           stops: const [0.0, 0.5, 1.0],
         ),
-        border: Border.all(color: matiz.edge, width: Contornos.md),
+        border: Border.all(
+          color: bloqueada ? matizBase.base : matiz.edge,
+          width: Contornos.md,
+        ),
         boxShadow: [
-          BoxShadow(color: matiz.edge, offset: const Offset(0, Lip.sm)),
+          BoxShadow(
+            color: bloqueada ? Matizes.navy.edge : matiz.edge,
+            offset: const Offset(0, Lip.sm),
+          ),
         ],
       ),
       alignment: Alignment.center,
-      child: Icone(icone, tamanho: tamanhoIcone),
+      child: Opacity(
+        opacity: opacidadeIcone,
+        child: Icone(icone, tamanho: tamanhoIcone),
+      ),
     );
+
+    if (feita) {
+      circulo = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          circulo,
+          Positioned(
+            right: -2,
+            top: -2,
+            child: Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Matizes.green.base,
+                border: Border.all(
+                  color: Matizes.green.edge,
+                  width: Contornos.sm,
+                ),
+              ),
+              child: const Center(child: _Visto()),
+            ),
+          ),
+        ],
+      );
+    }
 
     if (widget.estado == EstadoNoSala.atual) {
       circulo = Container(
         padding: const EdgeInsets.all(Espaco.s1),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
+          color: CoresJogo.noiteBase,
           border: Border.all(color: CoresJogo.branco, width: Contornos.lg),
+          boxShadow: [
+            BoxShadow(
+              color: CoresJogo.branco.withValues(alpha: 0.35),
+              blurRadius: 16,
+            ),
+          ],
         ),
         child: circulo,
       );
-    }
-
-    if (opacidade < 1.0) {
-      circulo = Opacity(opacity: opacidade, child: circulo);
     }
 
     if (alcancavel) {
@@ -206,4 +247,38 @@ class _NoSalaState extends State<NoSala> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// Visto branco desenhado, para o selo de sala concluída.
+class _Visto extends StatelessWidget {
+  const _Visto();
+
+  @override
+  Widget build(BuildContext context) {
+    return const CustomPaint(size: Size(12, 12), painter: _PintorVisto());
+  }
+}
+
+class _PintorVisto extends CustomPainter {
+  const _PintorVisto();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final caminho = Path()
+      ..moveTo(size.width * 0.1, size.height * 0.55)
+      ..lineTo(size.width * 0.4, size.height * 0.85)
+      ..lineTo(size.width * 0.92, size.height * 0.18);
+    canvas.drawPath(
+      caminho,
+      Paint()
+        ..color = CoresJogo.branco
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorVisto oldDelegate) => false;
 }

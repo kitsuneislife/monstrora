@@ -11,6 +11,7 @@ import 'package:masmorra_viva/game/modelos/sala.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/ui/jogo/hud.dart';
 import 'package:masmorra_viva/ui/kit/fundo_masmorra.dart';
+import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:masmorra_viva/ui/telas/mapa/linhas_mapa.dart';
 import 'package:masmorra_viva/ui/telas/mapa/no_sala.dart';
@@ -243,6 +244,7 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
                         ),
                       ),
                     ),
+                    const _LegendaMapa(),
                   ],
                 ),
                 if (_entrandoSala)
@@ -299,6 +301,82 @@ class _TelaMapaState extends ConsumerState<TelaMapa> {
         onTap: estado == EstadoNoSala.alcancavel
             ? () => _aoTocarSala(sala)
             : null,
+      ),
+    );
+  }
+}
+
+/// Faixa fixa embaixo do mapa com o que cada ícone de sala significa.
+class _LegendaMapa extends StatelessWidget {
+  const _LegendaMapa();
+
+  static const _itens = [
+    (NomeIcone.combate, 'Luta', Matizes.red),
+    (NomeIcone.espada, 'Elite', Matizes.gold),
+    (NomeIcone.evento, 'Evento', Matizes.purple),
+    (NomeIcone.bau, 'Baú', Matizes.orange),
+    (NomeIcone.fogueira, 'Fogueira', Matizes.green),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(
+        Espaco.s3,
+        Espaco.s1,
+        Espaco.s3,
+        Espaco.s2,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Espaco.s2,
+        vertical: Espaco.s2,
+      ),
+      decoration: BoxDecoration(
+        color: Papel.hud,
+        borderRadius: BorderRadius.circular(Raios.lg),
+        border: Border.all(color: Matizes.navy.edge, width: Contornos.sm),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          for (final (icone, rotulo, matiz) in _itens)
+            Flexible(
+              child: Semantics(
+                label: 'Legenda: $rotulo',
+                excludeSemantics: true,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: matiz.base,
+                        border: Border.all(
+                          color: matiz.edge,
+                          width: Contornos.sm,
+                        ),
+                      ),
+                      child: Center(child: Icone(icone, tamanho: 18)),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      rotulo,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: Fontes.texto,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                        color: CoresJogo.branco,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
