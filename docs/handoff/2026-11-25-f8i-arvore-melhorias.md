@@ -1,7 +1,7 @@
 # Handoff: F8i · Árvore de melhorias da Taverna
 > **Summary.** A Taverna deixa de ser uma lista de seis melhorias e vira uma árvore de três ramos (Vigor, Garra, Domador), cada um com um tier 2 que trava até o jogador investir no ramo. Três melhorias novas mudam o estilo da partida (fogueira, golpe forte, domar). Só backend e testes; a UI nova é feita pelo Claude em paralelo, contra a API abaixo. Base do desenho: `docs/knowledge/estudo-ui.md`.
 
-- From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-argon-medium`) | Date: 2026-11-25
+- From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-25
 - Branch: agy/f8i-arvore-melhorias (base: main @ 05f2d1f)
 - Worktree: `.worktrees/agy-f8i-arvore-melhorias`
 - Status: open
