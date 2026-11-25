@@ -198,7 +198,7 @@ void main() {
 
         await tester.pumpWidget(
           _enveloparTela(
-            child: const TelaTaverna(),
+            child: const TelaTaverna(abaInicial: AbaTaverna.melhorias),
             container: container,
             escalaTexto: 1.3,
           ),
@@ -383,11 +383,14 @@ void main() {
         container.read(metaProvider.notifier).definirMeta(const Meta(ouro: 25));
 
         await tester.pumpWidget(
-          _enveloparTela(child: const TelaTaverna(), container: container),
+          _enveloparTela(
+            child: const TelaTaverna(abaInicial: AbaTaverna.melhorias),
+            container: container,
+          ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.bySemanticsLabel('Descer à masmorra'), findsOneWidget);
+        expect(find.bySemanticsLabel('Descer'), findsOneWidget);
         expect(find.bySemanticsLabel('Bestiário'), findsOneWidget);
         expect(
           find.bySemanticsLabel('Comprar Coração de Pedra por 20 de ouro'),

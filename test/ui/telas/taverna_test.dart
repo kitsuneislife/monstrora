@@ -16,7 +16,6 @@ import 'package:masmorra_viva/ia/fonte_local.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/selo.dart';
 import 'package:masmorra_viva/ui/telas/codex/tela_codex.dart';
-import 'package:masmorra_viva/ui/telas/inicio/tela_escolha_inicial.dart';
 import 'package:masmorra_viva/ui/telas/mapa/tela_mapa.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,6 +41,15 @@ void main() {
     );
   }
 
+  Future<void> abrirAba(WidgetTester tester, String rotulo) async {
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.label == rotulo,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
   group('TelaTaverna', () {
     testWidgets(
       'comprar melhoria desconta ouro e sobe nível; sem ouro botão fica desabilitado com Faltam N de ouro',
@@ -53,6 +61,7 @@ void main() {
 
         await tester.pumpWidget(criarApp(container));
         await tester.pumpAndSettle();
+        await abrirAba(tester, 'Melhorias');
 
         expect(find.text('Coração de Pedra'), findsOneWidget);
         expect(find.text('Faltam 5 de ouro'), findsWidgets);
@@ -102,83 +111,68 @@ void main() {
 
         await tester.pumpWidget(criarApp(container));
         await tester.pumpAndSettle();
+        await abrirAba(tester, 'Melhorias');
 
         expect(
           find.byWidgetPredicate((w) => w is Selo && w.texto == 'Tem'),
           findsOneWidget,
         );
 
-        await tester.tap(
-          find.byWidgetPredicate(
-            (w) => w is Chunk && w.semantica == 'Bestiário',
-          ),
-        );
-        await tester.pumpAndSettle();
+        await abrirAba(tester, 'Bestiário');
 
         expect(find.byType(TelaCodex), findsOneWidget);
       },
     );
 
-    testWidgets(
-      'Descer à masmorra inicia partida com bônus comprados e abre TelaMapa',
-      (tester) async {
-        final container = ProviderContainer(
-          overrides: [
-            fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
-            fonteLocalProvider.overrideWithValue(
-              FonteLocal(fallbackJson, Rng(7)),
-            ),
-            fonteConteudoProvider.overrideWithValue(
-              FonteLocal(fallbackJson, Rng(7)),
-            ),
-          ],
-        );
-        addTearDown(container.dispose);
-
-        container.read(configProvider.notifier).definirReduzirMovimento(true);
-        container
-            .read(metaProvider.notifier)
-            .definirMeta(
-              const Meta(
-                niveisMelhorias: {
-                  Melhoria.coracaoDePedra: 2,
-                  Melhoria.bracoForte: 1,
-                },
-              ),
-            );
-
-        await tester.pumpWidget(criarApp(container));
-        await tester.pumpAndSettle();
-
-        await tester.tap(
-          find.byWidgetPredicate(
-            (w) => w is Chunk && w.semantica == 'Descer à masmorra',
+    testWidgets('Descer inicia partida com bônus comprados e abre TelaMapa', (
+      tester,
+    ) async {
+      final container = ProviderContainer(
+        overrides: [
+          fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
+          fonteLocalProvider.overrideWithValue(
+            FonteLocal(fallbackJson, Rng(7)),
           ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.byType(TelaEscolhaInicial), findsOneWidget);
-
-        await tester.tap(
-          find.byWidgetPredicate(
-            (w) =>
-                w is Chunk && w.semantica == 'Escolher Brasinha, elemento Fogo',
+          fonteConteudoProvider.overrideWithValue(
+            FonteLocal(fallbackJson, Rng(7)),
           ),
-        );
-        await tester.pumpAndSettle();
+        ],
+      );
+      addTearDown(container.dispose);
 
-        expect(find.byType(TelaMapa), findsOneWidget);
-        final partida = container.read(partidaProvider)!;
-        expect(
-          partida.heroi.pvMax,
-          Regras.pvInicial + 2 * Regras.bonusPvCoracaoDePedra,
-        );
-        expect(
-          partida.heroi.atqEfetivo,
-          Regras.atqInicial + Regras.bonusAtqBracoForte,
-        );
-      },
-    );
+      container.read(configProvider.notifier).definirReduzirMovimento(true);
+      container
+          .read(metaProvider.notifier)
+          .definirMeta(
+            const Meta(
+              niveisMelhorias: {
+                Melhoria.coracaoDePedra: 2,
+                Melhoria.bracoForte: 1,
+              },
+            ),
+          );
+
+      await tester.pumpWidget(criarApp(container));
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is Chunk && w.semantica == 'Descer com Brasinha',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TelaMapa), findsOneWidget);
+      final partida = container.read(partidaProvider)!;
+      expect(
+        partida.heroi.pvMax,
+        Regras.pvInicial + 2 * Regras.bonusPvCoracaoDePedra,
+      );
+      expect(
+        partida.heroi.atqEfetivo,
+        Regras.atqInicial + Regras.bonusAtqBracoForte,
+      );
+    });
 
     testWidgets('exibe toast Seu ouro ficou com você após primeira derrota', (
       tester,
@@ -218,6 +212,7 @@ void main() {
 
       await tester.pumpWidget(criarApp(container));
       await tester.pumpAndSettle();
+      await abrirAba(tester, 'Melhorias');
 
       expect(find.text('Segunda Faísca'), findsNothing);
       expect(find.text('Coração de Pedra'), findsOneWidget);

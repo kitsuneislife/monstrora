@@ -28,7 +28,6 @@ import 'package:masmorra_viva/ui/telas/debug/vitrine_kit.dart';
 import 'package:masmorra_viva/ui/telas/evento/tela_evento.dart';
 import 'package:masmorra_viva/ui/telas/fim/tela_fim.dart';
 import 'package:masmorra_viva/ui/telas/fogueira/tela_fogueira.dart';
-import 'package:masmorra_viva/ui/telas/inicio/tela_escolha_inicial.dart';
 import 'package:masmorra_viva/ui/telas/inicio/tela_inicio.dart';
 import 'package:masmorra_viva/ui/telas/mapa/tela_mapa.dart';
 import 'package:masmorra_viva/ui/telas/taverna/tela_taverna.dart';
@@ -37,7 +36,6 @@ import 'package:material_ui/material_ui.dart';
 /// Nomes oficiais das rotas do aplicativo.
 abstract final class Rotas {
   static const String inicio = 'inicio';
-  static const String escolhaInicial = 'escolha_inicial';
   static const String taverna = 'taverna';
   static const String mapa = 'mapa';
   static const String combate = 'combate';
@@ -64,17 +62,6 @@ Future<void> irParaTaverna(BuildContext context, {bool limparPilha = false}) {
     );
   }
   return Navigator.of(context).pushNamed(Rotas.taverna);
-}
-
-/// Navega para a tela de escolha da criatura inicial.
-Future<void> irParaEscolhaInicial(
-  BuildContext context, {
-  bool substituir = false,
-}) {
-  if (substituir) {
-    return Navigator.of(context).pushReplacementNamed(Rotas.escolhaInicial);
-  }
-  return Navigator.of(context).pushNamed(Rotas.escolhaInicial);
 }
 
 /// Navega para a tela do Mapa.
@@ -117,11 +104,6 @@ Future<void> irParaFim(BuildContext context) {
   );
 }
 
-/// Abre a tela do Codex a partir da Taverna.
-Future<void> irParaCodex(BuildContext context) {
-  return Navigator.of(context).pushNamed(Rotas.codex);
-}
-
 /// Abre o painel de depuração apenas quando [kDebugMode] está ativo.
 Future<void> irParaDebug(BuildContext context) {
   if (!kDebugMode) {
@@ -158,7 +140,6 @@ class ArgumentosBau {
 Route<dynamic> gerarRota(RouteSettings settings) {
   final Widget tela = switch (settings.name) {
     Rotas.inicio || '/' || null => const TelaInicio(),
-    Rotas.escolhaInicial => const TelaEscolhaInicial(),
     Rotas.taverna => const TelaTaverna(),
     Rotas.mapa => const TelaMapa(),
     Rotas.combate => const TelaCombate(),

@@ -52,7 +52,11 @@ const List<double> _matrizCinza = <double>[
 /// Tela do Codex e Bestiário exibindo criaturas vistas/domadas e itens lendários.
 class TelaCodex extends ConsumerStatefulWidget {
   /// Cria a tela do Codex ligada ao [metaProvider].
-  const TelaCodex({super.key});
+  const TelaCodex({super.key, this.embutida = false});
+
+  /// Quando verdadeiro, desenha só o conteúdo, sem fundo nem botão voltar,
+  /// para viver dentro de uma aba do hub da Taverna.
+  final bool embutida;
 
   @override
   ConsumerState<TelaCodex> createState() => _TelaCodexState();
@@ -277,126 +281,115 @@ class _TelaCodexState extends ConsumerState<TelaCodex> {
         .length;
     final totalDomaveis = domaveis.length;
     final totalVagas = math.max(Regras.vagasCodex, meta.codex.length);
-    final podeVoltar = Navigator.of(context).canPop();
+    final podeVoltar = !widget.embutida && Navigator.of(context).canPop();
 
-    return Scaffold(
-      body: FundoMasmorra(
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final conteudo = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Espaco.s4,
+            Espaco.s4,
+            Espaco.s4,
+            Espaco.s2,
+          ),
+          child: Row(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Espaco.s4,
-                  Espaco.s4,
-                  Espaco.s4,
-                  Espaco.s2,
+              if (podeVoltar) ...[
+                Chunk(
+                  matiz: Matizes.navy,
+                  semantica: 'Voltar',
+                  onTap: () => voltar(context),
+                  child: TextoContornado(
+                    'Voltar',
+                    contorno: Matizes.navy.edge,
+                    tamanho: 15,
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    if (podeVoltar) ...[
-                      Chunk(
-                        matiz: Matizes.navy,
-                        semantica: 'Voltar',
-                        onTap: () => voltar(context),
-                        child: TextoContornado(
-                          'Voltar',
-                          contorno: Matizes.navy.edge,
-                          tamanho: 15,
-                        ),
-                      ),
-                      const SizedBox(width: Espaco.s3),
-                    ],
-                    Expanded(
-                      child: TextoContornado(
-                        'Bestiário',
-                        contorno: Matizes.gold.edge,
-                        tamanho: 26,
-                        maxLinhas: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: Espaco.s2),
-                    if (_aba == _AbaCodex.itens)
-                      Selo(
-                        '${meta.codex.length}/$totalVagas',
-                        matiz: Matizes.gold,
-                      )
-                    else
-                      Selo(
-                        '$domadasContadas/$totalDomaveis',
-                        matiz: Matizes.gold,
-                      ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Espaco.s4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Chunk(
-                        matiz: _aba == _AbaCodex.criaturas
-                            ? Matizes.gold
-                            : Matizes.navy,
-                        semantica: 'Criaturas',
-                        onTap: () => setState(() => _aba = _AbaCodex.criaturas),
-                        child: TextoContornado(
-                          'Criaturas',
-                          contorno:
-                              (_aba == _AbaCodex.criaturas
-                                      ? Matizes.gold
-                                      : Matizes.navy)
-                                  .edge,
-                          tamanho: 15,
-                          alinhamento: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: Espaco.s2),
-                    Expanded(
-                      child: Chunk(
-                        matiz: _aba == _AbaCodex.itens
-                            ? Matizes.gold
-                            : Matizes.navy,
-                        semantica: 'Itens',
-                        onTap: () => setState(() => _aba = _AbaCodex.itens),
-                        child: TextoContornado(
-                          'Itens',
-                          contorno:
-                              (_aba == _AbaCodex.itens
-                                      ? Matizes.gold
-                                      : Matizes.navy)
-                                  .edge,
-                          tamanho: 15,
-                          alinhamento: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: Espaco.s3),
+                const SizedBox(width: Espaco.s3),
+              ],
               Expanded(
-                child: _aba == _AbaCodex.criaturas
-                    ? _construirAbaCriaturas(
-                        context: context,
-                        meta: meta,
-                        catalogo: catalogo,
-                        domadasContadas: domadasContadas,
-                        totalDomaveis: totalDomaveis,
-                        semAnimacao: semAnimacao,
-                      )
-                    : _construirAbaItens(
-                        context: context,
-                        codex: meta.codex,
-                        totalVagas: totalVagas,
-                      ),
+                child: TextoContornado(
+                  'Bestiário',
+                  contorno: Matizes.gold.edge,
+                  tamanho: 26,
+                  maxLinhas: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: Espaco.s2),
+              if (_aba == _AbaCodex.itens)
+                Selo('${meta.codex.length}/$totalVagas', matiz: Matizes.gold)
+              else
+                Selo('$domadasContadas/$totalDomaveis', matiz: Matizes.gold),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Espaco.s4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Chunk(
+                  matiz: _aba == _AbaCodex.criaturas
+                      ? Matizes.gold
+                      : Matizes.navy,
+                  semantica: 'Criaturas',
+                  onTap: () => setState(() => _aba = _AbaCodex.criaturas),
+                  child: TextoContornado(
+                    'Criaturas',
+                    contorno:
+                        (_aba == _AbaCodex.criaturas
+                                ? Matizes.gold
+                                : Matizes.navy)
+                            .edge,
+                    tamanho: 15,
+                    alinhamento: TextAlign.center,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Espaco.s2),
+              Expanded(
+                child: Chunk(
+                  matiz: _aba == _AbaCodex.itens ? Matizes.gold : Matizes.navy,
+                  semantica: 'Itens',
+                  onTap: () => setState(() => _aba = _AbaCodex.itens),
+                  child: TextoContornado(
+                    'Itens',
+                    contorno:
+                        (_aba == _AbaCodex.itens ? Matizes.gold : Matizes.navy)
+                            .edge,
+                    tamanho: 15,
+                    alinhamento: TextAlign.center,
+                  ),
+                ),
               ),
             ],
           ),
         ),
-      ),
+        const SizedBox(height: Espaco.s3),
+        Expanded(
+          child: _aba == _AbaCodex.criaturas
+              ? _construirAbaCriaturas(
+                  context: context,
+                  meta: meta,
+                  catalogo: catalogo,
+                  domadasContadas: domadasContadas,
+                  totalDomaveis: totalDomaveis,
+                  semAnimacao: semAnimacao,
+                )
+              : _construirAbaItens(
+                  context: context,
+                  codex: meta.codex,
+                  totalVagas: totalVagas,
+                ),
+        ),
+      ],
+    );
+
+    if (widget.embutida) return conteudo;
+    return Scaffold(
+      body: FundoMasmorra(child: SafeArea(child: conteudo)),
     );
   }
 

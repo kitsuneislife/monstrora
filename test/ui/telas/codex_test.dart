@@ -176,7 +176,7 @@ void main() {
       expect(find.text('Domadas 0 de 23'), findsOneWidget);
     });
 
-    testWidgets('Taverna abre TelaCodex pelo botão Bestiário', (tester) async {
+    testWidgets('Taverna abre o Bestiário pela aba', (tester) async {
       final container = criarContainer();
       addTearDown(container.dispose);
 
@@ -184,7 +184,9 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(
-        find.byWidgetPredicate((w) => w is Chunk && w.semantica == 'Bestiário'),
+        find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.label == 'Bestiário',
+        ),
       );
       await tester.pumpAndSettle();
 
