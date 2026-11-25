@@ -24,6 +24,7 @@ import 'package:masmorra_viva/servicos/vibracao.dart';
 import 'package:masmorra_viva/servicos/voz.dart';
 import 'package:masmorra_viva/ui/jogo/efeitos_combate.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
+import 'package:masmorra_viva/ui/jogo/sprites_criaturas.dart';
 import 'package:masmorra_viva/ui/jogo/texto_maquina.dart';
 import 'package:masmorra_viva/ui/jogo/tremor.dart';
 import 'package:masmorra_viva/ui/kit/barra_status.dart';
@@ -767,6 +768,10 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                     final alta = constraints.maxHeight >= 720;
                     final tamanhoMonstro = alta ? 164.0 : 112.0;
                     final tamanhoCriatura = alta ? 132.0 : 92.0;
+                    final spriteAtiva = spriteCriatura(
+                      heroi.criaturaAtiva.conteudo.nome,
+                      costas: true,
+                    );
                     return SingleChildScrollView(
                       padding: const EdgeInsets.all(Espaco.s4),
                       child: ConstrainedBox(
@@ -909,6 +914,9 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                                 semantica:
                                                     monstro.conteudo.nome,
                                                 reduzirMovimento: semMovimento,
+                                                sprite: spriteCriatura(
+                                                  monstro.conteudo.nome,
+                                                ),
                                               ),
                                             ),
                                             if (_feedbackTexto != null &&
@@ -934,7 +942,9 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                       tamanho: tamanhoCriatura,
                                       matiz: Matizes.green,
                                       child: Transform.flip(
-                                        flipX: true,
+                                        // The parts face the viewer, so they
+                                        // are mirrored; sprites show the back.
+                                        flipX: spriteAtiva == null,
                                         child: MonstroMontado(
                                           aparencia: heroi
                                               .criaturaAtiva
@@ -946,6 +956,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                           semantica:
                                               heroi.criaturaAtiva.conteudo.nome,
                                           reduzirMovimento: semMovimento,
+                                          sprite: spriteAtiva,
                                         ),
                                       ),
                                     ),

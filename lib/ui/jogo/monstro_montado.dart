@@ -49,6 +49,7 @@ class MonstroMontado extends StatefulWidget {
     this.semantica,
     this.reduzirMovimento,
     this.evoluida = false,
+    this.sprite,
   });
 
   /// Peças e cor que compõem o monstro.
@@ -71,6 +72,10 @@ class MonstroMontado extends StatefulWidget {
 
   /// Quando verdadeiro, desenha a criatura 10% maior (evoluída no nível 4).
   final bool evoluida;
+
+  /// Asset path of a full-body sprite. When set, it is drawn instead of the
+  /// layered parts (which stay as the fallback if the asset fails to load).
+  final String? sprite;
 
   @override
   State<MonstroMontado> createState() => _MonstroMontadoState();
@@ -322,8 +327,7 @@ class _MonstroMontadoState extends State<MonstroMontado>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _pilhaDePartes() {
     final aparencia = _aparenciaEfetiva;
     final encaixe = encaixesPorCorpo[aparencia.corpo]!;
     final cor = aparencia.cor;
@@ -332,7 +336,7 @@ class _MonstroMontadoState extends State<MonstroMontado>
     final caminhoCorpo = aparencia.corpo.caminho(cor);
     final caminhoChifre = aparencia.chifres.caminho(cor);
 
-    final pilha = Stack(
+    return Stack(
       clipBehavior: Clip.none,
       children: [
         // 1. Pernas (esquerda e direita).
@@ -368,6 +372,18 @@ class _MonstroMontadoState extends State<MonstroMontado>
         ],
       ],
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget pilha = widget.sprite == null
+        ? _pilhaDePartes()
+        : Image.asset(
+            widget.sprite!,
+            fit: BoxFit.contain,
+            alignment: Alignment.bottomCenter,
+            errorBuilder: (context, error, stack) => _pilhaDePartes(),
+          );
 
     final conteudoComFlash = _flashAtivo
         ? ColorFiltered(

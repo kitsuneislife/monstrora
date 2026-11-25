@@ -4,6 +4,7 @@ import 'package:masmorra_viva/game/modelos/criatura.dart';
 import 'package:masmorra_viva/game/modelos/heroi.dart';
 import 'package:masmorra_viva/game/regras.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
+import 'package:masmorra_viva/ui/jogo/sprites_criaturas.dart';
 
 /// Faixa compacta com os 3 espaços da equipe e mini barra de PV de cada criatura.
 class FaixaEquipe extends StatelessWidget {
@@ -73,6 +74,7 @@ class _RetratoCriatura extends StatelessWidget {
       aparencia: criatura.conteudo.aparencia,
       tamanho: 34,
       reduzirMovimento: reduzirMovimento,
+      sprite: spriteCriatura(criatura.conteudo.nome),
     );
 
     final retratoTratado = desmaiada
