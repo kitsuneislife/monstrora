@@ -140,33 +140,39 @@ void main() {
       final errosFlutter = <FlutterErrorDetails>[];
       final anterior = FlutterError.onError;
       FlutterError.onError = errosFlutter.add;
-      addTearDown(() => FlutterError.onError = anterior);
+      try {
+        final fonteLocal = FonteLocal(fallbackJson, Rng(42));
+        final container = ProviderContainer(
+          overrides: [
+            fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
+            fonteLocalProvider.overrideWithValue(fonteLocal),
+            fonteConteudoProvider.overrideWithValue(fonteLocal),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final fonteLocal = FonteLocal(fallbackJson, Rng(42));
-      final container = ProviderContainer(
-        overrides: [
-          fallbackJsonInicialProvider.overrideWithValue(fallbackJson),
-          fonteLocalProvider.overrideWithValue(fonteLocal),
-          fonteConteudoProvider.overrideWithValue(fonteLocal),
-        ],
-      );
-      addTearDown(container.dispose);
+        container.read(configProvider.notifier).definirReduzirMovimento(true);
+        await _avancarAteChefe(container, semente: 42);
+        expect(
+          container
+              .read(partidaProvider.notifier)
+              .combateAtual!
+              .monstro
+              .ehChefe,
+          isTrue,
+        );
 
-      container.read(configProvider.notifier).definirReduzirMovimento(true);
-      await _avancarAteChefe(container, semente: 42);
-      expect(
-        container.read(partidaProvider.notifier).combateAtual!.monstro.ehChefe,
-        isTrue,
-      );
-
-      await tester.pumpWidget(
-        _enveloparTela(
-          child: const TelaCombate(),
-          container: container,
-          escalaTexto: 1.3,
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _enveloparTela(
+            child: const TelaCombate(),
+            container: container,
+            escalaTexto: 1.3,
+          ),
+        );
+        await tester.pumpAndSettle();
+      } finally {
+        FlutterError.onError = anterior;
+      }
 
       expect(errosFlutter, isEmpty);
       expect(tester.takeException(), isNull);
@@ -180,30 +186,32 @@ void main() {
         final errosFlutter = <FlutterErrorDetails>[];
         final anterior = FlutterError.onError;
         FlutterError.onError = errosFlutter.add;
-        addTearDown(() => FlutterError.onError = anterior);
+        try {
+          final container = ProviderContainer();
+          addTearDown(container.dispose);
+          container
+              .read(metaProvider.notifier)
+              .definirMeta(
+                const Meta(
+                  ouro: 45,
+                  niveisMelhorias: {
+                    Melhoria.coracaoDePedra: 2,
+                    Melhoria.mochilaVelha: 1,
+                  },
+                ),
+              );
 
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
-        container
-            .read(metaProvider.notifier)
-            .definirMeta(
-              const Meta(
-                ouro: 45,
-                niveisMelhorias: {
-                  Melhoria.coracaoDePedra: 2,
-                  Melhoria.mochilaVelha: 1,
-                },
-              ),
-            );
-
-        await tester.pumpWidget(
-          _enveloparTela(
-            child: const TelaTaverna(abaInicial: AbaTaverna.melhorias),
-            container: container,
-            escalaTexto: 1.3,
-          ),
-        );
-        await tester.pumpAndSettle();
+          await tester.pumpWidget(
+            _enveloparTela(
+              child: const TelaTaverna(abaInicial: AbaTaverna.melhorias),
+              container: container,
+              escalaTexto: 1.3,
+            ),
+          );
+          await tester.pumpAndSettle();
+        } finally {
+          FlutterError.onError = anterior;
+        }
 
         expect(errosFlutter, isEmpty);
         expect(tester.takeException(), isNull);
@@ -218,35 +226,38 @@ void main() {
         final errosFlutter = <FlutterErrorDetails>[];
         final anterior = FlutterError.onError;
         FlutterError.onError = errosFlutter.add;
-        addTearDown(() => FlutterError.onError = anterior);
+        try {
+          final container = ProviderContainer();
+          addTearDown(container.dispose);
+          container.read(configProvider.notifier).definirReduzirMovimento(true);
 
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
-        container.read(configProvider.notifier).definirReduzirMovimento(true);
+          const resumo = ResumoFim(
+            vitoria: true,
+            andarAlcancado: 8,
+            monstrosDerrotados: 11,
+            ouroGanho: 340,
+            novoRecorde: true,
+            novoRecordeAndar: true,
+            novoRecordeFeitico: true,
+            maiorAndarRecorde: 8,
+            melhorFeitico: FeiticoRegistrado(
+              texto:
+                  'Chuva de queijos derretidos flamejantes com orégano arcano',
+              criatividade: 5,
+            ),
+          );
 
-        const resumo = ResumoFim(
-          vitoria: true,
-          andarAlcancado: 8,
-          monstrosDerrotados: 11,
-          ouroGanho: 340,
-          novoRecorde: true,
-          novoRecordeAndar: true,
-          novoRecordeFeitico: true,
-          maiorAndarRecorde: 8,
-          melhorFeitico: FeiticoRegistrado(
-            texto: 'Chuva de queijos derretidos flamejantes com orégano arcano',
-            criatividade: 5,
-          ),
-        );
-
-        await tester.pumpWidget(
-          _enveloparTela(
-            child: const TelaFim(resumoOverride: resumo),
-            container: container,
-            escalaTexto: 1.3,
-          ),
-        );
-        await tester.pumpAndSettle();
+          await tester.pumpWidget(
+            _enveloparTela(
+              child: const TelaFim(resumoOverride: resumo),
+              container: container,
+              escalaTexto: 1.3,
+            ),
+          );
+          await tester.pumpAndSettle();
+        } finally {
+          FlutterError.onError = anterior;
+        }
 
         expect(errosFlutter, isEmpty);
         expect(tester.takeException(), isNull);
@@ -396,6 +407,12 @@ void main() {
           find.bySemanticsLabel('Comprar Coração de Pedra por 20 de ouro'),
           findsOneWidget,
         );
+        final noBracoForte = find.bySemanticsLabel(
+          RegExp('^Braço Forte, nível 0 de '),
+        );
+        expect(noBracoForte, findsOneWidget);
+        await tester.tap(noBracoForte);
+        await tester.pumpAndSettle();
         expect(
           find.bySemanticsLabel('Comprar Braço Forte, faltam 5 de ouro'),
           findsOneWidget,

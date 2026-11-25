@@ -186,7 +186,8 @@ class _Ramo extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // Cabeçalho (46 + margem), conector (34) e folga embaixo ficam
+          // Cabeçalho (46 + margem; o nome encolhe com FittedBox em vez de
+          // crescer com o TextScaler), conector (34) e folga embaixo ficam
           // fixos; o resto cabe em dois nós de tier 1 e um de tier 2 (1,12x),
           // cada um com ~16 de pontos e respiro. Sempre dois slots de tier 1,
           // para os tier 2 ficarem alinhados entre os ramos.
@@ -368,7 +369,7 @@ class _No extends StatelessWidget {
 
     Widget medalhao = AnimatedContainer(
       duration: duracao,
-      curve: Curves.easeOutBack,
+      curve: Curves.easeOutCubic,
       width: tamanho,
       height: tamanho,
       decoration: BoxDecoration(
