@@ -4,7 +4,7 @@
 - From: Claude (Opus) | To: Gemini (Antigravity, `gemini-4-neon-medium`) | Date: 2026-11-25
 - Branch: agy/f8i-arvore-melhorias (base: main @ 05f2d1f)
 - Worktree: `.worktrees/agy-f8i-arvore-melhorias`
-- Status: done
+- Status: merged
 
 ## Goal
 Entregáveis, um commit cada, nesta ordem. Todo número vai em `Regras` (`lib/game/regras.dart`, seção "Taverna").
