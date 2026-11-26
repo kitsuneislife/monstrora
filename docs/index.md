@@ -10,6 +10,7 @@
 - [knowledge/ia.md](knowledge/ia.md): chamadas ao LLM, ClienteLlm, schemas, validador, prompts, fallback.
 - [knowledge/telas.md](knowledge/telas.md): fluxo de navegação e cada tela.
 - [knowledge/sistema-visual.md](knowledge/sistema-visual.md): tokens, kit de UI, raridade, tipografia, movimento, acessibilidade.
+- [icones/README.md](icones/README.md): folhas com todos os ícones da UI e dos itens, geradas por `tool/gerar_folhas_icones.dart`.
 - [knowledge/arquitetura.md](knowledge/arquitetura.md): pastas, camadas, modelos, estado, save, pacotes, testes.
 - [knowledge/requisitos.md](knowledge/requisitos.md): RF e RNF com as tasks que os cobrem.
 - [knowledge/riscos-e-demo.md](knowledge/riscos-e-demo.md): riscos e roteiro da demo de 5 min.

@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="664" height="750" viewBox="0 0 664 750" font-family="Fredoka, Figtree, sans-serif">
+<style>@font-face{font-family:Fredoka;font-weight:700;src:url(../../assets/fonts/Fredoka-SemiBold.ttf)}@font-face{font-family:Fredoka;font-weight:400;src:url(../../assets/fonts/Fredoka-Medium.ttf)}</style>
+<rect width="664" height="750" fill="#FFFFFF"/>
+<text x="32" y="66" font-size="26" font-weight="700" fill="#0E1B4A">Monstrora: ícones da interface</text>
+<text x="32" y="116" font-size="16" font-weight="700" fill="#5B6690">AÇÕES DE COMBATE</text>
+<rect x="36" y="128" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="60" y="142" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M12 22 C20 10 38 9 50 16 C38 14 23 16 15 26 Z" fill="#66dcff" stroke="#0e1b4a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M53 11 L47 23 L29 41 L23 35 L41 17 Z" fill="#e4eefc" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M53 11 L47 23 L29 41 L26 38 Z" fill="#22b0ff" fill-opacity="0.55"/>
+  <path d="M27 33 L42 18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M17 33 L21 29 L35 43 L31 47 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M15 49 L23 41 L26 44 L18 52 Z" fill="#364c9e" stroke="#0e1b4a" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="14" cy="50" r="4.5" fill="#ffc21a" stroke="#0e1b4a" stroke-width="3.5"/>
+  <circle cx="12.5" cy="48.5" r="1.4" fill="#ffffff" fill-opacity="0.85"/>
+</svg>
+<text x="92" y="230" font-size="14" text-anchor="middle" fill="#0E1B4A">atacar</text>
+<rect x="156" y="128" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="180" y="142" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M13 15 Q32 8 51 15 L51 31 Q51 48 32 56 Q13 48 13 31 Z" fill="#e4eefc" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M19 19 Q32 14 45 19 L45 31 Q45 43 32 49 Q19 43 19 31 Z" fill="#22b0ff" stroke="#0e1b4a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 16 Q39 16 45 19 L45 31 Q45 43 32 49 Z" fill="#0a86ef" fill-opacity="0.65"/>
+  <path d="M24 34 L32 25 L40 34" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17 20 Q23 15 30 14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-opacity="0.85"/>
+</svg>
+<text x="212" y="230" font-size="14" text-anchor="middle" fill="#0E1B4A">defender</text>
+<rect x="276" y="128" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="300" y="142" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M11 50 L31 30 L35 34 L15 54 Z" fill="#364c9e" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M26 35 L32 29 L36 33 L30 39 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M42 8 L46.5 16.5 L55 21 L46.5 25.5 L42 34 L37.5 25.5 L29 21 L37.5 16.5 Z" fill="#9b5cff" stroke="#0e1b4a" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M42 13 L44.5 18.5 L50 21 L44.5 23.5 L42 29 L39.5 23.5 L34 21 L39.5 18.5 Z" fill="#d0a6ff"/>
+  <circle cx="40" cy="18" r="2" fill="#ffffff" fill-opacity="0.9"/>
+  <path d="M18 11 L20 14.5 L23.5 16.5 L20 18.5 L18 22 L16 18.5 L12.5 16.5 L16 14.5 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M50 39 L51.8 42.2 L55 44 L51.8 45.8 L50 49 L48.2 45.8 L45 44 L48.2 42.2 Z" fill="#fff06a" stroke="#0e1b4a" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>
+<text x="332" y="230" font-size="14" text-anchor="middle" fill="#0E1B4A">feitico</text>
+<rect x="396" y="128" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="420" y="142" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M26 10 L38 10 L37 18 L27 18 Z" fill="#ff8a1f" stroke="#0e1b4a" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M24 17 L40 17 L40 21 L37 21 L37 26 C46 29 51 36 51 44 C51 52 43 56 32 56 C21 56 13 52 13 44 C13 36 18 29 27 26 L27 21 L24 21 Z" fill="#e4eefc" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M17 39 C17 37 24 39 32 38 C40 37 47 39 47 43 C47 49 41 52 32 52 C23 52 17 49 17 43 Z" fill="#55e02b"/>
+  <path d="M19 39 Q32 36 45 40 Q32 42 19 39 Z" fill="#b5ff5a"/>
+  <circle cx="37" cy="45" r="2.5" fill="#b5ff5a"/>
+  <path d="M19 38 C19 34 22 31 26 29" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="21" cy="43" r="1.8" fill="#ffffff" fill-opacity="0.85"/>
+</svg>
+<text x="452" y="230" font-size="14" text-anchor="middle" fill="#0E1B4A">item</text>
+<text x="32" y="274" font-size="16" font-weight="700" fill="#5B6690">SALAS DO MAPA</text>
+<rect x="36" y="286" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="60" y="300" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M13 28 C13 14 51 14 51 28 C51 35 46 40 43 42 L43 50 C43 53 40 55 37 55 L27 55 C24 55 21 53 21 50 L21 42 C18 40 13 35 13 28 Z" fill="#eef6ff" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M23 47 L41 47 L41 51 C41 52 39 53 37 53 L27 53 C25 53 23 52 23 51 Z" fill="#bfd2ee"/>
+  <ellipse cx="24" cy="30" rx="5.2" ry="5.8" fill="#0e1b4a"/>
+  <ellipse cx="40" cy="30" rx="5.2" ry="5.8" fill="#0e1b4a"/>
+  <circle cx="22.5" cy="28" r="1.6" fill="#ffffff"/>
+  <circle cx="38.5" cy="28" r="1.6" fill="#ffffff"/>
+  <path d="M32 36 L35 41 L29 41 Z" fill="#0e1b4a" stroke="#0e1b4a" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M27 48 L27 54 M32 48 L32 54 M37 48 L37 54" stroke="#0e1b4a" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M19 22 C21 17 26 15 31 15" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
+<text x="92" y="388" font-size="14" text-anchor="middle" fill="#0E1B4A">combate</text>
+<rect x="156" y="286" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="180" y="300" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M20 23 C20 13 27 9 34 9 C42 9 47 14 47 21 C47 27 43 30 38 33 C36 34.5 35 36 35 39 L28 39 C28 33 30 30 34 27.5 C37 25.5 39 24 39 21 C39 18 37 16 33.5 16 C30 16 28 18 28 23 Z" fill="#9b5cff" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="31.5" cy="49" r="5.5" fill="#9b5cff" stroke="#0e1b4a" stroke-width="4"/>
+  <path d="M23.5 20 C24 15 28 12.5 33 12.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-opacity="0.85"/>
+  <circle cx="29.5" cy="47.2" r="1.8" fill="#ffffff" fill-opacity="0.85"/>
+  <path d="M14 12 L15.5 15.5 L19 17 L15.5 18.5 L14 22 L12.5 18.5 L9 17 L12.5 15.5 Z" fill="#fff06a" stroke="#0e1b4a" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M50 37 L51.5 40.5 L55 42 L51.5 43.5 L50 47 L48.5 43.5 L45 42 L48.5 40.5 Z" fill="#d0a6ff" stroke="#0e1b4a" stroke-width="2" stroke-linejoin="round"/>
+</svg>
+<text x="212" y="388" font-size="14" text-anchor="middle" fill="#0E1B4A">evento</text>
+<rect x="276" y="286" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="300" y="300" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M11 30 L53 30 L53 50 C53 52.5 51 54 48 54 L16 54 C13 54 11 52.5 11 50 Z" fill="#ee6a00" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M10 30 C10 17 18 12 32 12 C46 12 54 17 54 30 Z" fill="#ff8a1f" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M17 16 L22 14 L22 54 L17 54 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M42 14 L47 16 L47 54 L42 54 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M10 28 L54 28 L54 34 L10 34 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M27 26 L37 26 L37 37 C37 39 34 41 32 41 C30 41 27 39 27 37 Z" fill="#fff06a" stroke="#0e1b4a" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="33" r="2.2" fill="#0e1b4a"/>
+  <path d="M16 23 C18 18 24 16 30 16" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-opacity="0.8"/>
+</svg>
+<text x="332" y="388" font-size="14" text-anchor="middle" fill="#0E1B4A">bau</text>
+<rect x="396" y="286" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="420" y="300" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M12 42 L52 50 C54 50.5 54 55.5 51 55 L11 47 C9 46.5 9.5 41.5 12 42 Z" fill="#c25200" stroke="#0e1b4a" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M52 42 L12 50 C9.5 50.5 10 55.5 12.5 55 L52.5 47 C55 46.5 54.5 41.5 52 42 Z" fill="#ee6a00" stroke="#0e1b4a" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M32 9 C36 17 47 22 47 34 C47 43 40 48 32 48 C24 48 17 43 17 34 C17 25 22 21 24 18 C25 22 27 23 28 21 C29 16 30 12 32 9 Z" fill="#ff8a1f" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M32 22 C36 27 41 31 41 37 C41 43 37 46 32 46 C27 46 23 43 23 37 C23 32 27 28 29 26 C30 29 32 28 32 22 Z" fill="#ffc21a"/>
+  <ellipse cx="31" cy="39" rx="4" ry="5" fill="#fff06a"/>
+  <path d="M22 33 C22 28 25 24 27 21" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.75"/>
+  <circle cx="17" cy="17" r="2.8" fill="#fff06a" stroke="#0e1b4a" stroke-width="2.5"/>
+  <circle cx="48" cy="19" r="2.5" fill="#ffc21a" stroke="#0e1b4a" stroke-width="2.5"/>
+</svg>
+<text x="452" y="388" font-size="14" text-anchor="middle" fill="#0E1B4A">fogueira</text>
+<rect x="516" y="286" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="540" y="300" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M11 46 L9 22 L22 32 L32 16 L42 32 L55 22 L53 46 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M11 44 L53 44 L52 52 C52 53 50 54 48 54 L16 54 C14 54 12 53 12 52 Z" fill="#ff9d00" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="9" cy="20" r="4" fill="#ffc21a" stroke="#0e1b4a" stroke-width="3.5"/>
+  <circle cx="32" cy="14" r="4.5" fill="#fff06a" stroke="#0e1b4a" stroke-width="3.5"/>
+  <circle cx="55" cy="20" r="4" fill="#ffc21a" stroke="#0e1b4a" stroke-width="3.5"/>
+  <circle cx="32" cy="36" r="4.5" fill="#ff4655" stroke="#0e1b4a" stroke-width="3"/>
+  <circle cx="20" cy="38" r="3" fill="#ff4655" stroke="#0e1b4a" stroke-width="2.5"/>
+  <circle cx="44" cy="38" r="3" fill="#ff4655" stroke="#0e1b4a" stroke-width="2.5"/>
+  <circle cx="30.5" cy="34.5" r="1.4" fill="#ffffff" fill-opacity="0.85"/>
+  <path d="M14 40 L13 28" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.75"/>
+</svg>
+<text x="572" y="388" font-size="14" text-anchor="middle" fill="#0E1B4A">chefe</text>
+<text x="32" y="432" font-size="16" font-weight="700" fill="#5B6690">RECURSOS E STATUS</text>
+<rect x="36" y="444" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="60" y="458" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="23" fill="#ffc21a" stroke="#0e1b4a" stroke-width="4"/>
+  <circle cx="32" cy="32" r="16" fill="#ff9d00" stroke="#d98100" stroke-width="2.5"/>
+  <circle cx="31" cy="31" r="14.5" fill="#ffc21a"/>
+  <rect x="29" y="21" width="6" height="22" rx="3" fill="#fff06a" stroke="#d98100" stroke-width="2.5"/>
+  <path d="M16 24 A18 18 0 0 1 28 14" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.85"/>
+</svg>
+<text x="92" y="546" font-size="14" text-anchor="middle" fill="#0E1B4A">ouro</text>
+<rect x="156" y="444" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="180" y="458" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M32 53 C32 53 10 39 10 23 C10 15 16 10 23 10 C27.5 10 30.5 12.5 32 15.5 C33.5 12.5 36.5 10 41 10 C48 10 54 15 54 23 C54 39 32 53 32 53 Z" fill="#ff4655" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M32 50 C41 43 50 33 50 23 C50 18 47 14 43 13 C47 16 47 22 45 28 C42 36 35 44 32 50 Z" fill="#d41a30" fill-opacity="0.7"/>
+  <path d="M16 24 C16 18 19.5 15 24 15" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.85"/>
+  <circle cx="17" cy="30" r="1.8" fill="#ffffff" fill-opacity="0.85"/>
+</svg>
+<text x="212" y="546" font-size="14" text-anchor="middle" fill="#0E1B4A">vida</text>
+<rect x="276" y="444" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="300" y="458" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M32 10 L38.5 22.5 L52.5 24.5 L42.5 34 L45 48 L32 41.5 L19 48 L21.5 34 L11.5 24.5 L25.5 22.5 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M32 41.5 L45 48 L42.5 34 L52.5 24.5 L32 29 Z" fill="#ff9d00" fill-opacity="0.55"/>
+  <path d="M17 26 L26 24.5 L31 15" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+  <path d="M52 8 L53.5 11.5 L57 13 L53.5 14.5 L52 18 L50.5 14.5 L47 13 L50.5 11.5 Z" fill="#d0a6ff" stroke="#0e1b4a" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M12 43 L13.5 46.5 L17 48 L13.5 49.5 L12 53 L10.5 49.5 L7 48 L10.5 46.5 Z" fill="#66dcff" stroke="#0e1b4a" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>
+<text x="332" y="546" font-size="14" text-anchor="middle" fill="#0E1B4A">criatividade</text>
+<rect x="396" y="444" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="420" y="458" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M44 14 C41 9 34 10 34 16 C30 14 26 18 29 22 L22 29 C17 26 12 30 15 35 C10 36 10 43 15 44 C16 49 23 49 22 44 C26 47 31 42 28 38 L35 31 C38 35 44 33 44 28 C49 29 52 22 48 19 C51 16 48 11 44 14 Z" fill="#fff4e0" stroke="#0e1b4a" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M38 21 C46 19 53 24 52 33 C51 43 42 52 31 53 C22 54 17 47 21 40 C24 34 30 33 33 29 C35 25 34 22 38 21 Z" fill="#ff6b4a" stroke="#0e1b4a" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M41 26 C46 26 48 31 46 36" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-opacity="0.85"/>
+  <path d="M27 47 C33 47 41 42 45 36" fill="none" stroke="#c2361b" stroke-width="3" stroke-linecap="round" stroke-opacity="0.7"/>
+</svg>
+<text x="452" y="546" font-size="14" text-anchor="middle" fill="#0E1B4A">isca</text>
+<rect x="516" y="444" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="540" y="458" width="64" height="64" viewBox="0 0 64 64">
+  <polygon points="32,8 53,20 53,44 32,56 11,44 11,20" fill="#9b5cff"/>
+  <polygon points="32,8 11,20 32,19" fill="#d0a6ff"/>
+  <polygon points="11,20 18,41 32,19" fill="#b482ff"/>
+  <polygon points="32,8 53,20 32,19" fill="#b482ff"/>
+  <polygon points="53,44 32,56 46,41" fill="#6f35e0"/>
+  <polygon points="18,41 32,56 46,41" fill="#6f35e0"/>
+  <polygon points="32,19 46,41 18,41" fill="#9b5cff" stroke="#0e1b4a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 8 L32 19 M11 20 L32 19 M53 20 L32 19 M11 20 L18 41 M11 44 L18 41 M32 56 L18 41 M32 56 L46 41 M53 44 L46 41 M53 20 L46 41" stroke="#0e1b4a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="32,8 53,20 53,44 32,56 11,44 11,20" fill="none" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M25.5 30.5 C25.5 28.5 29.5 28.5 29.5 30.8 C29.5 32.5 25.5 34.5 25.5 36.8 L30 36.8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="35.5" cy="32.8" rx="2.7" ry="4" fill="none" stroke="#ffffff" stroke-width="2.4"/>
+  <path d="M17 20 L29 13" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.75"/>
+</svg>
+<text x="572" y="546" font-size="14" text-anchor="middle" fill="#0E1B4A">d20</text>
+<text x="32" y="590" font-size="16" font-weight="700" fill="#5B6690">MENUS E NAVEGAÇÃO</text>
+<rect x="36" y="602" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="60" y="616" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M25 16 C25 10 39 10 39 16" fill="none" stroke="#0e1b4a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M15 20 C15 15 49 15 49 20 L51 48 C51 52 47 54 43 54 L21 54 C17 54 13 52 13 48 Z" fill="#ff8a1f" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M20 35 L44 35 L45 49 C45 50.5 43.5 51.5 41.5 51.5 L22.5 51.5 C20.5 51.5 19 50.5 19 49 Z" fill="#ee6a00" stroke="#0e1b4a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M14 21 C14 15 50 15 50 21 L49 31 C49 34 45 36 32 36 C19 36 15 34 15 31 Z" fill="#ffc070" stroke="#0e1b4a" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="20" y="29" width="6" height="9" rx="2" fill="#ffc21a" stroke="#0e1b4a" stroke-width="2.5"/>
+  <rect x="38" y="29" width="6" height="9" rx="2" fill="#ffc21a" stroke="#0e1b4a" stroke-width="2.5"/>
+  <path d="M19 22 C20 19 24 18 28 18" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-opacity="0.85"/>
+</svg>
+<text x="92" y="704" font-size="14" text-anchor="middle" fill="#0E1B4A">mochila</text>
+<rect x="156" y="602" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="180" y="616" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M17 14 L49 14 C51 14 52 15.5 52 17.5 L52 50 C52 52 50.5 54 48 54 L18 54 C14.5 54 12 51.5 12 48 L12 19 C12 16 14.5 14 17 14 Z" fill="#eef6ff" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M35 52 L35 59 L38.5 56.5 L42 59 L42 52 Z" fill="#ff4655" stroke="#0e1b4a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M17 10 L48 10 C50.5 10 52 11.5 52 14 L52 44 C52 46 50.5 47.5 48 47.5 L18 47.5 C14.5 47.5 12 49 12 50 L12 16 C12 12.5 14.5 10 17 10 Z" fill="#9b5cff" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M18 10 L21 10 L21 47.5 L18 47.5 C14.5 47.5 12 49 12 50 L12 16 C12 12.5 14.5 10 18 10 Z" fill="#6f35e0" stroke="#0e1b4a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M36 20 L38.5 26 L44.5 28.5 L38.5 31 L36 37 L33.5 31 L27.5 28.5 L33.5 26 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M16 16 L16 26" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.8"/>
+  <path d="M25 14 L34 14" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.8"/>
+</svg>
+<text x="212" y="704" font-size="14" text-anchor="middle" fill="#0E1B4A">codex</text>
+<rect x="276" y="602" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="300" y="616" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M 48.1 28.3 L 54.7 28.4 L 54.7 35.6 L 48.1 35.7 L 46.0 40.7 L 50.6 45.5 L 45.5 50.6 L 40.7 46.0 L 35.7 48.1 L 35.6 54.7 L 28.4 54.7 L 28.3 48.1 L 23.3 46.0 L 18.5 50.6 L 13.4 45.5 L 18.0 40.7 L 15.9 35.7 L 9.3 35.6 L 9.3 28.4 L 15.9 28.3 L 18.0 23.3 L 13.4 18.5 L 18.5 13.4 L 23.3 18.0 L 28.3 15.9 L 28.4 9.3 L 35.6 9.3 L 35.7 15.9 L 40.7 18.0 L 45.5 13.4 L 50.6 18.5 L 46.0 23.3 Z M 39 32 A 7 7 0 1 0 25 32 A 7 7 0 1 0 39 32 Z" fill="#bfd2ee" fill-rule="evenodd" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="12" fill="none" stroke="#98b0d8" stroke-width="2.5"/>
+  <path d="M22 25 A12 12 0 0 1 32 20" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-opacity="0.85"/>
+</svg>
+<text x="332" y="704" font-size="14" text-anchor="middle" fill="#0E1B4A">engrenagem</text>
+<rect x="396" y="602" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="420" y="616" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M44 24 L50 24 C55 24 57 28 57 33 C57 39 54 43 48 43 L44 43" fill="none" stroke="#0e1b4a" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M44 24 L50 24 C55 24 57 28 57 33 C57 39 54 43 48 43 L44 43" fill="none" stroke="#c97a2b" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M12 20 L46 20 L44 52 C44 54.5 42 56 39 56 L19 56 C16 56 14 54.5 14 52 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M38 22 L44 22 L42.5 52 C42.5 53.5 41.5 54 40 54 L37 54 Z" fill="#ee9a00" fill-opacity="0.8"/>
+  <path d="M10 21 C8 15 13 10 18 12 C20 7 28 6 31 11 C35 7 43 8 44 14 C49 14 50 20 46 22 C40 25 16 25 10 21 Z" fill="#ffffff" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M21 31 L21 48" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.85"/>
+  <circle cx="30" cy="38" r="2" fill="#ffffff" fill-opacity="0.8"/>
+  <circle cx="35" cy="45" r="1.5" fill="#ffffff" fill-opacity="0.7"/>
+</svg>
+<text x="452" y="704" font-size="14" text-anchor="middle" fill="#0E1B4A">caneca</text>
+<rect x="516" y="602" width="112" height="116" rx="14" fill="#EEF2FB"/>
+<svg x="540" y="616" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M20 29 L20 21 C20 14 25 9 32 9 C39 9 44 14 44 21 L44 29" fill="none" stroke="#0e1b4a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M20 29 L20 21 C20 14 25 9 32 9 C39 9 44 14 44 21 L44 29" fill="none" stroke="#b9d3f2" stroke-width="4" stroke-linecap="round"/>
+  <path d="M13 31 C13 28.5 15 27 17.5 27 L46.5 27 C49 27 51 28.5 51 31 L51 51 C51 53.5 49 55 46.5 55 L17.5 55 C15 55 13 53.5 13 51 Z" fill="#ffc21a" stroke="#0e1b4a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M42 29 L48 29 L48 52 L42 52 Z" fill="#ee9a00" fill-opacity="0.7"/>
+  <path d="M28 41 C28 38.5 30 37 32 37 C34 37 36 38.5 36 41 C36 42.5 35 43.5 34 44 L34 48 L30 48 L30 44 C29 43.5 28 42.5 28 41 Z" fill="#0e1b4a"/>
+  <path d="M18 33 L18 45" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.85"/>
+</svg>
+<text x="572" y="704" font-size="14" text-anchor="middle" fill="#0E1B4A">cadeado</text>
+</svg>
