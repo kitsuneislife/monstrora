@@ -92,6 +92,7 @@ class EventoCombate {
     this.status,
     this.fase,
     this.descricao,
+    this.doMonstro = false,
   });
 
   /// Evento de dano causado pela criatura ou por efeito ao monstro.
@@ -103,24 +104,40 @@ class EventoCombate {
       );
 
   /// Evento de dano sofrido pela criatura ativa na vida.
-  const EventoCombate.danoNoHeroi(int valor, {String? descricao})
-    : this(
-        tipo: TipoEventoCombate.danoNoHeroi,
-        valor: valor,
-        descricao: descricao,
-      );
+  const EventoCombate.danoNoHeroi(
+    int valor, {
+    String? descricao,
+    bool doMonstro = false,
+  }) : this(
+         tipo: TipoEventoCombate.danoNoHeroi,
+         valor: valor,
+         descricao: descricao,
+         doMonstro: doMonstro,
+       );
 
   /// Evento marcando um acerto crítico ou vantagem elemental.
   const EventoCombate.critico({int? valor, String? descricao})
     : this(tipo: TipoEventoCombate.critico, valor: valor, descricao: descricao);
 
   /// Evento de recuperação de vida.
-  const EventoCombate.cura(int valor, {String? descricao})
-    : this(tipo: TipoEventoCombate.cura, valor: valor, descricao: descricao);
+  const EventoCombate.cura(
+    int valor, {
+    String? descricao,
+    bool doMonstro = false,
+  }) : this(
+         tipo: TipoEventoCombate.cura,
+         valor: valor,
+         descricao: descricao,
+         doMonstro: doMonstro,
+       );
 
   /// Evento indicando postura defensiva assumida.
-  const EventoCombate.defesa({String? descricao})
-    : this(tipo: TipoEventoCombate.defesa, descricao: descricao);
+  const EventoCombate.defesa({String? descricao, bool doMonstro = false})
+    : this(
+        tipo: TipoEventoCombate.defesa,
+        descricao: descricao,
+        doMonstro: doMonstro,
+      );
 
   /// Evento de aplicação ou renovação de um status temporário.
   const EventoCombate.statusAplicado(
@@ -221,6 +238,10 @@ class EventoCombate {
   /// Descrição curta do evento em PT-BR para narração.
   final String? descricao;
 
+  /// True when the monster's own action caused the event (its attack, its
+  /// guard or its heal), so the UI can animate the right side.
+  final bool doMonstro;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -230,10 +251,12 @@ class EventoCombate {
           valor == other.valor &&
           status == other.status &&
           fase == other.fase &&
-          descricao == other.descricao;
+          descricao == other.descricao &&
+          doMonstro == other.doMonstro;
 
   @override
-  int get hashCode => Object.hash(tipo, valor, status, fase, descricao);
+  int get hashCode =>
+      Object.hash(tipo, valor, status, fase, descricao, doMonstro);
 }
 
 const Object _ausente = Object();
@@ -1099,6 +1122,7 @@ Monstro _aplicarRegeneracao(Monstro monstro, List<EventoCombate> eventos) {
     EventoCombate.cura(
       curado,
       descricao: '${monstro.conteudo.nome} se remendou e recuperou $curado PV.',
+      doMonstro: true,
     ),
   );
   return monstro.copyWith(pv: novoPv);
@@ -1250,6 +1274,7 @@ ResultadoAcao turnoMonstro(
     eventos.add(
       EventoCombate.defesa(
         descricao: '${monstroAtual.conteudo.nome} assumiu postura defensiva.',
+        doMonstro: true,
       ),
     );
   } else if (!estado.monstroCarregando &&
@@ -1262,6 +1287,7 @@ ResultadoAcao turnoMonstro(
       EventoCombate.cura(
         curado,
         descricao: '${monstroAtual.conteudo.nome} recuperou $curado de vida.',
+        doMonstro: true,
       ),
     );
   } else {
@@ -1318,7 +1344,11 @@ ResultadoAcao turnoMonstro(
           '${monstroAtual.conteudo.nome} causou $danoNaVida de dano.';
     }
     eventos.add(
-      EventoCombate.danoNoHeroi(danoNaVida, descricao: descricaoGolpe),
+      EventoCombate.danoNoHeroi(
+        danoNaVida,
+        descricao: descricaoGolpe,
+        doMonstro: true,
+      ),
     );
     if (posEscudo.quebrouEscudo) {
       eventos.add(
