@@ -126,6 +126,12 @@ abstract final class CoresJogo {
   static const Color sombraBase = Color(0x380A1440);
   static const Color sombraDifusa = Color(0x3D0A1440);
   static const Color pontoFundo = Color(0x0DFFFFFF);
+
+  // Rock and dust of earth impacts and fainting puffs in the combat arena.
+  static const Color terraBase = Color(0xFF9A6A3E);
+  static const Color terraTopo = Color(0xFFC79563);
+  static const Color terraBorda = Color(0xFF4E321C);
+  static const Color poeira = Color(0xFFE6D6BA);
 }
 
 /// Paleta visual e rótulo em PT-BR associados a uma raridade de item.
