@@ -57,6 +57,8 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
   final GlobalKey _chaveMoeda = GlobalKey();
   final GlobalKey _chaveMonstro = GlobalKey();
   final ControladorMonstro _controladorMonstro = ControladorMonstro();
+  final GlobalKey _chaveCriatura = GlobalKey();
+  final ControladorMonstro _controladorCriatura = ControladorMonstro();
   final ControladorTremor _controladorTremor = ControladorTremor();
   final ControladorEfeitosCombate _controladorEfeitos =
       ControladorEfeitosCombate();
@@ -78,6 +80,16 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
   Matiz? _feedbackMatiz;
   String? _narracaoEspecial;
 
+  // While a turn plays out, the bars keep the HP from before the action until
+  // the hit lands, and a fainted creature stays on the field until its exit
+  // animation ends. All of it is skipped under reduced motion.
+  int? _pvMonstroRetido;
+  ({int indice, int pv})? _pvCriaturaRetido;
+  int? _indiceRetido;
+  bool _encenando = false;
+  Completer<void>? _desfechoPendente;
+  Timer? _timerEncenacao;
+
   @override
   void initState() {
     super.initState();
@@ -97,6 +109,8 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     _controladorEfeitos.dispose();
     _controladorTremor.dispose();
     _controladorMonstro.dispose();
+    _controladorCriatura.dispose();
+    _timerEncenacao?.cancel();
     super.dispose();
   }
 
@@ -179,11 +193,12 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
       return;
     }
     _navegouFim = true;
-    unawaited(ref.read(sonsProvider).tocar(EfeitoSonoro.derrota));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _aguardarDesfecho();
       if (!mounted) {
         return;
       }
+      unawaited(ref.read(sonsProvider).tocar(EfeitoSonoro.derrota));
       controlador.terminar(vitoria: false);
       irParaFim(context);
     });
@@ -199,6 +214,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     }
     _folhaVitoriaAberta = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _aguardarDesfecho();
       if (!mounted) {
         return;
       }
@@ -347,7 +363,12 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     }
 
     if (resultado != null) {
-      _controladorEfeitos.reproduzirEventos(resultado.eventos);
+      _encenar(
+        combate,
+        controlador,
+        resultado.eventos,
+        elementoHeroi: resultado.veredito.elemento,
+      );
       _mostrarFeedbackFeitico(resultado);
       final semAnimacao = reduzirMovimento(context);
       _processarEventosPosAcao(
@@ -372,30 +393,48 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
     int indice, {
     required bool semAnimacao,
   }) {
+    if (_encenando) return;
     _limparNarracaoEspecial();
+    final antes = controlador.combateAtual;
+    final golpes = antes?.heroi.criaturaAtiva.golpes;
+    final elemento = golpes != null && indice >= 0 && indice < golpes.length
+        ? golpes[indice].elemento
+        : Elemento.nenhum;
     final eventos = controlador.golpear(indice);
-    _controladorEfeitos.reproduzirEventos(eventos);
+    _encenar(
+      antes,
+      controlador,
+      eventos,
+      elementoHeroi: elemento,
+      investida: true,
+    );
     _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
   }
 
   void _defender(PartidaController controlador, {required bool semAnimacao}) {
+    if (_encenando) return;
     _limparNarracaoEspecial();
+    final antes = controlador.combateAtual;
     final eventos = controlador.defender();
-    _controladorEfeitos.reproduzirEventos(eventos);
+    _encenar(antes, controlador, eventos);
     _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
   }
 
   void _usarPocao(PartidaController controlador, {required bool semAnimacao}) {
+    if (_encenando) return;
     _limparNarracaoEspecial();
+    final antes = controlador.combateAtual;
     final eventos = controlador.usarPocao();
-    _controladorEfeitos.reproduzirEventos(eventos);
+    _encenar(antes, controlador, eventos);
     _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
   }
 
   void _domar(PartidaController controlador, {required bool semAnimacao}) {
+    if (_encenando) return;
     _limparNarracaoEspecial();
+    final antes = controlador.combateAtual;
     final eventos = controlador.domar();
-    _controladorEfeitos.reproduzirEventos(eventos);
+    _encenar(antes, controlador, eventos);
     _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
   }
 
@@ -418,15 +457,128 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
       elementoInimigo: combate.monstro.elemento,
       reduzirMovimento: semAnimacao,
     );
-    if (escolhido == null || !mounted) {
+    if (escolhido == null || !mounted || _encenando) {
       return;
     }
 
     _limparNarracaoEspecial();
+    final antes = controlador.combateAtual;
     final eventos = controlador.trocar(escolhido);
-    _controladorEfeitos.reproduzirEventos(eventos);
+    _encenar(antes, controlador, eventos);
     _processarEventosPosAcao(controlador, eventos, semAnimacao: semAnimacao);
   }
+
+  /// Plays [eventos] in the arena and, with motion on, holds the bars and a
+  /// fainted creature back until the matching hit or exit is shown.
+  void _encenar(
+    EstadoCombate? antes,
+    PartidaController controlador,
+    List<EventoCombate> eventos, {
+    Elemento elementoHeroi = Elemento.nenhum,
+    bool investida = false,
+  }) {
+    final depois = controlador.combateAtual;
+    _controladorEfeitos.reproduzirEventos(
+      eventos,
+      elementoHeroi: elementoHeroi,
+      elementoMonstro: antes?.monstro.elemento ?? Elemento.nenhum,
+      investidaHeroi: investida,
+    );
+    if (antes == null ||
+        depois == null ||
+        eventos.isEmpty ||
+        reduzirMovimento(context, ref: ref)) {
+      return;
+    }
+
+    final equipeAntes = antes.heroi.equipe;
+    final equipeDepois = depois.heroi.equipe;
+    int? desmaiada;
+    if (equipeAntes.length == equipeDepois.length) {
+      for (var i = 0; i < equipeDepois.length; i++) {
+        if (equipeAntes[i].pv > 0 && equipeDepois[i].pv <= 0) {
+          desmaiada = i;
+        }
+      }
+    }
+    final indice = desmaiada ?? depois.heroi.ativa;
+    final pvAntes = equipeAntes.length == equipeDepois.length
+        ? equipeAntes[indice].pv
+        : null;
+    final terminou =
+        depois.resultado == ResultadoCombate.vitoria ||
+        depois.resultado == ResultadoCombate.derrota;
+    final temDesfecho = eventos.any(
+      (e) =>
+          e.tipo == TipoEventoCombate.morteMonstro ||
+          e.tipo == TipoEventoCombate.domado ||
+          e.tipo == TipoEventoCombate.desmaio ||
+          e.tipo == TipoEventoCombate.morteHeroi,
+    );
+
+    setState(() {
+      _encenando = true;
+      if (antes.monstro.pv != depois.monstro.pv) {
+        _pvMonstroRetido = antes.monstro.pv;
+      }
+      if (pvAntes != null && pvAntes != equipeDepois[indice].pv) {
+        _pvCriaturaRetido = (indice: indice, pv: pvAntes);
+      }
+      if (desmaiada != null && desmaiada != depois.heroi.ativa) {
+        _indiceRetido = desmaiada;
+      }
+    });
+    if (terminou && temDesfecho) {
+      _desfechoPendente ??= Completer<void>();
+    }
+    _timerEncenacao?.cancel();
+    _timerEncenacao = Timer(
+      temDesfecho
+          ? const Duration(milliseconds: 2600)
+          : const Duration(milliseconds: 1500),
+      _liberarEncenacao,
+    );
+  }
+
+  void _aoImpacto(LadoArena lado) {
+    if (!mounted) return;
+    if (lado == LadoArena.monstro && _pvMonstroRetido != null) {
+      setState(() => _pvMonstroRetido = null);
+    } else if (lado == LadoArena.criatura && _pvCriaturaRetido != null) {
+      setState(() => _pvCriaturaRetido = null);
+    }
+  }
+
+  void _aoDesfecho() {
+    if (!mounted) return;
+    if (_indiceRetido != null) {
+      setState(() => _indiceRetido = null);
+    }
+    _concluirDesfecho();
+  }
+
+  void _liberarEncenacao() {
+    _timerEncenacao = null;
+    if (!mounted) return;
+    setState(() {
+      _encenando = false;
+      _pvMonstroRetido = null;
+      _pvCriaturaRetido = null;
+      _indiceRetido = null;
+    });
+    _concluirDesfecho();
+  }
+
+  void _concluirDesfecho() {
+    final pendente = _desfechoPendente;
+    _desfechoPendente = null;
+    if (pendente != null && !pendente.isCompleted) {
+      pendente.complete();
+    }
+  }
+
+  Future<void> _aguardarDesfecho() =>
+      _desfechoPendente?.future ?? Future<void>.value();
 
   void _limparNarracaoEspecial() {
     if (_narracaoEspecial != null) {
@@ -727,6 +879,17 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
         !controlador.resolvendo &&
         !_resolvendoTransicao;
     final narracao = _textoNarracao(combate, controlador.ultimosEventos);
+    // A fainted creature stays on the field until its exit plays.
+    final indiceExibido =
+        _indiceRetido != null && _indiceRetido! < heroi.equipe.length
+        ? _indiceRetido!
+        : heroi.ativa;
+    final criaturaExibida = heroi.equipe[indiceExibido];
+    final pvCriaturaRetido = _pvCriaturaRetido;
+    final pvExibido =
+        pvCriaturaRetido != null && pvCriaturaRetido.indice == indiceExibido
+        ? pvCriaturaRetido.pv
+        : criaturaExibida.pv;
     final selosHeroi = _selosStatusHeroi(combate);
 
     const estiloNarracao = TextStyle(
@@ -750,6 +913,12 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
               controladorTremor: _controladorTremor,
               chaveAlvoMoeda: _chaveMoeda,
               chaveOrigemMonstro: _chaveMonstro,
+              controladorCriatura: _controladorCriatura,
+              chaveOrigemCriatura: _chaveCriatura,
+              intervaloPassos: Tempos.intervaloTurno,
+              investidas: true,
+              onImpacto: _aoImpacto,
+              onDesfecho: _aoDesfecho,
               reduzirMovimentoOverride: semMovimento,
               onGolpe: () => unawaited(sons.tocar(EfeitoSonoro.golpe)),
               onCritico: () {
@@ -769,7 +938,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                     final tamanhoMonstro = alta ? 164.0 : 112.0;
                     final tamanhoCriatura = alta ? 132.0 : 92.0;
                     final spriteAtiva = spriteCriatura(
-                      heroi.criaturaAtiva.conteudo.nome,
+                      criaturaExibida.conteudo.nome,
                       costas: true,
                     );
                     return SingleChildScrollView(
@@ -864,7 +1033,8 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                           ),
                                           const SizedBox(height: Espaco.s2),
                                           BarraStatus(
-                                            valor: monstro.pv,
+                                            valor:
+                                                _pvMonstroRetido ?? monstro.pv,
                                             maximo: monstro.pvMax,
                                             matiz: Matizes.red,
                                             rotulo: monstro.ehChefe
@@ -914,6 +1084,7 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                                 semantica:
                                                     monstro.conteudo.nome,
                                                 reduzirMovimento: semMovimento,
+                                                animarEntrada: true,
                                                 sprite: spriteCriatura(
                                                   monstro.conteudo.nome,
                                                 ),
@@ -941,22 +1112,37 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                     _Chao(
                                       tamanho: tamanhoCriatura,
                                       matiz: Matizes.green,
-                                      child: Transform.flip(
-                                        // The parts face the viewer, so they
-                                        // are mirrored; sprites show the back.
-                                        flipX: spriteAtiva == null,
-                                        child: MonstroMontado(
-                                          aparencia: heroi
-                                              .criaturaAtiva
-                                              .conteudo
-                                              .aparencia,
-                                          tamanho: tamanhoCriatura,
-                                          evoluida:
-                                              heroi.criaturaAtiva.evoluida,
-                                          semantica:
-                                              heroi.criaturaAtiva.conteudo.nome,
-                                          reduzirMovimento: semMovimento,
-                                          sprite: spriteAtiva,
+                                      child: SizedBox(
+                                        key: _chaveCriatura,
+                                        child: Transform.flip(
+                                          // The parts face the viewer, so they
+                                          // are mirrored; sprites show the
+                                          // back.
+                                          flipX: spriteAtiva == null,
+                                          child: MonstroMontado(
+                                            // A new key per creature replays
+                                            // the entrance on every swap.
+                                            key: ValueKey(indiceExibido),
+                                            aparencia: criaturaExibida
+                                                .conteudo
+                                                .aparencia,
+                                            controlador: _controladorCriatura,
+                                            tamanho: tamanhoCriatura,
+                                            evoluida: criaturaExibida.evoluida,
+                                            semantica:
+                                                criaturaExibida.conteudo.nome,
+                                            reduzirMovimento: semMovimento,
+                                            animarEntrada: true,
+                                            // Mirrored with the parts, so the
+                                            // lunge always heads up and right.
+                                            direcaoInvestida: Offset(
+                                              spriteAtiva == null
+                                                  ? -0.44
+                                                  : 0.44,
+                                              -0.3,
+                                            ),
+                                            sprite: spriteAtiva,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -975,13 +1161,13 @@ class _TelaCombateState extends ConsumerState<TelaCombate>
                                             const SizedBox(height: Espaco.s1),
                                           ],
                                           BarraStatus(
-                                            valor: heroi.pv,
-                                            maximo: heroi.pvMax,
+                                            valor: pvExibido,
+                                            maximo: heroi.pvMaxDe(
+                                              criaturaExibida,
+                                            ),
                                             matiz: Matizes.green,
-                                            rotulo: heroi
-                                                .criaturaAtiva
-                                                .conteudo
-                                                .nome,
+                                            rotulo:
+                                                criaturaExibida.conteudo.nome,
                                           ),
                                         ],
                                       ),

@@ -5,6 +5,8 @@ import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
 import 'package:masmorra_viva/estado/config_controller.dart';
 import 'package:masmorra_viva/game/combate.dart';
+import 'package:masmorra_viva/game/modelos/conteudo.dart';
+import 'package:masmorra_viva/ui/jogo/efeito_arena.dart';
 import 'package:masmorra_viva/ui/jogo/efeitos_combate.dart';
 import 'package:masmorra_viva/ui/jogo/moedas_voando.dart';
 import 'package:masmorra_viva/ui/jogo/monstro_montado.dart';
@@ -435,5 +437,147 @@ void main() {
         expect(find.byType(Icone), findsNothing);
       },
     );
+  });
+
+  group('investidas e desfechos', () {
+    testWidgets(
+      'criatura investe, golpe elemental acerta, monstro revida e cada impacto avisa o lado',
+      (tester) async {
+        final monstro = ControladorMonstro();
+        final criatura = ControladorMonstro();
+        final efeitos = ControladorEfeitosCombate();
+        addTearDown(() {
+          efeitos.dispose();
+          monstro.dispose();
+          criatura.dispose();
+        });
+        final impactos = <LadoArena>[];
+
+        await tester.pumpWidget(
+          envolver(
+            child: CamadaEfeitosCombate(
+              controlador: efeitos,
+              controladorMonstro: monstro,
+              controladorCriatura: criatura,
+              investidas: true,
+              intervaloPassos: Tempos.intervaloTurno,
+              onImpacto: impactos.add,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        );
+
+        efeitos.reproduzirEventos(
+          const [
+            EventoCombate.danoNoMonstro(9),
+            EventoCombate.danoNoHeroi(4, doMonstro: true),
+          ],
+          elementoHeroi: Elemento.fogo,
+          investidaHeroi: true,
+        );
+        await tester.pump();
+
+        // The creature lunges first; nothing lands until the lunge peaks.
+        expect(criatura.ultimaReacao, ReacaoMonstro.investida);
+        expect(find.byType(NumeroDano), findsNothing);
+        expect(impactos, isEmpty);
+
+        await tester.pump(Tempos.impactoInvestida);
+        expect(impactos, [LadoArena.monstro]);
+        expect(monstro.contadorGolpes, 1);
+        final burst = tester.widget<EfeitoArena>(find.byType(EfeitoArena));
+        expect(burst.tipo, TipoEfeitoArena.fogo);
+
+        await tester.pump(Tempos.intervaloTurno);
+        expect(monstro.ultimaReacao, ReacaoMonstro.investida);
+
+        await tester.pump(Tempos.impactoInvestida);
+        expect(impactos, [LadoArena.monstro, LadoArena.criatura]);
+        expect(criatura.ultimaReacao, ReacaoMonstro.golpe);
+        expect(
+          find.descendant(
+            of: find.byType(NumeroDano),
+            matching: find.byWidgetPredicate(
+              (w) => w is TextoContornado && w.texto == '-4',
+            ),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.pumpAndSettle();
+        expect(find.byType(EfeitoArena), findsNothing);
+      },
+    );
+
+    testWidgets('derrota do monstro toca a saída e avisa o desfecho depois', (
+      tester,
+    ) async {
+      final monstro = ControladorMonstro();
+      final efeitos = ControladorEfeitosCombate();
+      addTearDown(() {
+        efeitos.dispose();
+        monstro.dispose();
+      });
+      var desfechos = 0;
+
+      await tester.pumpWidget(
+        envolver(
+          child: CamadaEfeitosCombate(
+            controlador: efeitos,
+            controladorMonstro: monstro,
+            onDesfecho: () => desfechos++,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+
+      efeitos.reproduzirEventos(const [EventoCombate.morteMonstro()]);
+      await tester.pump();
+      expect(monstro.ultimaReacao, ReacaoMonstro.derrota);
+      expect(desfechos, 0);
+
+      await tester.pump(Tempos.desfecho);
+      expect(desfechos, 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('com movimento reduzido não há investida nem explosão', (
+      tester,
+    ) async {
+      final monstro = ControladorMonstro();
+      final criatura = ControladorMonstro();
+      final efeitos = ControladorEfeitosCombate();
+      addTearDown(() {
+        efeitos.dispose();
+        monstro.dispose();
+        criatura.dispose();
+      });
+      var desfechos = 0;
+
+      await tester.pumpWidget(
+        envolver(
+          disableAnimations: true,
+          child: CamadaEfeitosCombate(
+            controlador: efeitos,
+            controladorMonstro: monstro,
+            controladorCriatura: criatura,
+            investidas: true,
+            onDesfecho: () => desfechos++,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+
+      efeitos.reproduzirEventos(const [
+        EventoCombate.danoNoMonstro(9),
+        EventoCombate.morteMonstro(),
+      ], investidaHeroi: true);
+      await tester.pump();
+
+      expect(criatura.ultimaReacao, isNot(ReacaoMonstro.investida));
+      expect(find.byType(EfeitoArena), findsNothing);
+      expect(desfechos, 1);
+      await tester.pumpAndSettle();
+    });
   });
 }
