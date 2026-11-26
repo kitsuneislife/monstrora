@@ -14,6 +14,7 @@
 - [knowledge/requisitos.md](knowledge/requisitos.md): RF e RNF com as tasks que os cobrem.
 - [knowledge/riscos-e-demo.md](knowledge/riscos-e-demo.md): riscos e roteiro da demo de 5 min.
 - [knowledge/decisoes.md](knowledge/decisoes.md): decisões D-NN e pendências.
+- [knowledge/animacoes-combate.md](knowledge/animacoes-combate.md): como a arena encena um turno (investida, explosões por elemento, desfechos) e as regras de movimento reduzido.
 - [knowledge/estudo-ui.md](knowledge/estudo-ui.md): pesquisa do redesign de 25/11 (hub em abas, árvore de melhorias, mapa legível, combate) e o que ela decidiu.
 - [knowledge/estudo-domador.md](knowledge/estudo-domador.md): diagnóstico do combate, pesquisa de roguelites de domar e o design recomendado (equipe, tipos, intenção, domar, evoluir).
 - [knowledge/gemini-navegador.md](knowledge/gemini-navegador.md): gerar arte e música no Gemini pelo navegador e puxar os arquivos para o disco.
