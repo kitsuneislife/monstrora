@@ -36,6 +36,16 @@ O botão de download do Gemini não salva arquivo no painel embutido, `fetch` pa
 5. Música: `python3 -I tool/gemini/loop.py menu.mp4 assets/musica/menu.m4a` (corta silêncio e o final, crossfade de 2,5 s, ~-18 LUFS, AAC 112 kbps). Precisa de numpy e ffmpeg.
 6. Pare o `recv.py` no fim.
 
+## Mandar uma imagem de referência para o Gemini
+
+O painel não tem upload de arquivo, e `cmd+v`, `navigator.clipboard.read()` e iframe de localhost falham no Gemini [measured, 25/11]. O que funciona é levar os bytes pelo hash de uma URL do próprio domínio do Gemini:
+
+1. Sirva a pasta da imagem em `127.0.0.1:8798` com uma página `hop.html` que faz `fetch` da imagem, converte para base64 e navega para `https://gemini.google.com/robots.txt#<nome>|<base64>`.
+2. Já em `robots.txt` (mesma origem do app), decodifique o hash e guarde o `Blob` no IndexedDB (`kitdl`, store `f`). Espere a navegação terminar antes de rodar o JS.
+3. Navegue para `/app`, leia o blob e dispare um `ClipboardEvent('paste')` com um `DataTransfer` contendo o `File` em `rich-textarea .ql-editor`. Confira por screenshot que a miniatura entrou; às vezes precisa repetir.
+
+Prompt: com a imagem anexada e "SAME visual style", o Gemini só retraça o rascunho. Diga que a imagem é apenas a lista do que desenhar e as cores, que os desenhos são rascunhos e que ele não deve copiá-los, e descreva o estilo desejado (folhas de ícones, 25/11) [measured].
+
 ## A testar para otimizar [unverified]
 
 - **Claude in Chrome**: no Chrome real o botão de download do Gemini deve salvar direto em `~/Downloads`, o que eliminaria o receptor e os pedaços. É o primeiro teste da próxima vez.
