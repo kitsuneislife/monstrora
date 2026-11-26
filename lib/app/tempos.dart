@@ -56,4 +56,23 @@ abstract final class Tempos {
 
   /// Ciclo de brilho na revelação de recompensa.
   static const brilho = Duration(milliseconds: 1800);
+
+  /// Lunge of an attacker toward its target (wind-up, dash and return).
+  static const investida = Duration(milliseconds: 360);
+
+  /// Moment inside [investida] when the lunge reaches the target.
+  static const impactoInvestida = Duration(milliseconds: 160);
+
+  /// Faint, defeat or tame of a creature (flash, shrink and fade).
+  static const desfecho = Duration(milliseconds: 620);
+
+  /// Pop-in of a creature entering the arena.
+  static const entrada = Duration(milliseconds: 440);
+
+  /// Head shake of a monster that resisted taming.
+  static const sacudida = Duration(milliseconds: 420);
+
+  /// Gap between the steps of one combat turn on the arena, long enough for
+  /// each lunge to land before the next starts.
+  static const intervaloTurno = Duration(milliseconds: 380);
 }

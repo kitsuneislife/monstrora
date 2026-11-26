@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:masmorra_viva/app/movimento.dart';
 import 'package:masmorra_viva/app/tema.dart';
@@ -15,16 +16,55 @@ import 'package:masmorra_viva/ui/kit/selo.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// One-shot reactions a [MonstroMontado] can play.
+enum ReacaoMonstro {
+  /// Squash and white flash on being hit.
+  golpe,
+
+  /// Lunge toward the opponent.
+  investida,
+
+  /// Flash, squash down and fade out (fainted or defeated).
+  derrota,
+
+  /// Golden glow, shrink and float away (tamed).
+  domar,
+
+  /// Quick head shake (resisted taming).
+  sacudida,
+}
+
 /// Controlador imperativo para disparar reações visuais em [MonstroMontado].
 class ControladorMonstro extends ChangeNotifier {
   int _contadorGolpes = 0;
+  ReacaoMonstro? _ultimaReacao;
 
   /// Quantidade de golpes disparados desde a criação do controlador.
   int get contadorGolpes => _contadorGolpes;
 
+  /// Most recent reaction requested, or null before the first one.
+  ReacaoMonstro? get ultimaReacao => _ultimaReacao;
+
   /// Dispara a reação de impacto (squash + flash branco) no monstro.
   void golpe() {
     _contadorGolpes++;
+    _disparar(ReacaoMonstro.golpe);
+  }
+
+  /// Lunges toward the opponent; the hit lands at [Tempos.impactoInvestida].
+  void investir() => _disparar(ReacaoMonstro.investida);
+
+  /// Plays the faint/defeat exit. The creature stays hidden afterwards.
+  void derrotar() => _disparar(ReacaoMonstro.derrota);
+
+  /// Plays the tame exit. The creature stays hidden afterwards.
+  void domar() => _disparar(ReacaoMonstro.domar);
+
+  /// Shakes the creature, as when it resists taming.
+  void sacudir() => _disparar(ReacaoMonstro.sacudida);
+
+  void _disparar(ReacaoMonstro reacao) {
+    _ultimaReacao = reacao;
     notifyListeners();
   }
 }
@@ -50,6 +90,8 @@ class MonstroMontado extends StatefulWidget {
     this.reduzirMovimento,
     this.evoluida = false,
     this.sprite,
+    this.direcaoInvestida = const Offset(-0.32, 0.22),
+    this.animarEntrada = false,
   });
 
   /// Peças e cor que compõem o monstro.
@@ -77,6 +119,12 @@ class MonstroMontado extends StatefulWidget {
   /// layered parts (which stay as the fallback if the asset fails to load).
   final String? sprite;
 
+  /// Where the lunge goes, as a fraction of [tamanho] (screen axes).
+  final Offset direcaoInvestida;
+
+  /// Pops the creature in when it first appears.
+  final bool animarEntrada;
+
   @override
   State<MonstroMontado> createState() => _MonstroMontadoState();
 }
@@ -99,10 +147,17 @@ class _MonstroMontadoState extends State<MonstroMontado>
   late final Animation<double> _golpeEscalaX;
   late final Animation<double> _golpeEscalaY;
 
+  late final AnimationController _investidaController;
+  late final AnimationController _desfechoController;
+  late final AnimationController _sacudidaController;
+  late final AnimationController _entradaController;
+  ReacaoMonstro _desfecho = ReacaoMonstro.derrota;
+
   Timer? _timerPisca;
   Timer? _timerFlash;
   bool _flashAtivo = false;
   bool _reduzirMovimento = false;
+  bool _entradaIniciada = false;
 
   @override
   void initState() {
@@ -164,6 +219,24 @@ class _MonstroMontadoState extends State<MonstroMontado>
       ),
     ]).animate(_golpeController);
 
+    _investidaController = AnimationController(
+      vsync: this,
+      duration: Tempos.investida,
+    );
+    _desfechoController = AnimationController(
+      vsync: this,
+      duration: Tempos.desfecho,
+    );
+    _sacudidaController = AnimationController(
+      vsync: this,
+      duration: Tempos.sacudida,
+    );
+    _entradaController = AnimationController(
+      vsync: this,
+      duration: Tempos.entrada,
+      value: 1,
+    );
+
     widget.controlador?.addListener(_aoReceberGolpe);
   }
 
@@ -175,6 +248,12 @@ class _MonstroMontadoState extends State<MonstroMontado>
       preferencia: widget.reduzirMovimento,
     );
     _sincronizarAnimacoesOciosas();
+    if (!_entradaIniciada) {
+      _entradaIniciada = true;
+      if (widget.animarEntrada && !_reduzirMovimento) {
+        _entradaController.forward(from: 0);
+      }
+    }
   }
 
   @override
@@ -202,6 +281,10 @@ class _MonstroMontadoState extends State<MonstroMontado>
     _respiracaoController.dispose();
     _piscaController.dispose();
     _golpeController.dispose();
+    _investidaController.dispose();
+    _desfechoController.dispose();
+    _sacudidaController.dispose();
+    _entradaController.dispose();
     super.dispose();
   }
 
@@ -221,6 +304,9 @@ class _MonstroMontadoState extends State<MonstroMontado>
       _piscaController.value = 0;
       _golpeController.stop();
       _golpeController.value = 0;
+      _investidaController.value = 0;
+      _sacudidaController.value = 0;
+      _entradaController.value = 1;
       return;
     }
 
@@ -235,6 +321,11 @@ class _MonstroMontadoState extends State<MonstroMontado>
 
   void _aoReceberGolpe() {
     if (!mounted) return;
+    final reacao = widget.controlador?.ultimaReacao ?? ReacaoMonstro.golpe;
+    if (reacao != ReacaoMonstro.golpe) {
+      _reagir(reacao);
+      return;
+    }
     if (!_reduzirMovimento) {
       _golpeController.forward(from: 0);
     }
@@ -245,6 +336,39 @@ class _MonstroMontadoState extends State<MonstroMontado>
       setState(() => _flashAtivo = false);
     });
   }
+
+  void _reagir(ReacaoMonstro reacao) {
+    // Under reduced motion the HP bars and text tell the story; skip it.
+    if (_reduzirMovimento) return;
+    switch (reacao) {
+      case ReacaoMonstro.investida:
+        _investidaController.forward(from: 0);
+      case ReacaoMonstro.sacudida:
+        _sacudidaController.forward(from: 0);
+      case ReacaoMonstro.derrota:
+      case ReacaoMonstro.domar:
+        setState(() => _desfecho = reacao);
+        _desfechoController.forward(from: 0);
+      case ReacaoMonstro.golpe:
+        break;
+    }
+  }
+
+  /// Lunge distance along [MonstroMontado.direcaoInvestida] at [t]:
+  /// a short wind-up back, a fast dash, a beat at the target, then home.
+  static double _avancoInvestida(double t) {
+    const recuo = -0.18;
+    if (t < 0.3) return recuo * Curves.easeOut.transform(t / 0.3);
+    if (t < 0.45) {
+      final k = Curves.easeIn.transform((t - 0.3) / 0.15);
+      return recuo + (1 - recuo) * k;
+    }
+    if (t < 0.58) return 1;
+    return 1 - Curves.easeInOut.transform((t - 0.58) / 0.42);
+  }
+
+  static double _intervalo(double t, double inicio, double fim) =>
+      ((t - inicio) / (fim - inicio)).clamp(0.0, 1.0);
 
   AparenciaMonstro get _aparenciaEfetiva {
     final usarLivre = widget.montagemLivreOverride ?? montagemLivre;
@@ -405,27 +529,107 @@ class _MonstroMontadoState extends State<MonstroMontado>
             animation: Listenable.merge([
               _respiracaoController,
               _golpeController,
+              _investidaController,
+              _desfechoController,
+              _sacudidaController,
+              _entradaController,
             ]),
-            builder: (context, child) {
-              final escalaRespiracao = _reduzirMovimento
-                  ? 1.0
-                  : _respiracaoEscala.value;
-              final escalaX =
-                  escalaRespiracao *
-                  (_reduzirMovimento ? 1.0 : _golpeEscalaX.value);
-              final escalaY =
-                  escalaRespiracao *
-                  (_reduzirMovimento ? 1.0 : _golpeEscalaY.value);
-              return Transform(
-                alignment: Alignment.bottomCenter,
-                transform: Matrix4.diagonal3Values(escalaX, escalaY, 1.0),
-                child: child,
-              );
-            },
+            builder: (context, child) => _transformar(child!),
             child: conteudoComFlash,
           ),
         ),
       ),
+    );
+  }
+
+  Widget _transformar(Widget child) {
+    if (_reduzirMovimento) {
+      return Transform(
+        alignment: Alignment.bottomCenter,
+        transform: Matrix4.identity(),
+        child: child,
+      );
+    }
+    final lado = _tamanhoEfetivo;
+    final respiracao = _respiracaoEscala.value;
+    var escalaX = respiracao * _golpeEscalaX.value;
+    var escalaY = respiracao * _golpeEscalaY.value;
+    var dx = 0.0;
+    var dy = 0.0;
+    var opacidade = 1.0;
+    Color? tinta;
+
+    // Lunge, with a crouch on the wind-up and a stretch on the dash.
+    final avanco = _avancoInvestida(_investidaController.value);
+    dx += widget.direcaoInvestida.dx * lado * avanco;
+    dy += widget.direcaoInvestida.dy * lado * avanco;
+    if (avanco < 0) {
+      escalaY *= 1 + avanco * 0.4;
+      escalaX *= 1 - avanco * 0.3;
+    } else if (_investidaController.isAnimating) {
+      escalaX *= 1 + 0.06 * avanco;
+    }
+
+    // Resisted taming: a damped side to side shake.
+    final s = _sacudidaController.value;
+    if (s > 0 && s < 1) {
+      dx += math.sin(s * math.pi * 6) * (1 - s) * 0.08 * lado;
+    }
+
+    // Pop-in: falls a little and overshoots its size.
+    final e = _entradaController.value;
+    if (e < 1) {
+      final k = Curves.easeOutBack.transform(e);
+      escalaX *= 0.55 + 0.45 * k;
+      escalaY *= 0.55 + 0.45 * k;
+      dy -= (1 - Curves.easeOutCubic.transform(e)) * 0.14 * lado;
+      opacidade *= _intervalo(e, 0, 0.35);
+    }
+
+    // Exit (fainted, defeated or tamed). Holds the last frame when done.
+    final d = _desfechoController.value;
+    if (d > 0) {
+      if (_desfecho == ReacaoMonstro.domar) {
+        final k = Curves.easeInCubic.transform(_intervalo(d, 0.25, 1));
+        tinta = Matizes.gold.top.withValues(
+          alpha: 0.85 * _intervalo(d, 0, 0.25),
+        );
+        escalaX *= 1 - 0.75 * k;
+        escalaY *= 1 - 0.75 * k;
+        dy -= 0.3 * lado * k;
+        opacidade *= 1 - _intervalo(d, 0.6, 1);
+      } else {
+        final k = Curves.easeInCubic.transform(_intervalo(d, 0.15, 1));
+        final brilho = d < 0.15 ? 1.0 : 1 - _intervalo(d, 0.15, 0.45);
+        if (brilho > 0) {
+          tinta = CoresJogo.branco.withValues(alpha: 0.9 * brilho);
+        }
+        escalaX *= 1 + 0.25 * k;
+        escalaY *= 1 - 0.8 * k;
+        dy += 0.04 * lado * k;
+        opacidade *= 1 - _intervalo(d, 0.35, 1);
+      }
+    }
+
+    Widget conteudo = child;
+    if (tinta != null && tinta.a > 0) {
+      conteudo = ColorFiltered(
+        colorFilter: ColorFilter.mode(tinta, BlendMode.srcATop),
+        child: conteudo,
+      );
+    }
+    if (opacidade < 1) {
+      conteudo = Opacity(
+        opacity: opacidade.clamp(0.0, 1.0),
+        alwaysIncludeSemantics: true,
+        child: conteudo,
+      );
+    }
+    return Transform(
+      alignment: Alignment.bottomCenter,
+      transform: Matrix4.diagonal3Values(escalaX, escalaY, 1.0)
+        ..setTranslationRaw(dx, dy, 0),
+      child: conteudo,
     );
   }
 }
