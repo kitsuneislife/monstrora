@@ -407,16 +407,18 @@ class _Contadores extends StatelessWidget {
             vertical: Espaco.s1,
           ),
           decoration: BoxDecoration(
-            color: CoresJogo.noiteBase.withValues(alpha: 0.35),
-            borderRadius: BorderRadius.circular(Raios.sm),
-            border: Border.all(color: Matizes.navy.edge, width: Contornos.sm),
+            color: Papel.hud,
+            borderRadius: BorderRadius.circular(Raios.md),
+            border: Border.all(
+              color: Matizes.purple.top.withValues(alpha: 0.5),
+              width: Contornos.sm,
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _Contador(icone: NomeIcone.isca, valor: iscas),
-              const SizedBox(height: 2),
               _Contador(icone: NomeIcone.item, valor: pocoes),
             ],
           ),
@@ -437,12 +439,12 @@ class _Contador extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icone(icone, tamanho: 18),
-        const SizedBox(width: 3),
+        Icone(icone, tamanho: 26),
+        const SizedBox(width: Espaco.s1),
         TextoContornado(
           '$valor',
           contorno: Matizes.navy.edge,
-          tamanho: 14,
+          tamanho: 18,
           cor: valor == 0 ? Papel.paper4 : CoresJogo.branco,
         ),
       ],
