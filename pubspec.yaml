@@ -54,6 +54,13 @@ dev_dependencies:
   flutter_lints: 6.0.0
   fake_async: ^1.3.3
 
+dependency_overrides:
+  # 2.3.x busca diretórios via JNI e, no APK release, lança
+  # ClassNotFoundException para android.content.Context; o AudioCache do
+  # audioplayers depende dele e a música e os efeitos ficam mudos. A linha
+  # 2.2.x usa method channel. Remover quando houver correção upstream.
+  path_provider_android: ">=2.2.0 <2.3.0"
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
