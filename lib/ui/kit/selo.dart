@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:masmorra_viva/app/tema.dart';
+import 'package:masmorra_viva/ui/kit/brilho.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 
 /// Badge pequeno e arredondado para efeitos, raridades e estados.
@@ -69,13 +70,7 @@ class Selo extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            const Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: Espaco.s1 / 2,
-              child: ColoredBox(color: CoresJogo.brilhoTopo),
-            ),
+            const BrilhoTopo(),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: Espaco.s3,

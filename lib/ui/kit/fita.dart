@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:masmorra_viva/app/tema.dart';
+import 'package:masmorra_viva/ui/kit/brilho.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 
 Path _caminhoFita(Size size, double entalhe) {
@@ -78,20 +79,8 @@ class Fita extends StatelessWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  const Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: Espaco.s1,
-                    child: ColoredBox(color: CoresJogo.brilhoTopo),
-                  ),
-                  const Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    height: Espaco.s1,
-                    child: ColoredBox(color: CoresJogo.sombraBase),
-                  ),
+                  const BrilhoTopo(),
+                  const SombraBase(altura: Espaco.s1),
                   Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: entalhe + Espaco.s4,

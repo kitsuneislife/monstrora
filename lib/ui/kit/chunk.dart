@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/tema.dart';
 import '../../app/tempos.dart';
 import '../../servicos/sons.dart';
+import 'brilho.dart';
 
 /// Botão e superfície tátil no estilo Stud UI com gradiente, brilho e lip rígido.
 class Chunk extends StatefulWidget {
@@ -175,24 +176,8 @@ class _ChunkState extends State<Chunk> {
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      const Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        height: Espaco.s2,
-                        child: IgnorePointer(
-                          child: ColoredBox(color: CoresJogo.brilhoTopo),
-                        ),
-                      ),
-                      const Positioned(
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        height: Espaco.s1,
-                        child: IgnorePointer(
-                          child: ColoredBox(color: CoresJogo.sombraBase),
-                        ),
-                      ),
+                      BrilhoTopo(raio: raioInterno),
+                      const SombraBase(),
                       Padding(
                         padding:
                             widget.padding ??

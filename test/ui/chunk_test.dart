@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
+import 'package:masmorra_viva/ui/kit/brilho.dart';
 import 'package:masmorra_viva/ui/kit/chunk.dart';
 
 Widget _envelopar(Widget child) {
@@ -219,12 +220,14 @@ void main() {
     );
     expect(clipFinder, findsOneWidget);
 
-    final boxes = tester.widgetList<ColoredBox>(
-      find.descendant(of: clipFinder, matching: find.byType(ColoredBox)),
+    expect(
+      find.descendant(of: clipFinder, matching: find.byType(BrilhoTopo)),
+      findsOneWidget,
     );
-    final cores = boxes.map((b) => b.color).toList();
-
-    expect(cores, containsAll([CoresJogo.brilhoTopo, CoresJogo.sombraBase]));
+    expect(
+      find.descendant(of: clipFinder, matching: find.byType(SombraBase)),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
