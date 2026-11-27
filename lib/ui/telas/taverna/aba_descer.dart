@@ -274,13 +274,17 @@ class _Palco extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: duracao,
                   decoration: BoxDecoration(
+                    // O raio é fração do lado menor: com 0.5 o halo some
+                    // antes das bordas do palco, sem virar um retângulo.
                     gradient: RadialGradient(
                       center: const Alignment(0, 0.1),
-                      radius: 0.7,
+                      radius: 0.5,
                       colors: [
-                        matiz.base.withValues(alpha: 0.55),
+                        matiz.base.withValues(alpha: 0.6),
+                        matiz.base.withValues(alpha: 0.25),
                         matiz.base.withValues(alpha: 0),
                       ],
+                      stops: const [0, 0.55, 1],
                     ),
                   ),
                 ),
