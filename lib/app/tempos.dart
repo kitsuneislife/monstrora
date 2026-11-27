@@ -51,6 +51,9 @@ abstract final class Tempos {
   /// Ciclo de respiração ociosa do monstro.
   static const respiracao = Duration(milliseconds: 2400);
 
+  /// Um ciclo do deslize diagonal da estampa do fundo.
+  static const deslizeFundo = Duration(seconds: 12);
+
   /// Volta completa dos raios de revelação.
   static const raiosGiro = Duration(seconds: 22);
 
