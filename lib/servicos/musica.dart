@@ -20,6 +20,22 @@ enum Trilha {
   final String caminhoAsset;
 }
 
+/// Faz os players do jogo misturarem o som em vez de disputar o foco de
+/// áudio. No Android cada `AudioPlayer` pedia foco exclusivo ao tocar, e o
+/// primeiro efeito sonoro (ou o outro canal da transição) tirava o foco da
+/// música, que o plugin pausava para sempre. Vale para os players criados
+/// depois, então roda no `main` antes do app. A web não tem foco de áudio.
+Future<void> configurarAudioDoJogo() async {
+  if (kIsWeb) return;
+  try {
+    await AudioPlayer.global.setAudioContext(
+      AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build(),
+    );
+  } on Object {
+    // Sem plugin (testes) o jogo segue; só perde a garantia de mistura.
+  }
+}
+
 /// Canal de música em loop, injetável para testes.
 abstract interface class ReprodutorMusica {
   /// Começa a tocar [caminhoAsset] em loop no [volume] inicial (0 a 1).
@@ -173,9 +189,10 @@ class Musica {
         final inicio = _canais[entrando].tocarEmLoop(alvo.caminhoAsset, 0);
         final limite = limiteInicio;
         await (limite == null ? inicio : inicio.timeout(limite));
-      } on Object {
+      } on Object catch (erro) {
         // Sem plugin ou sem gesto do usuário (web): fica em silêncio e
         // [retomar] tenta outra vez.
+        debugPrint('Música: ${alvo.name} não tocou: $erro');
         _tocando = null;
         await _pararTudo();
         return;
