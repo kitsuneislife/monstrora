@@ -1,5 +1,6 @@
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
+import 'package:masmorra_viva/ui/kit/chunk.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,7 +49,7 @@ class BarraAbas extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Matizes.navy.base, Matizes.navy.shade],
+          colors: [CoresJogo.noiteTopo, CoresJogo.noiteBase],
         ),
         border: Border(
           top: BorderSide(color: Matizes.navy.edge, width: Contornos.lg),
@@ -102,72 +103,51 @@ class _ItemAba extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final duracao = semMovimento ? Duration.zero : Tempos.pop;
-    final matiz = aba == AbaTaverna.descer ? Matizes.gold : Matizes.sky;
+    final destaque = aba == AbaTaverna.descer ? Matizes.gold : Matizes.sky;
+    final matiz = selecionada ? destaque : Matizes.navy;
+    // Cada aba é um bloco Stud UI (gradiente, brilho e lip); a selecionada
+    // ganha cor e rótulo, e as outras ficam no azul-noite da barra.
     return Semantics(
-      button: true,
       selected: selecionada,
-      label: aba.rotulo,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          height: 64,
-          child: AnimatedContainer(
-            duration: duracao,
-            curve: Curves.easeOutBack,
-            margin: EdgeInsets.symmetric(
-              horizontal: Espaco.s1,
-              vertical: selecionada ? 0 : Espaco.s1,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Raios.lg),
-              gradient: selecionada
-                  ? LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [matiz.top, matiz.base],
-                    )
-                  : null,
-              color: selecionada
-                  ? null
-                  : Matizes.navy.shade.withValues(alpha: 0.6),
-              border: Border.all(
-                color: selecionada ? matiz.edge : Matizes.navy.edge,
-                width: Contornos.md,
-              ),
-              boxShadow: selecionada
-                  ? [
-                      BoxShadow(
-                        color: matiz.shade,
-                        offset: const Offset(0, Lip.sm),
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AnimatedScale(
-                  duration: duracao,
-                  curve: Curves.easeOutBack,
-                  scale: selecionada ? 1.15 : 0.95,
-                  child: Opacity(
-                    opacity: selecionada ? 1 : 0.75,
-                    child: Icone(aba.icone, tamanho: 28),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Espaco.s1),
+        child: AnimatedPadding(
+          duration: duracao,
+          curve: Curves.easeOutBack,
+          padding: EdgeInsets.only(top: selecionada ? 0 : Espaco.s1),
+          child: SizedBox(
+            height: selecionada ? 68 : 64,
+            child: Chunk(
+              matiz: matiz,
+              raio: Raios.lg,
+              lip: selecionada ? Lip.md : Lip.sm,
+              semantica: aba.rotulo,
+              padding: const EdgeInsets.symmetric(horizontal: Espaco.s1),
+              onTap: onTap,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedScale(
+                    duration: duracao,
+                    curve: Curves.easeOutBack,
+                    scale: selecionada ? 1.1 : 0.95,
+                    child: Opacity(
+                      opacity: selecionada ? 1 : 0.8,
+                      child: Icone(aba.icone, tamanho: selecionada ? 28 : 30),
+                    ),
                   ),
-                ),
-                if (selecionada) ...[
-                  const SizedBox(height: 2),
-                  TextoContornado(
-                    aba.rotulo,
-                    contorno: matiz.edge,
-                    tamanho: 13,
-                    maxLinhas: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  if (selecionada) ...[
+                    const SizedBox(height: 2),
+                    TextoContornado(
+                      aba.rotulo,
+                      contorno: matiz.edge,
+                      tamanho: 13,
+                      maxLinhas: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
