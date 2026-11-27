@@ -291,6 +291,25 @@ ThemeData criarTemaMasmorra() {
     primaryTextTheme: tipografia,
     scaffoldBackgroundColor: CoresJogo.noiteBase,
     canvasColor: CoresJogo.noiteBase,
+    // As transições do Android pintam `colorScheme.surface` (papel claro)
+    // atrás das telas e piscam branco; usa a cor da noite no lugar. Sem
+    // entrada, o iOS mantém a transição Cupertino padrão.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(
+          fallbackColor: CoresJogo.noiteBase,
+        ),
+        TargetPlatform.macOS: ZoomPageTransitionsBuilder(
+          backgroundColor: CoresJogo.noiteBase,
+        ),
+        TargetPlatform.windows: ZoomPageTransitionsBuilder(
+          backgroundColor: CoresJogo.noiteBase,
+        ),
+        TargetPlatform.linux: ZoomPageTransitionsBuilder(
+          backgroundColor: CoresJogo.noiteBase,
+        ),
+      },
+    ),
     cardColor: Papel.paper,
     dividerColor: Papel.paper4,
     secondaryHeaderColor: Papel.paper2,
