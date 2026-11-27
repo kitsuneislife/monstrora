@@ -1,47 +1,27 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masmorra_viva/ui/kit/icone.dart';
 
 void main() {
-  test('todos os 28 ícones existem no disco com viewBox 64x64 válido', () {
+  test('todos os 31 ícones existem no disco como WebP', () {
     expect(NomeIcone.values, hasLength(31));
 
     for (final nome in NomeIcone.values) {
-      expect(nome.caminho, 'assets/icones/${nome.name}.svg');
+      expect(nome.caminho, 'assets/icones/${nome.name}.webp');
       final arquivo = File(nome.caminho);
       expect(arquivo.existsSync(), isTrue, reason: 'Falta ${nome.caminho}');
-
-      final conteudo = arquivo.readAsStringSync();
-      expect(conteudo, contains('<svg'));
-      expect(conteudo, contains('viewBox="0 0 64 64"'));
-      expect(conteudo, contains('#0e1b4a'));
-      expect(conteudo, isNot(contains('#000000')));
-      expect(conteudo, isNot(contains('<text')));
+      final bytes = arquivo.readAsBytesSync();
+      // Cabeçalho RIFF....WEBP.
+      expect(String.fromCharCodes(bytes.sublist(0, 4)), 'RIFF');
+      expect(String.fromCharCodes(bytes.sublist(8, 12)), 'WEBP');
     }
   });
 
-  testWidgets('todos os SVGs compilam e renderizam sem erro no widget Icone', (
+  testWidgets('todos os ícones renderizam sem erro no widget Icone', (
     tester,
   ) async {
-    await tester.runAsync(() async {
-      for (final nome in NomeIcone.values) {
-        final conteudo = File(nome.caminho).readAsStringSync();
-        final pictureInfo = await vg.loadPicture(
-          SvgStringLoader(conteudo),
-          null,
-        );
-        expect(
-          pictureInfo.size,
-          const Size(64, 64),
-          reason: '${nome.caminho} deve ter viewBox 64x64',
-        );
-        pictureInfo.picture.dispose();
-      }
-    });
-
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
@@ -54,7 +34,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(Icone), findsNWidgets(NomeIcone.values.length));
-    expect(find.byType(SvgPicture), findsNWidgets(NomeIcone.values.length));
+    expect(find.byType(Image), findsNWidgets(NomeIcone.values.length));
   });
 
   testWidgets('Icone respeita tamanho e semântica', (tester) async {

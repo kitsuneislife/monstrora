@@ -1,8 +1,8 @@
-// Gera as folhas de ícones (UI e itens) em `docs/icones/` a partir dos SVGs
-// de `assets/icones/`. Rode com `dart run tool/gerar_folhas_icones.dart`.
+// Gera as folhas de ícones (UI e itens) em `docs/icones/` a partir dos rascunhos SVG
+// de `docs/icones/rascunhos/`. Rode com `dart run tool/gerar_folhas_icones.dart`.
 import 'dart:io';
 
-const _origem = 'assets/icones';
+const _origem = 'docs/icones/rascunhos';
 const _saida = 'docs/icones';
 
 const _tinta = '#0E1B4A';

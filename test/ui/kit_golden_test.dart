@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masmorra_viva/app/tema.dart';
 import 'package:masmorra_viva/app/tempos.dart';
@@ -21,6 +20,16 @@ import 'package:masmorra_viva/ui/kit/selo.dart';
 import 'package:masmorra_viva/ui/kit/texto_contornado.dart';
 import 'package:masmorra_viva/ui/telas/debug/vitrine_kit.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Decodifica as imagens da árvore (ícones e sprites) para o golden mostrá-las.
+Future<void> _carregarImagens(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final elemento in find.byType(Image).evaluate()) {
+      await precacheImage((elemento.widget as Image).image, elemento);
+    }
+  });
+  await tester.pumpAndSettle();
+}
 
 Future<void> _carregarFontesReais() async {
   final fredoka = FontLoader(Fontes.display);
@@ -302,6 +311,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _carregarImagens(tester);
 
       expect(
         find.bySemanticsLabel(RegExp(r'Geada, nível 4, .*ativa')),
@@ -377,7 +387,7 @@ void main() {
           expect(find.text(raridade), findsWidgets);
         }
 
-        // Todos os 29 ícones SVG carregam e renderizam.
+        // Todos os 31 ícones carregam e renderizam.
         expect(NomeIcone.values, hasLength(31));
         for (final nome in NomeIcone.values) {
           expect(
@@ -387,7 +397,7 @@ void main() {
           );
         }
         expect(
-          find.byType(SvgPicture),
+          find.descendant(of: find.byType(Icone), matching: find.byType(Image)),
           findsAtLeastNWidgets(NomeIcone.values.length),
         );
 

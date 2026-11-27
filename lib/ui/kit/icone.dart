@@ -1,47 +1,47 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
-/// Identificadores dos ícones SVG embutidos em `assets/icones/`.
+/// Identificadores dos ícones embutidos em `assets/icones/` (WebP do Gemini,
+/// origem em `assets/icones/README.md`).
 enum NomeIcone {
-  atacar('assets/icones/atacar.svg'),
-  defender('assets/icones/defender.svg'),
-  feitico('assets/icones/feitico.svg'),
-  item('assets/icones/item.svg'),
-  combate('assets/icones/combate.svg'),
-  evento('assets/icones/evento.svg'),
-  bau('assets/icones/bau.svg'),
-  fogueira('assets/icones/fogueira.svg'),
-  chefe('assets/icones/chefe.svg'),
-  ouro('assets/icones/ouro.svg'),
-  vida('assets/icones/vida.svg'),
-  criatividade('assets/icones/criatividade.svg'),
-  d20('assets/icones/d20.svg'),
-  mochila('assets/icones/mochila.svg'),
-  codex('assets/icones/codex.svg'),
-  engrenagem('assets/icones/engrenagem.svg'),
-  espada('assets/icones/espada.svg'),
-  machado('assets/icones/machado.svg'),
-  cajado('assets/icones/cajado.svg'),
-  adaga('assets/icones/adaga.svg'),
-  armadura('assets/icones/armadura.svg'),
-  escudo('assets/icones/escudo.svg'),
-  capa('assets/icones/capa.svg'),
-  anel('assets/icones/anel.svg'),
-  colar('assets/icones/colar.svg'),
-  amuleto('assets/icones/amuleto.svg'),
-  meia('assets/icones/meia.svg'),
-  chapeu('assets/icones/chapeu.svg'),
-  isca('assets/icones/isca.svg'),
-  caneca('assets/icones/caneca.svg'),
-  cadeado('assets/icones/cadeado.svg');
+  atacar('assets/icones/atacar.webp'),
+  defender('assets/icones/defender.webp'),
+  feitico('assets/icones/feitico.webp'),
+  item('assets/icones/item.webp'),
+  combate('assets/icones/combate.webp'),
+  evento('assets/icones/evento.webp'),
+  bau('assets/icones/bau.webp'),
+  fogueira('assets/icones/fogueira.webp'),
+  chefe('assets/icones/chefe.webp'),
+  ouro('assets/icones/ouro.webp'),
+  vida('assets/icones/vida.webp'),
+  criatividade('assets/icones/criatividade.webp'),
+  d20('assets/icones/d20.webp'),
+  mochila('assets/icones/mochila.webp'),
+  codex('assets/icones/codex.webp'),
+  engrenagem('assets/icones/engrenagem.webp'),
+  espada('assets/icones/espada.webp'),
+  machado('assets/icones/machado.webp'),
+  cajado('assets/icones/cajado.webp'),
+  adaga('assets/icones/adaga.webp'),
+  armadura('assets/icones/armadura.webp'),
+  escudo('assets/icones/escudo.webp'),
+  capa('assets/icones/capa.webp'),
+  anel('assets/icones/anel.webp'),
+  colar('assets/icones/colar.webp'),
+  amuleto('assets/icones/amuleto.webp'),
+  meia('assets/icones/meia.webp'),
+  chapeu('assets/icones/chapeu.webp'),
+  isca('assets/icones/isca.webp'),
+  caneca('assets/icones/caneca.webp'),
+  cadeado('assets/icones/cadeado.webp');
 
   const NomeIcone(this.caminho);
 
-  /// Caminho do asset SVG declarado no pacote.
+  /// Caminho do asset WebP declarado no pacote.
   final String caminho;
 }
 
-/// Exibe um ícone vetorial do kit visual em [tamanho] pontos lógicos.
+/// Exibe um ícone do kit visual em [tamanho] pontos lógicos.
 class Icone extends StatelessWidget {
   /// Cria um widget [Icone] a partir de [nome].
   const Icone(this.nome, {super.key, this.tamanho = 24, this.semantica});
@@ -57,11 +57,12 @@ class Icone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SvgPicture.asset(
+    return Image.asset(
       nome.caminho,
       width: tamanho,
       height: tamanho,
-      semanticsLabel: semantica,
+      filterQuality: FilterQuality.medium,
+      semanticLabel: semantica,
       excludeFromSemantics: semantica == null,
     );
   }
