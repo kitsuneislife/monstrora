@@ -56,11 +56,13 @@ class _MasmorraVivaAppState extends ConsumerState<MasmorraVivaApp> {
       initialRoute: widget.rotaInicial,
       onGenerateRoute: gerarRota,
       navigatorObservers: [_observador],
-      // A web só libera áudio depois de um gesto: cada toque retoma a faixa
-      // que ficou pendente (no-op quando ela já toca).
+      // A web só libera áudio depois de um gesto. No toque, o navegador
+      // conta o gesto no `pointerup` (o `pointerdown` só vale para mouse),
+      // então cada soltura libera e retoma a faixa pendente (no-op quando
+      // ela já toca).
       builder: (context, child) => Listener(
         behavior: HitTestBehavior.translucent,
-        onPointerDown: (_) => unawaited(ref.read(musicaProvider).retomar()),
+        onPointerUp: (_) => unawaited(ref.read(musicaProvider).liberar()),
         child: child,
       ),
     );

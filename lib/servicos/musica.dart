@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masmorra_viva/estado/config_controller.dart';
 
@@ -70,6 +71,10 @@ class _ReprodutorAudioPlayer implements ReprodutorMusica {
 /// numa fila, então trocas rápidas de tela terminam sempre na última faixa
 /// pedida. Falhas de plataforma (testes sem plugin, autoplay bloqueado na
 /// web) são engolidas e a faixa é tentada de novo em [retomar].
+///
+/// Com [exigeGesto] (web), nenhum canal é tocado, nem criado, antes de
+/// [liberar]: o `AudioContext` do player web nasce suspenso se for criado
+/// antes de um toque, e no celular a música nunca começava.
 class Musica {
   /// Cria o serviço; [canais] permite injetar dois reprodutores falsos.
   Musica({
@@ -77,7 +82,10 @@ class Musica {
     List<ReprodutorMusica>? canais,
     this.duracaoTransicao = const Duration(milliseconds: 1600),
     this.volumeMaximo = 0.5,
-  }) : assert(canais == null || canais.length == 2, 'são dois canais'),
+    this.limiteInicio,
+    bool exigeGesto = false,
+  }) : _liberada = !exigeGesto,
+       assert(canais == null || canais.length == 2, 'são dois canais'),
        _canais = canais ?? [_ReprodutorAudioPlayer(), _ReprodutorAudioPlayer()];
 
   /// Consulta se a música está ligada nas configurações.
@@ -89,6 +97,11 @@ class Musica {
   /// Volume da faixa em primeiro plano, abaixo dos efeitos sonoros.
   final double volumeMaximo;
 
+  /// Tempo máximo para um canal começar a tocar; passou disso, conta como
+  /// falha para a fila nunca ficar presa numa promessa pendente do navegador.
+  /// `null` espera sem limite.
+  final Duration? limiteInicio;
+
   static const _passo = Duration(milliseconds: 50);
 
   final List<ReprodutorMusica> _canais;
@@ -97,6 +110,7 @@ class Musica {
   Trilha? _tocando;
   Trilha? _desejada;
   bool _emPrimeiroPlano = true;
+  bool _liberada;
   bool _descartado = false;
   Timer? _fade;
   Future<void> _fila = Future.value();
@@ -112,6 +126,12 @@ class Musica {
 
   /// Tenta de novo a faixa desejada (após um toque, ou ao religar a música).
   Future<void> retomar() => _reconciliar();
+
+  /// Marca que houve um gesto do usuário e tenta tocar a faixa desejada.
+  Future<void> liberar() {
+    _liberada = true;
+    return _reconciliar();
+  }
 
   /// Corta a música na hora ao ir para segundo plano e volta com transição.
   Future<void> definirPrimeiroPlano({required bool ativo}) {
@@ -136,7 +156,9 @@ class Musica {
 
   Future<void> _aplicar({required bool imediato}) async {
     if (_descartado) return;
-    final alvo = estaHabilitada() && _emPrimeiroPlano ? _desejada : null;
+    final alvo = _liberada && estaHabilitada() && _emPrimeiroPlano
+        ? _desejada
+        : null;
     if (alvo == _tocando) return;
 
     _cancelarFade();
@@ -148,7 +170,9 @@ class Musica {
 
     if (alvo != null) {
       try {
-        await _canais[entrando].tocarEmLoop(alvo.caminhoAsset, 0);
+        final inicio = _canais[entrando].tocarEmLoop(alvo.caminhoAsset, 0);
+        final limite = limiteInicio;
+        await (limite == null ? inicio : inicio.timeout(limite));
       } on Object {
         // Sem plugin ou sem gesto do usuário (web): fica em silêncio e
         // [retomar] tenta outra vez.
@@ -220,7 +244,11 @@ class Musica {
 
 /// Provider global da música de fundo ligado a [configProvider].
 final musicaProvider = Provider<Musica>((ref) {
-  final musica = Musica(estaHabilitada: () => ref.read(configProvider).musica);
+  final musica = Musica(
+    estaHabilitada: () => ref.read(configProvider).musica,
+    exigeGesto: kIsWeb,
+    limiteInicio: kIsWeb ? const Duration(seconds: 4) : null,
+  );
   ref
     ..listen(configProvider.select((c) => c.musica), (_, _) {
       unawaited(musica.retomar());

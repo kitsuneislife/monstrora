@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masmorra_viva/app/musica_rotas.dart';
@@ -7,13 +9,18 @@ import 'package:masmorra_viva/servicos/musica.dart';
 
 class _CanalFalso implements ReprodutorMusica {
   bool falhar = false;
+  bool travar = false;
+  int inicios = 0;
   String? tocando;
   double volume = 0;
   int descartes = 0;
 
   @override
   Future<void> tocarEmLoop(String caminhoAsset, double volume) async {
+    inicios++;
     if (falhar) throw StateError('autoplay bloqueado');
+    // Como o `AudioContext.resume()` suspenso: a promessa nunca resolve.
+    if (travar) return Completer<void>().future;
     tocando = caminhoAsset;
     this.volume = volume;
   }
@@ -122,6 +129,45 @@ void main() {
         expect(musica.tocando, isNull);
 
         b.falhar = false;
+        musica.retomar();
+        async.elapse(const Duration(seconds: 1));
+        expect(musica.tocando, Trilha.menu);
+      });
+    });
+
+    test('com exigeGesto não toca nem cria canal antes de liberar', () {
+      fakeAsync((async) {
+        final musica = Musica(
+          estaHabilitada: () => habilitada,
+          canais: [a, b],
+          duracaoTransicao: const Duration(milliseconds: 500),
+          exigeGesto: true,
+        )..tocar(Trilha.menu);
+        async.elapse(const Duration(seconds: 1));
+        musica.retomar();
+        async.elapse(const Duration(seconds: 1));
+        expect(a.inicios + b.inicios, 0);
+        expect(musica.tocando, isNull);
+
+        musica.liberar();
+        async.elapse(const Duration(seconds: 1));
+        expect(musica.tocando, Trilha.menu);
+      });
+    });
+
+    test('início que nunca resolve não trava a fila', () {
+      fakeAsync((async) {
+        b.travar = true;
+        final musica = Musica(
+          estaHabilitada: () => habilitada,
+          canais: [a, b],
+          duracaoTransicao: const Duration(milliseconds: 500),
+          limiteInicio: const Duration(seconds: 4),
+        )..tocar(Trilha.menu);
+        async.elapse(const Duration(seconds: 5));
+        expect(musica.tocando, isNull);
+
+        b.travar = false;
         musica.retomar();
         async.elapse(const Duration(seconds: 1));
         expect(musica.tocando, Trilha.menu);
