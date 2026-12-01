@@ -7,28 +7,30 @@
 ```
 lib/
   main.dart
-  app/        tema.dart (GERADO), tempos.dart, rotas.dart, app.dart
+  app/        app.dart, rotas.dart, recursos.dart, movimento.dart, tempos.dart, tema.dart (GERADO)
   game/                       // Dart puro: NUNCA importa package:flutter
-    modelos/  heroi, monstro, item, sala, partida, meta, status, conteudo, partes_monstro (GERADO)
+    modelos/  criatura, monstro, item, sala, partida, meta, status, conteudo, partes_monstro (GERADO), heroi
     regras.dart               // todas as constantes numéricas
     rng.dart                  // Random com semente
-    combate.dart  mapa.dart  loot.dart  feitico.dart  evento.dart  taverna.dart
+    combate, tipos, tracos, evolucao, iniciais, mapa, loot, inventario, evento, taverna, colecao, resumo
+    feitico, entrada_feitico, juiz_local   // Feitiço Livre (congelado)
   ia/
     fonte_conteudo.dart       // interface + modelos de contexto
     fonte_remota.dart  fonte_local.dart
     cliente_llm.dart  cliente_openai_compat.dart   // ClienteFirebase entra no T7.01
     schemas.dart  prompts.dart  validador.dart  prefetch.dart  config_ia.dart  log_ia.dart
-  estado/     providers Riverpod: partida_controller.dart, meta_controller.dart, config_controller.dart
+  estado/     providers Riverpod: partida_controller, meta_controller, config_controller, providers_ia
   ui/
-    kit/      chunk, texto_contornado, painel, barra_status, pilula_moeda, fita, selo, toast, item_card, brilho, raios, fundo_masmorra
-    jogo/     monstro_montado, encaixes_monstro, numero_dano, dado_d20, texto_maquina, revelacao, moedas_voando
-    telas/    inicio, taverna, mapa, combate (+ folha_feitico), evento, bau, fogueira, chefe, fim, codex, mochila, debug
+    kit/      componentes visuais: chunk, painel, barras, pílulas, selos, ícones, fundo
+    jogo/     arena, efeitos de combate, sprites das criaturas, monstro montado, números de dano
+    telas/    inicio, taverna, mapa, combate, evento, bau, fogueira, fim, codex, mochila, debug
   dados/      save.dart
-  servicos/   audio.dart, haptics.dart, voz.dart
-assets/       monstros/ (Monster Builder), icones/ (SVG), sfx/, fonts/, fallback.json, sugestoes.json
+  servicos/   musica.dart, sons.dart, vibracao.dart, voz.dart
+assets/       criaturas/, icones/, arte/, musica/, sfx/, monstros/ (Monster Builder), fonts/,
+              fallback.json, sugestoes.json
 config/       ia.example.json (versionado), ia.local.json (no .gitignore)
-tool/         gerar_tema.mjs, gerar_partes.dart, check.sh, bateria_feiticos.dart, stud_tokens/tokens.json
-test/         game/, ia/, ui/ (goldens), dados/feiticos_bateria.json
+tool/         scripts de apoio (ver tool/README.md)
+test/         app/, dados/, estado/, game/, ia/, servicos/, ui/ (goldens)
 ```
 
 ## Camadas e dependências

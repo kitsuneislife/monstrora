@@ -1,6 +1,6 @@
 # Regras para agentes
 
-Projeto: Masmorra Viva, roguelite em Flutter; IA por adaptador OpenAI-compatible (`ClienteLlm`), Firebase AI Logic só no T7.01. Entrega 25/11/2026.
+Projeto: Monstrora (pacote `masmorra_viva`), roguelite de domar em Flutter; IA por adaptador OpenAI-compatible (`ClienteLlm`), Firebase AI Logic só no T7.01. Entrega 25/11/2026.
 
 ## Antes de começar
 - Leia `docs/status.md` e a task recebida em `docs/tasks/`. Abra só os docs listados em "Ler antes".

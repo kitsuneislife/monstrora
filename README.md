@@ -136,7 +136,7 @@ bash tool/check.sh
 | `lib/app/` | Rotas, tema gerado e tempos de animação |
 | `lib/ia/` | Fonte de conteúdo: local, ou um LLM com API compatível com a da OpenAI, validado antes de chegar à tela |
 | `lib/dados/`, `lib/servicos/` | Salvamento, música e efeitos |
-| `tool/` | Verificação, geração de tema e arte, simulador de balanceamento |
+| [`tool/`](tool/README.md) | Verificação, geração de tema e arte, simulador de balanceamento |
 
 Pacotes principais: `flutter_riverpod`, `flutter_animate`, `audioplayers` e `shared_preferences`.
 
