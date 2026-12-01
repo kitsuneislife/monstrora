@@ -130,7 +130,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 ## Bloco D · UI e offline
 
 ### T8.10 · Top bar, mapa e baú
-- Estado: parcial: mapa e vitória · Tamanho: M · Executor: agente
+- Estado: feita (virou o redesign da UI) · Tamanho: M · Executor: agente
 - Depende de: T8.07
 - Arquivos: `lib/ui/kit/` (top bar), `lib/ui/telas/mapa/`, `lib/ui/telas/bau/`
 - Fazer:
@@ -153,7 +153,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 - Aceite: 15 frases de teste, incluindo 3 maliciosas, dão o efeito esperado offline.
 
 ### T8.12 · Bestiário e Taverna
-- Estado: em andamento (F8h, ampliada) · Tamanho: P · Executor: agente
+- Estado: feita (F8h, ampliada) · Tamanho: P · Executor: agente
 - Depende de: T8.08
 - Arquivos: `lib/game/modelos/meta.dart`, `lib/game/taverna.dart`, `lib/ui/telas/codex/`, `lib/ui/telas/taverna/`
 - Fazer:
@@ -165,7 +165,7 @@ Os blocos são sequenciais: B depende das regras de A, e C e D dependem do comba
 ## Bloco E · Balanço e entrega
 
 ### T8.13 · Balanceamento pelo simulador
-- Estado: em andamento (F8g, metas mais duras) · Tamanho: P · Executor: agente
+- Estado: feita (F8g, metas mais duras) · Tamanho: P · Executor: agente
 - Depende de: T8.04, T8.08, T8.09
 - Arquivos: `lib/game/regras.dart`, `docs/log/` (resultado)
 - Fazer:
