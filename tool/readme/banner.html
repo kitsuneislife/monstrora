@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Fredoka; src: url(../../assets/fonts/Fredoka-Bold.ttf); }
+  * { margin: 0; padding: 0; }
+  body { width: 1600px; height: 720px; overflow: hidden; position: relative;
+    background: radial-gradient(ellipse 70% 75% at 50% 34%, #4a3bb0 0%, #2b3290 36%, #0a1440 100%); }
+  svg, img, p { position: absolute; }
+  svg { inset: 0; }
+  img { filter: drop-shadow(0 14px 14px rgb(5 10 40 / .55)); }
+  .fundo { filter: brightness(.78) saturate(.9) drop-shadow(0 10px 12px rgb(5 10 40 / .5)); }
+  .chao { position: absolute; left: -100px; width: 1800px; bottom: -190px; height: 330px; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 20%, rgb(139 120 255 / .55), rgb(60 55 170 / .25) 45%, transparent 70%); }
+  .logo { width: 700px; left: 450px; top: 26px; filter: drop-shadow(0 18px 24px rgb(5 10 40 / .65)); }
+  p { left: 0; right: 0; top: 306px; text-align: center; font: 46px Fredoka; color: #fff;
+    -webkit-text-stroke: 10px #0a1440; paint-order: stroke fill; text-shadow: 0 6px 0 #0a1440; }
+  p b { color: #ffd22e; font-weight: inherit; }
+</style>
+<svg width="1600" height="720">
+  <defs>
+    <pattern id="p" width="150" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+      <path d="M38 14l7 17 17 7-17 7-7 17-7-17-17-7 17-7z" fill="#fff" opacity=".07"/>
+      <rect x="102" y="102" width="20" height="20" rx="5" transform="rotate(45 112 112)" fill="#fff" opacity=".06"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="720" fill="url(#p)"/>
+</svg>
+<div class="chao"></div>
+<main></main>
+<img class="logo" src="../../assets/arte/logo.png" alt="">
+<p><b>Dome</b> monstros e <b>desça</b> a masmorra</p>
+<script>
+  // [slug, center x, bottom, height, back row?] — painted in this order
+  const elenco = [
+    ['arquimago_do_caos', 215, 300, 355, 0], ['forja_viva_de_brasa', 1385, 300, 355, 0],
+    ['fantasma_do_wi_fi', 135, 150, 195, 1], ['coruja_da_madrugada', 335, 170, 185, 1],
+    ['golem_de_pudim', 520, 180, 180, 1], ['morcego_de_oculos', 675, 195, 160, 1],
+    ['enguia_de_tomada', 935, 195, 165, 1], ['pinguim_de_cachecol', 1090, 180, 180, 1],
+    ['esqueleto_dancarino', 1265, 170, 190, 1], ['nuvem_de_chuva_acida', 1465, 150, 180, 1],
+    ['goblin_da_planilha', 95, 14, 185, 0], ['sapo_de_pantufa', 1505, 14, 190, 0],
+    ['diabrete_de_pimenta', 285, 22, 200, 0], ['tatu_de_pedregulho', 1315, 22, 195, 0],
+    ['gelatina_de_menta', 465, 18, 190, 0], ['cavaleiro_de_papelao', 1135, 18, 205, 0],
+    ['geada', 625, 30, 235, 0], ['pedregulho', 975, 30, 235, 0],
+    ['brasinha', 800, 18, 305, 0],
+  ];
+  for (const [slug, x, base, h, fundo] of elenco) {
+    const img = new Image();
+    img.src = `../../assets/criaturas/${slug}_frente.webp`;
+    img.className = fundo ? 'fundo' : '';
+    img.style.cssText = `height:${h}px;bottom:${base}px;left:${x}px;transform:translateX(-50%)`;
+    document.querySelector('main').append(img);
+  }
+</script>
