@@ -4,7 +4,7 @@
 
 ## Origem dos tokens
 
-- Fonte: `tokens/tokens.json` do Stud UI (submódulo em `<stud-ui>/`). Copiado para `tool/stud_tokens/tokens.json` neste repo (só o JSON; nada de PNG, áudio ou modelos).
+- Fonte: `tokens/tokens.json` do Stud UI (repositório privado da equipe). Para regenerar o tema, copie o arquivo para `tool/stud_tokens/tokens.json`; ele é ignorado pelo git porque a licença não permite publicar (só o JSON; nada de PNG, áudio ou modelos).
 - Estrutura: `hues.<nome>.{top, base, bottom, edge, shade, usage}` para sky, green, red, gold, purple, pink, orange, navy, cloud; `surface.paper..paper-4`; e demais grupos (raios, contornos, lip, espaçamento) conforme o arquivo.
 - `tool/gerar_tema.mjs` (Node, sem dependências) lê o JSON e escreve `lib/app/tema.dart` com classes `Matiz` (top, base, bottom, edge, shade), `Matizes.sky` etc., `Papel`, `Raios`, `Lip`, `Espaco`. Arquivo gerado tem cabeçalho "GERADO, não edite".
 - Medidas de componente: referência em `web/stud-ui.css` do Stud UI.

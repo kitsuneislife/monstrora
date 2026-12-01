@@ -10,6 +10,7 @@ Atualizado: 01/12/2026.
 - Feitiço Livre e IA remota congelados desde 24/11 (flags em `recursosProvider`, código mantido).
 - Último conserto de jogo, 27/11: áudio no APK release (`path_provider_android` preso em 2.2.x no `pubspec.yaml`; remover quando o upstream corrigir). Testado num Xiaomi real [measured].
 - 01/12: [README](../README.md) novo com banner e capturas do build web.
+- 01/12: público em [kitsuneislife/monstrora](https://github.com/kitsuneislife/monstrora) (remoto `public`), com histórico reescrito sem `tokens.json`. O `masmorra` segue privado como backup e continua sendo o `origin`.
 
 ## Próximo passo
 
@@ -27,6 +28,7 @@ Atualizado: 01/12/2026.
 
 ## Riscos abertos
 
+- Nunca use o `monstrora` como `origin`: o companions sync envia trabalho não commitado ao `origin`.
 - Música na web sem teste em iOS/Safari [unverified].
 - Sem emulador Android/iOS no host: aceite manual precisa de celular.
 - Com a IA ligada, a chave de dev fica no binário até a T7.01.

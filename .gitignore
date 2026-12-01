@@ -52,3 +52,6 @@ app.*.map.json
 
 # Configuração local de IA (nunca commitar)
 config/ia.local.json
+
+# Tokens do Stud UI (licença não permite publicar)
+tool/stud_tokens/

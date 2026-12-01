@@ -7,7 +7,7 @@
 | `check.sh` | formato, análise, testes e guardas de arquitetura | `bash tool/check.sh` |
 | `simulacao/` | bots que medem o balanceamento | `flutter test tool/simulacao/balanceamento_test.dart` |
 | `bateria_feiticos.dart` | manda as frases de teste do Feitiço Livre a um modelo real (modo congelado) | `dart run tool/bateria_feiticos.dart` |
-| `gerar_tema.mjs` | gera `lib/app/tema.dart` a partir de `stud_tokens/tokens.json` | `node tool/gerar_tema.mjs` |
+| `gerar_tema.mjs` | gera `lib/app/tema.dart` a partir de `stud_tokens/tokens.json`, arquivo do Stud UI que fica fora do repositório (licença) | `node tool/gerar_tema.mjs` |
 | `gerar_partes.dart` | gera `lib/game/modelos/partes_monstro.dart` a partir de `assets/monstros/` | `dart run tool/gerar_partes.dart` |
 | `gerar_folhas_icones.dart` | monta as folhas de rascunho em [docs/icones](../docs/icones/README.md) | `dart run tool/gerar_folhas_icones.dart` |
 | `gemini/` | recebe, recorta e prepara arte e música geradas no Gemini ([como](../docs/knowledge/gemini-navegador.md)) | ver o cabeçalho de cada script |
